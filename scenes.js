@@ -50,7 +50,7 @@ items(G,t,add){for(const s of G.steam){const k=steamAt(G,s),[x,y]=at(s.x,s.z);if
     add(p.z+.4,()=>{const h=p.down?0:(1-q)*210+60;cx.save();cx.globalAlpha=p.down?Math.max(0,1-(p.f-pawAt(G))/26):.72;cx.translate(x,y-h);curve(cx,'M-34-330C-40-200-46-120-56-66C-76-20-52 6-30 2Q-16 14 0 6Q16 14 30 2C52 6 76-20 56-66C46-120 40-200 34-330Z','#1d1218',null);for(const k of[-34,0,34])poly(cx,[[k-9,0],[k+9,0],[k,22]],'#1d1218',null);cx.restore()})}},
 // It is dark, except around Dot
 over(c,G,t){const k=G.cat,[x,y]=at(k.x,k.z,k.y),lit=!!G.boss,g=c.createRadialGradient(x,y-50,120,x,y-50,lit?620:480);g.addColorStop(0,'#150f2400');g.addColorStop(1,lit?'#150f2488':'#150f24b8');c.fillStyle=g;c.fillRect(-20,-20,VIEW+40,580);
-  for(const f of G.foes){if(under(f)||out(f)||f.st==='dizzy')continue;const[a,b]=at(f.x,f.z,f.y);if(Math.abs(a-x)<250)continue;const s=FOES[f.k].size,[ex,ey]=EYES[f.k]||[28,32];for(const d of[-5,5])el(c,a+f.face*(ex+d)*s,b-ey*s,3.4,(t+f.off)%3<.12?.6:4,'#ffe79a',null)}},
+  for(const f of G.foes){if(under(f)||out(f)||f.st==='dizzy')continue;const[a,b]=at(f.x,f.z,f.y);if(Math.abs(a-x)<250)continue;const s=FOES[f.k].size,[ex,ey]=f.k==='centi'&&f.st==='wind'?[35,40]:EYES[f.k]||[28,32];for(const d of[-5,5])el(c,a+f.face*(ex+d)*s,b-ey*s,3.4,(t+f.off)%3<.12?.6:4,'#ffe79a',null)}},
 talks:[
 [{s:'The ground is moving... That’s a mole rat, tunneling!',art:(c,t)=>{pageDot(c,t,-130,92,.72,{lean:-.12});mound(c,80,92,1.5,wave(t,30,2))}},
  {s:'I can’t touch it down there. When the hill shakes, step away. Then bop it when it pops up!',art:(c,t)=>{mound(c,40,94,1.6);pageAt(c,40,70,1.5,c=>drawRodent(c,'molerat',{t}));pageDot(c,t,-150,92,.72,{lean:.2,aF:[-.1,44]});star(c,-52,34,18,'#ffe07a')}}],

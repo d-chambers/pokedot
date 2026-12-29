@@ -50,7 +50,7 @@ button{font-size:16px;line-height:1.1;color:var(--ink);background:var(--cream);b
 @media (orientation:portrait) and (max-height:600px){.home #choices .path{min-width:0;flex:1 1 40%;font-size:17px;padding:8px}.home .corner{font-size:13px;padding:6px 10px}}
 [data-think] #tip{top:auto;bottom:18px;font-size:clamp(15px,2.4vw,23px);padding:12px 20px;max-width:min(92%,720px)}[data-think] #pad{pointer-events:none;opacity:0}
 @media (orientation:portrait){.touchy[data-think] #tip{bottom:auto;top:calc(100% + 14px);width:max-content}}
-[data-think] #hud{visibility:hidden}
+[data-think] #hud>:not(.btns){visibility:hidden}
 #line.thinks{border-style:dashed;font-style:italic}
 @media (orientation:landscape),(min-width:901px){.story #line.thinks{max-width:94%;font-size:clamp(15px,2.1vw,20px);bottom:10px;padding:12px 18px 9px}}
 @media (orientation:landscape) and (max-height:400px){.story #bar{top:6px;gap:6px}.story #bar>*{min-height:32px;padding:3px 10px;font-size:13px}}

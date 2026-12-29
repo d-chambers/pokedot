@@ -19,7 +19,7 @@ buttons:S=>!S.mode?[['fight','Dot fights too',false],['watch','Set up and watch'
 press(S,k){if(k==='fight'||k==='watch'){S.mode=k;if(k==='watch')S.scrap+=16;tellS(S,'Set up your defenses, then press Ready!');return}if(k==='go'){if(!S.on){S.on=true;S.wt=0;S.next=0;ping(S,'bad');tellS(S,S.wave===2?'Hisssss... They brought a snake!':'Here they come!')}return}S.sel=k},
 move(){},up(){},
 down(S,x,y){if(!S.mode)return;
-  if(S.mode==='fight'){const f=S.foes.filter(f=>f.st!=='flee').map(f=>[Math.hypot(Math.max(0,Math.abs(x-f.x)-LONG[f.k]),y-LY[f.l]+22),f]).sort((a,b)=>a[0]-b[0])[0];if(f&&f[0]<52){if(S.dot.cool<=0){S.dot.at=f[1];ping(S,'tap')}return}}
+  if(S.mode==='fight'){const f=S.foes.filter(f=>f.st!=='flee').map(f=>[Math.hypot(Math.max(0,Math.abs(x-f.x)-LONG[f.k]),y-LY[f.l]+22),f]).sort((a,b)=>a[0]-b[0]||Math.abs(x-a[1].x)-Math.abs(x-b[1].x))[0];if(f&&f[0]<52){if(S.dot.cool<=0){S.dot.at=f[1];ping(S,'tap')}return}}
   const l=LY.findIndex(Y=>y>Y-72&&y<=Y+32),i=Math.round((x-CX(0))/96);if(l<0||i<0||i>5)return;const d=DEF[S.sel];if(S.defs.some(o=>o.l===l&&o.i===i))return;if(S.scrap<d.cost){tellS(S,'Not enough scrap yet.');return}S.scrap-=d.cost;S.defs.push({k:S.sel,l,i,x:CX(i),hp:d.hp,cool:0});ping(S,'pop')},
 step(S,dt){S.t+=dt;const D=S.dot;D.cool-=dt;D.hit-=dt;
   if(D.at){const f=D.at;if(f.st==='flee'||f.gone)D.at=null;else if(toward(D,f.x-46,LY[f.l],620*dt)){D.dir=1;D.hit=.25;D.cool=1.2;D.at=null;hurt(S,f,2);f.x+=34;ping(S,'hit')}}else if(!S.on)toward(D,150,LY[1],200*dt);
