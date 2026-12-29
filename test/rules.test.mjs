@@ -1,0 +1,32 @@
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
+const src=['data.js','rules.js'].map(f=>readFileSync(new URL('../'+f,import.meta.url),'utf8').replace('"use strict";','')).join('\n');
+const names='SPECIES PLACES BUILD ITEMS GEAR GOALS LEVELS W H at setRng freshGame makeFloor route look solid thingAt startBattle act endBattle catchOdds makeFoe catMax place buy collect tick hire settle upgrade joy points mend makeQuest finishQuest questReady nextGoal makeRat clearAway partner amount step give speed crew canPay'.split(' ');
+const G=vm.runInNewContext(src+`;({${names.join(',')}})`,{Math,Date,console});
+const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+test('every floor can be walked from the start to everything on it',()=>{
+  for(const p in G.PLACES)for(let f=1;f<=G.PLACES[p].floors;f++)for(let i=0;i<60;i++){G.setRng(seeded(i*97+f));const S=G.freshGame(),R=G.makeFloor(S,p,f);
+    // Solid things may be opened or smashed, so only walls count here
+    for(const t of[...R.things,...R.foes])assert.ok(G.route(R.x,R.y,t.x,t.y,(x,y)=>R.map[G.at(x,y)]===1)!==null,`${p} ${f} ${i}`);
+    const at=new Set(R.things.map(t=>G.at(t.x,t.y)));assert.equal(at.size,R.things.length);
+    const last=f===G.PLACES[p].floors;assert.equal(R.foes.some(x=>x.boss),last);assert.equal(R.things.some(t=>t.k==='down'),!last)}});
+// A sensible player: dodges big attacks, stops snacks, drinks milk when low
+const sense=(S,B)=>{const low=S.cat.hp<G.catMax(S)*.35;if(low&&S.bag.milk>0&&B.intent!=='big')return'milk';if(B.intent==='big')return'dodge';if(B.intent==='eat'||B.intent==='run')return B.rest>0?'hiss':'pounce';return B.rest>0?'swipe':'pounce'};
+const fight=(cat,s,lv,o,how,milk=0,seed=1)=>{G.setRng(seeded(seed));const S=G.freshGame();S.cat.lv=cat;S.cat.hp=G.catMax(S);S.bag.milk=milk;const B=G.startBattle(S,G.makeFoe(s,lv,o),false);let n=0;while(!B.over&&n++<200)G.act(S,B,how(S,B));return{over:B.over,left:S.cat.hp/G.catMax(S),n}};
+const odds=(...a)=>{let w=0,l=0,n=0;for(let i=0;i<300;i++){const r=fight(...a,i);if(r.over!=='lost'){w++;l+=r.left}n+=r.n}return{win:w/300,left:l/w,turns:n/300}};
+test('fights are fair at the level each place expects',()=>{
+  const cats={cellar:[1,4],garden:[4,7],sewer:[7,10],keep:[10,14]};
+  for(const p in cats){const P=G.PLACES[p];
+    for(const s in P.w){const r=odds(cats[p][0],s,P.lv[0],{},sense,0);if(process.env.SHOW)console.log(p,s,r);assert.ok(r.win>.97,`${p} ${s} ${JSON.stringify(r)}`)}
+    const b=odds(cats[p][1],P.boss.s,P.boss.lv,{boss:1},sense,3),mash=odds(cats[p][1],P.boss.s,P.boss.lv,{boss:1},()=>'swipe',0);if(process.env.SHOW)console.log(p,'BOSS',b,'mash',mash);
+    assert.ok(b.win>.75,`${p} boss ${JSON.stringify(b)}`);assert.ok(mash.win<b.win-.15,`${p} boss is won by mashing ${JSON.stringify(mash)}`)}});
+test('a weak rodent is easier to catch, and a strong boss cannot be',()=>{const S=G.freshGame(),f=G.makeFoe('mouse',1),B=G.startBattle(S,f,false);B.intent='bite';const a=G.catchOdds(S,B);f.hp=1;assert.ok(G.catchOdds(S,B)>a+.4);assert.ok(G.catchOdds(S,B,'gold')>=G.catchOdds(S,B));assert.equal(G.catchOdds(S,G.startBattle(S,G.makeFoe('rat',5,{boss:1}),false)),0)});
+test('a beaten boss joins the city once and opens the next place',()=>{const S=G.freshGame();S.run=G.makeFloor(S,'cellar',2);const f=S.run.foes.find(x=>x.boss),B=G.startBattle(S,f,false);f.hp=0;B.over='won';G.endBattle(S,B);assert.deepEqual([...S.beaten],['cellar']);assert.equal(S.rats.filter(r=>r.name==='Big Gouda').length,1);assert.ok(!G.makeFloor(S,'cellar',2).foes.some(x=>x.boss))});
+test('losing keeps rodents and leaves the dungeon',()=>{const S=G.freshGame();S.run=G.makeFloor(S,'cellar',1);const B=G.startBattle(S,S.run.foes[0],false);B.over='lost';const n=S.rats.length;G.endBattle(S,B);assert.equal(S.run,null);assert.equal(S.rats.length,n);assert.equal(S.cat.hp,G.catMax(S))});
+test('a farm makes cheese, fills up, and pays out once',()=>{const S=G.freshGame(),b=S.city.find(b=>b.k==='farm');assert.ok(G.hire(S,S.rats[0],b));S.t=0;G.tick(S,60e3);assert.ok(b.out>=3&&b.out<=8,b.out);G.tick(S,3600e3);assert.equal(b.out,12);const c=S.cheese;G.collect(S,b);assert.equal(S.cheese,c+12);assert.equal(G.collect(S,b),null)});
+test('makers stop without supplies and never go below nothing',()=>{const S=G.freshGame();S.lv=1;S.coins=999;S.wood=17;const b=G.buy(S,'workshop',0,0);assert.ok(b);G.hire(S,S.rats[0],b);S.t=0;G.tick(S,3600e3);assert.equal(b.out,1);assert.equal(S.wood,1)});
+test('lessons raise skills',()=>{const S=G.freshGame();S.lv=1;S.coins=999;S.wood=99;S.cheese=20;const b=G.buy(S,'school',0,0),r=S.rats[0],was=r.sk.green;r.study='green';G.hire(S,r,b);S.t=0;G.tick(S,600e3);assert.ok(r.sk.green>was);assert.ok(S.cheese>=0);assert.ok(S.n.lessons>0)});
+test('a rodent needs the right home before it can work',()=>{const S=G.freshGame();const r=G.makeRat('squirrel');S.rats.push(r);G.settle(S);assert.equal(r.home,null);assert.equal(G.hire(S,r,S.city.find(b=>b.k==='farm')),false);G.place(S,'treetop',0,0);G.settle(S);assert.ok(r.home)});
+test('clearing a home away frees its rodents and their jobs',()=>{const S=G.freshGame(),r=S.rats[0];G.hire(S,r,S.city.find(b=>b.k==='farm'));G.clearAway(S,S.city.find(b=>b.k==='burrow'));assert.equal(r.home,null);assert.equal(r.work,null)});
+test('buildings cannot overlap, leave the map or be bought early',()=>{const S=G.freshGame();S.coins=9999;S.wood=999;assert.equal(G.buy(S,'burrow',3,4),null);assert.equal(G.buy(S,'burrow',11,11),null);assert.equal(G.buy(S,'pond',0,0),null);assert.equal(S.coins,9999)});
+test('every kind of quest can be finished and is replaced',()=>{const S=G.freshGame();S.n.cheese=99;for(let i=0;i<200;i++){G.setRng(seeded(i));const q=G.makeQuest(S);S.quests[0]=q;assert.equal(G.questReady(S,q),q.k==='give'&&S[q.res]>=q.need);q.have=q.need;if(q.res)S[q.res]=q.need;assert.ok(G.finishQuest(S,q));assert.equal(S.quests.length,3)}});
+test('a save comes back the same, and a broken one is refused or repaired',()=>{const S=G.freshGame();S.run=G.makeFloor(S,'cellar',1);const back=G.mend(JSON.parse(JSON.stringify(S)));assert.equal(back.rats.length,1);assert.ok(back.run);assert.equal(back.coins,S.coins);assert.equal(G.mend({}),null);assert.equal(G.mend(null),null);const bad=G.mend({...JSON.parse(JSON.stringify(S)),coins:'x',rats:[{s:'dragon'}],run:{place:'cellar'}});assert.equal(bad.coins,50);assert.equal(bad.rats.length,0);assert.equal(bad.run,null)});

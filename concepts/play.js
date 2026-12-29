@@ -1,0 +1,29 @@
+// The picker, and the page around whichever mock-up is being played
+"use strict";
+const $=i=>document.getElementById(i),VOTES='rodent-utopia-votes';
+const votes=()=>{try{return JSON.parse(localStorage.getItem(VOTES))||{}}catch{return{}}};
+let M=null,S=null,id='',held=true,last=0,lag=0,quiet=false,ac=null,out=null,shown='',clock=0;const cv=$('stage'),cx=cv.getContext('2d');
+function snd(k){if(quiet)return;try{if(!ac){ac=new AudioContext;out=master(ac)}const t=ac.currentTime+.01;({good:()=>[67,72,76].forEach((n,i)=>pluck(ac,out,t+i*.07,n,.06)),bad:()=>[58,53].forEach((n,i)=>pluck(ac,out,t+i*.12,n,.08)),tap:()=>pluck(ac,out,t,72,.04,.12),pop:()=>pluck(ac,out,t,79,.045,.14),hit:()=>noise(ac,out,t,.09,{v:.12,f:500}),boing:()=>tone(ac,out,t,190,.22,{v:.07,to:520}),whistle:()=>tone(ac,out,t,900,.3,{type:'sine',v:.05,to:1500})})[k]?.()}catch{}}
+function sheet(h,body,btns){held=true;$('sh').textContent=h;$('sb').innerHTML=body;$('sbtn').innerHTML=btns.map(([k,l,m])=>`<button data-s="${k}"${m?' class="main"':''}>${l}</button>`).join('');$('sheet').hidden=false;$('sbtn').firstElementChild.focus({preventScroll:true})}
+const howTo=()=>sheet(M.n,`<ul>${M.how.map(h=>`<li>${h}</li>`).join('')}</ul>`,[['go','Play',1]]);
+function start(k){id=k;M=MOCK[k];S=M.make(dice(Date.now()|0));shown='';$('pick').hidden=true;$('game').hidden=false;cv.setAttribute('aria-label',M.n);location.hash=k;howTo()}
+function leave(){M=null;history.replaceState(null,'',location.pathname);$('game').hidden=true;$('pick').hidden=false;pick()}
+function ended(){const o=S.over;snd(o.won?'good':'bad');sheet(o.won?'You did it!':'Not this time',`<p>${o.text}</p><p>Should this be in the game?</p>`,[['Love it','Love it'],['Maybe','Maybe'],['No','No'],['again','Play again',1]])}
+$('sbtn').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;if(k==='go'){$('sheet').hidden=true;held=false;snd('tap');return}if(k==='again'){start(id);return}const v=votes();v[id]=k;try{localStorage.setItem(VOTES,JSON.stringify(v))}catch{}leave()};
+$('back').onclick=leave;$('again').onclick=()=>start(id);$('ask').onclick=howTo;$('mute').onclick=()=>{quiet=!quiet;$('mute').textContent=quiet?'Sound off':'Sound on'};
+// After a mouse click or a tap, the space bar goes back to the game
+$('game').addEventListener('click',e=>{if(e.detail&&$('sheet').hidden)document.activeElement?.blur()});
+$('acts2').onclick=e=>{const b=e.target.closest('button');if(b&&!held)M.press(S,b.dataset.k)};
+const spot=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*960,(e.clientY-r.top)/r.height*540]};
+cv.onpointerdown=e=>{if(held)return;try{cv.setPointerCapture(e.pointerId)}catch{}M.down(S,...spot(e))};cv.onpointermove=e=>{if(!held)M.move(S,...spot(e))};cv.onpointerup=cv.onpointercancel=e=>{if(M)M.up(S,...spot(e))};
+const key=d=>e=>{if(!M?.key||held&&d||e.repeat)return;const k=e.key.toLowerCase();if(/^arrow| /.test(k)&&e.target.tagName!=='BUTTON'||/^arrow/.test(k))e.preventDefault();if(k===' '&&e.target.tagName==='BUTTON')return;M.key(S,k,d)};addEventListener('keydown',key(true));addEventListener('keyup',key(false));addEventListener('blur',()=>{if(S?.keys)S.keys={}});
+function fit(c,w){const n=Math.min(1920,Math.round(w*Math.min(devicePixelRatio||1,2)))||960;if(c.width!==n){c.width=n;c.height=Math.round(n*9/16)}return n/960}
+function frame(ms){const now=ms/1000,dt=Math.min(.1,now-last);last=now;requestAnimationFrame(frame);if(!M)return;
+  if(!held){clock+=dt;lag+=dt;while(lag>=1/60&&!S.over){lag-=1/60;M.step(S,1/60)}if(S.over)lag=0;if(S.msgT>0&&(S.msgT-=dt)<=0)S.msg=''}
+  new Set(S.snd||[]).forEach(snd);S.snd=[];const k=fit(cv,cv.getBoundingClientRect().width);cx.setTransform(k,0,0,k,0,0);M.draw(cx,S,clock);
+  $('status').textContent=M.status(S);if($('tip').textContent!==(S.msg||''))$('tip').textContent=S.msg||'';
+  const b=M.buttons(S),j=JSON.stringify(b);if(j!==shown){shown=j;const f=document.activeElement?.dataset?.k;$('acts2').innerHTML=b.map(([k,l,on,off])=>`<button data-k="${k}"${on?' class="on"':''}${off?' disabled':''}>${l}</button>`).join('');if(f)$('acts2').querySelector(`[data-k="${f}"]`)?.focus({preventScroll:true})}
+  if(S.over&&!held)ended()}
+function pick(){const v=votes();$('cards').innerHTML=Object.entries(MOCK).map(([k,m],i)=>`<button class="mock" data-m="${k}"><canvas></canvas><div><b>${i+1}. ${m.n}</b>${m.like}<i>${m.asks}</i>${v[k]?`<em>${v[k]}</em>`:''}</div></button>`).join('');for(const b of $('cards').children){const m=MOCK[b.dataset.m],c=b.querySelector('canvas'),s=fit(c,320),x=c.getContext('2d');x.setTransform(s,0,0,s,0,0);m.draw(x,m.make(dice(3)),1)}}
+$('cards').onclick=e=>{const b=e.target.closest('.mock');if(b)start(b.dataset.m)};
+(document.fonts?.load('800 20px Grandstander')||Promise.resolve()).catch(()=>{}).finally(()=>{pick();const k=location.hash.slice(1);if(Object.hasOwn(MOCK,k))start(k);requestAnimationFrame(frame)});
