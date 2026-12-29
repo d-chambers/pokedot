@@ -1,4 +1,4 @@
-// Shared by the six city mock-ups: small drawing helpers and a seeded dice. Each mock-up adds itself to MOCK.
+// Shared by the city mock-ups: small drawing helpers and a seeded dice. Each mock-up adds itself to MOCK.
 // make(rand) starts one, step(S,dt) runs it, draw(c,S,t) shows it, down/move/up take taps in a 960 by 540 picture,
 // buttons(S) lists [id,label,chosen,off] and press(S,id) uses them. S.over={won,text} ends it, S.msg is a short message.
 "use strict";
@@ -31,3 +31,11 @@ sack:c=>{curve(c,'M-20 0C-30-22-16-34-8-36L-12-46H12L8-36C18-34 30-22 20 0Z','#e
 const thing=(c,k,x,y,s=1)=>put(c,x,y,s,THING[k]);
 // Mouse guards wear this
 HATS.pot=c=>{curve(c,'M-16 3C-15-19 15-19 16 3Z','#c3ccd6');curve(c,'M-20 3H20',null,INK,7);curve(c,'M-20 3H20',null,'#e3eaf0',3);el(c,0,-15,3.4,3.4,'#e0435e',INK,2)};
+// Junkyard defenses, about 90 wide, standing on y=0
+const DEFENSE={
+guard:(c,t,d)=>{const j=d.jab?26:0;put(c,0,0,1,c=>drawRodent(c,'mouse',{t,hat:'pot'}));curve(c,`M${6+j}-16H${58+j}`,null,INK,7);curve(c,`M${6+j}-16H${58+j}`,null,'#e9c98f',3.4)},
+wall:c=>{for(const x of[-14,14]){el(c,x,-24,20,24,'#b9c4d0',INK,3.4);el(c,x,-24,9,11,'#e3eaf0',INK,2.6)}},
+cans:(c,t,d)=>{curve(c,'M-36-30Q0-14 36-30',null,'#fff8ea',3);for(const x of[-22,0,22])rr(c,x-7,-22+(d.cool>5?wave(t+x,22,3):0),14,18,3,x?'#e0435e':'#b9c4d0',INK,2.6)},
+spring:(c,t,d)=>{const h=d.cool>0?16:38;for(let i=0;i<4;i++)el(c,0,-4-i*h/4,22,6,null,INK,6);for(let i=0;i<4;i++)el(c,0,-4-i*h/4,22,6,null,'#cfd8e2',2.6);rr(c,-28,-h-8,56,9,4,'#e9b877',INK,3)},
+hose:c=>{for(const r of[22,14])el(c,-8,-16,r,r*.7,null,INK,9);for(const r of[22,14])el(c,-8,-16,r,r*.7,null,'#4f9a58',5);curve(c,'M8-22L26-34',null,INK,11);curve(c,'M8-22L26-34',null,'#ffc933',6)},
+scare:c=>{curve(c,'M0 0V-60M-30-44H30',null,INK,9);curve(c,'M0 0V-60M-30-44H30',null,'#c98d4c',5);curve(c,'M-15-50H15V-12H-15Z','#4b7fb5');el(c,0,-66,13,13,'#f0d59a');for(const x of[-5,5])el(c,x,-67,2,2.4,INK,null);put(c,0,-76,.8,HATS.straw)}};

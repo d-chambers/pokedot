@@ -4,7 +4,7 @@ A browser game about Polkadot, a cat who thinks rodents need a job and an educat
 
 Play it at https://derchambers.com/pokedot/
 
-It is half finished. The opening, the chicken coop, the crawl space and Grandpa's Shop can be played. The city is still being planned, and `concepts/` has six small mock-ups of it to try: https://derchambers.com/pokedot/concepts/
+It is half finished. The opening, the chicken coop, the crawl space and Grandpa's Shop can be played. The city is still being planned, and `concepts/` has seven small mock-ups of it to try: https://derchambers.com/pokedot/concepts/
 
 It works on a computer or a phone, and saves by itself in the browser. There is nothing to install or build: open `index.html` in a browser to play from a copy. Run the tests with `node --test test/*.test.mjs`. Every push to `main` runs them and publishes the game.
 

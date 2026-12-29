@@ -96,6 +96,7 @@ function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,0);c.save();if(shakeT>0
   c.restore();
   if(G.L.waves[G.wave]?.boss&&G.locked||G.love>=LOVE)for(let i=0;i<LOVE;i++){const f=LV==='coop'?loveHeart:(c,x,y,s,full)=>star(c,x,y,17*s,full?'#ffc933':'#fff8ea55',INK,4);small()?f(c,VIEW/2-62+i*62,496,1.7,i<G.love):f(c,572+i*38,36,1.05,i<G.love)}
   if(G.think){drawThink(c,t);return}
+  if(remark&&mode==='play')drawRemark(c);
   if(!G.locked&&!G.over&&G.wave>0&&mode==='play'&&Math.floor(t*2.4)%2){c.save();c.translate(VIEW-92,250);poly(c,[[-46,-17],[8,-17],[8,-38],[56,0],[8,38],[8,17],[-46,17]],'#ffc933',INK,5);c.fillStyle=INK;c.font='800 26px Grandstander,sans-serif';c.textAlign='center';c.fillText('GO',-10,9);c.restore()}}
 
 // ---------- Sound ----------
@@ -105,7 +106,11 @@ let ac=null,speaker=null;const beep=(f,to,d,type='square',v=.05,wait=0)=>{if(mut
 const hissOut=d=>{for(let i=0;i<7;i++)beep(1800+Math.random()*2600,900,.12,'sawtooth',.012,i*d/7)};
 const wake=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();speaker=ac.createGain();speaker.connect(ac.destination);spooky.end=master(ac,speaker)}speaker.gain.value=mute?0:1;if(ac.state==='suspended')ac.resume()}catch{}};
 // What the bosses say out loud, and what Dot thinks. A new line cuts off the old one
-let spoken=null;const hush=()=>{spoken?.pause();spoken=null},aloud=clip=>{hush();if(mute||!clip)return;spoken=new Audio('data:audio/mpeg;base64,'+clip.mp3);spoken.play().catch(()=>{})},bossSay=k=>aloud(BOSS_SAYS[k]);
+let spoken=null;const hush=()=>{spoken?.pause();spoken=null},aloud=clip=>{hush();if(mute||!clip)return;spoken=new Audio('data:audio/mpeg;base64,'+clip.mp3);spoken.play().catch(()=>{})},bossSay=k=>{remark=null;aloud(BOSS_SAYS[k])};
+// Dot's small remarks: said out loud, and shown over his head. He never talks over anybody else
+let barks=newBarks(),remark=null;
+function chat(){const b=remark,busy=spoken&&!spoken.ended&&!spoken.paused;if(b&&(--b.left<=0||G.think||G.over))remark=null;const r=barkStep(barks,G,LV,G.ev,busy||!!remark,Math.random);if(r){remark={s:r.s,left:Math.max(100,DOT_BARKS[r.id].d*60+35)};aloud(DOT_BARKS[r.id])}}
+function drawRemark(c){const[x,y]=at(G.cat.x,G.cat.z,G.cat.y),big=small()?26:18;c.save();c.font=`700 ${big}px Figtree,sans-serif`;const w=c.measureText(remark.s).width+26,h=big+18,X=mid(x-w/2+20,8,VIEW-w-8),Y=Math.max(small()?100:70,y-128-h),T=mid(x+8,X+18,X+w-18);c.globalAlpha=mid(remark.left/12,0,1);rr(c,X,Y,w,h,12,'#fff8ea',INK,3.5);poly(c,[[T-8,Y+h-2],[T+8,Y+h-2],[T-2,Y+h+13]],'#fff8ea',INK,3.5);c.fillStyle='#fff8ea';c.fillRect(T-7,Y+h-6,14,5);c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(remark.s,X+13,Y+h/2+1);c.restore()}
 const hen=which=>{if(ac&&!mute)cluck(ac,spooky.end,ac.currentTime+.02,which)},squeal=()=>{beep(1900,3100,.09,'sine',.09);beep(3000,2100,.16,'sine',.09,.1)};
 const HITS=['POW!','BOP!','THWAP!','BIFF!','WHAM!'],tell=(m,n=260)=>{if(msg!==m){msg=m;$('tip').textContent=m}msgT=n};
 const pop=(e,m,col,big)=>pops.push({x:e.x,y:FLOOR+e.z-e.y-34,m,col,age:0,a:(Math.random()-.5)*.24,big});
@@ -151,13 +156,13 @@ for(const e of[cv,$('tip')])e.addEventListener('pointerdown',()=>{if(mode==='pla
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;show()}});
 function setMute(){mute=!mute;if(mute)hush();if(speaker)speaker.gain.value=mute?0:1;for(const b of[$('mute'),$('mute2')]){b.textContent=mute?'Sound off':'Sound on';b.setAttribute('aria-pressed',mute)}}
 function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];$('go').focus({preventScroll:true})}
-function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:0,tools:LV==='shop'?kept().tools:[]},LV);delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
+function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:0,tools:LV==='shop'?kept().tools:[]},LV);delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
 function pause(){if(mode==='play'&&!G.over){mode='pause';spoken?.pause();ac?.suspend();letGo();show()}else if(mode==='pause')begin()}
 $('go').onclick=begin;$('mute').onclick=$('mute2').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
 let lastHud='';function hud(){const n=G.caught.length,k=G.cat.hp+'|'+n;if(k===lastHud)return;lastHud=k;$('hp').style.width=G.cat.hp+'%';$('hpbar').setAttribute('aria-valuenow',G.cat.hp);$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.min(1920,Math.round(r.width*d))||VIEW;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*540/VIEW)}ink=w/VIEW}
 addEventListener('resize',size);
-function advance(){stepFight(G,{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);G.ev.length=0;
+function advance(){stepFight(G,{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);chat();G.ev.length=0;
   if(shakeT>0)shakeT--;if(msgT>0&&--msgT===0)tell('',0);for(const p of pops)p.age++;pops=pops.filter(p=>p.age<44);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.life--}bits=bits.filter(b=>b.life>0);
   if(G.over==='won'&&!G.saved){G.saved=true;won(LV,G.caught,G.tools)}if(G.over&&G.ended>(G.over==='won'?130:95)){mode=G.over;show()}}
 // Playdough's music stops dead whenever he is caught

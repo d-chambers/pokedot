@@ -42,17 +42,10 @@ step(S,dt){S.t+=dt;const D=S.dot;D.cool-=dt;D.hit-=dt;
   else if(S.next>=W.length&&!S.foes.length){S.on=false;S.wave++;S.scrap+=6;if(S.wave>2)S.over=S.books?{won:1,text:`${S.books} of 5 books are safe. ${S.mode==='fight'?'Now try it without Dot fighting.':'Now try it with Dot fighting.'}`}:{won:0,text:'They took every book.'};else tellS(S,'You held them off! 6 more scrap.','good')}},
 draw(c,S,t){coopFloor(c,120);c.fillStyle='#1d153055';c.fillRect(0,0,960,540);for(let l=0;l<3;l++)for(let i=0;i<6;i++)rr(c,CX(i)-44,LY[l]-60,88,86,8,(i+l)%2?'#fff8ea2e':'#fff8ea1a',S.on?null:'#fff8ea55',2);
   rr(c,20,140,86,316,8,'#7a4a2a',INK,4);for(let i=0;i<5;i++){rr(c,28,150+i*61,70,52,3,'#4d2d1c',null);if(i<S.books){thing(c,'book',50,200+i*61,1.35)}}
-  const all=[];for(const d of S.defs)all.push([LY[d.l],()=>put(c,d.x,LY[d.l]+8,1,c=>{shade0(c,0,0,30);ART[d.k](c,t,d);if(DEF[d.k].solid&&d.hp<DEF[d.k].hp)meter(c,0,8,50,d.hp/DEF[d.k].hp)})]);
+  const all=[];for(const d of S.defs)all.push([LY[d.l],()=>put(c,d.x,LY[d.l]+8,1,c=>{shade0(c,0,0,30);DEFENSE[d.k](c,t,d);if(DEF[d.k].solid&&d.hp<DEF[d.k].hp)meter(c,0,8,50,d.hp/DEF[d.k].hp)})]);
   for(const f of S.foes)all.push([LY[f.l]+1,()=>{const K=KINDS[f.k],dir=f.st==='come'?-1:1,y=LY[f.l]+10-Math.sin((f.hop||0)*6)*50-(f.up?26:0);if(f.flash>0)c.globalAlpha=.5;bug(c,f.k,f.x,y,K.s,t+f.id,!(f.stun>0),dir);if(f.stun>0)star(c,f.x+dir*20,y-64+wave(t,6,3),9,'#ffe07a');c.globalAlpha=1;if(f.book)thing(c,'book',f.x,y-44,.8);if(f.st!=='flee')meter(c,f.x,y+4,44,f.hp/K.hp,'#e0435e')}]);
   const D=S.dot;if(S.mode==='fight')all.push([D.y+2,()=>dotAt(c,D.x,D.y+12,.72,t,D.hit>0?{lean:.25,aF:[-.1,46],arc:1}:D.at?{lean:.5,lF:-.3,lB:-.8,aF:[-1.3,42],aB:[-1,40]}:{},D.dir)]);
   all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());for(const d of S.defs)if(d.shot)curve(c,`M${d.x+20} ${LY[d.l]-32}Q${(d.x+d.shot[0])/2} ${LY[d.l]-58} ${d.shot[0]} ${LY[d.l]-18}`,null,'#8ecdf0',7);
   card(c,14,72,132,42);thing(c,'metal',42,103,1);txt(c,String(S.scrap),80,94,24);txt(c,'scrap',118,95,14);
   if(S.mode&&!S.on){for(let l=0;l<3;l++){const g=(WAVES[S.wave]||[]).filter(w=>w[2]===l);card(c,810,LY[l]-50,134,56);[...new Set(g.map(w=>w[1]))].forEach((k,i,a)=>{const x=877+(i-(a.length-1)/2)*(a.length>3?32:42);put(c,x,LY[l]-14,({snake:.24,big:.27,centi:.23,spider:.42})[k]||.55,c=>BUGS[k](c,t,0),-1);txt(c,'×'+g.filter(w=>w[1]===k).length,x,LY[l]-4,13)})}txt(c,'Coming next',877,146,16,'#fff8ea')}}};
-const ART={
-guard:(c,t,d)=>{const j=d.jab?26:0;put(c,0,0,1,c=>drawRodent(c,'mouse',{t,hat:'pot'}));curve(c,`M${6+j}-16H${58+j}`,null,INK,7);curve(c,`M${6+j}-16H${58+j}`,null,'#e9c98f',3.4)},
-wall:c=>{for(const x of[-14,14]){el(c,x,-24,20,24,'#b9c4d0',INK,3.4);el(c,x,-24,9,11,'#e3eaf0',INK,2.6)}},
-cans:(c,t,d)=>{curve(c,'M-36-30Q0-14 36-30',null,'#fff8ea',3);for(const x of[-22,0,22])rr(c,x-7,-22+(d.cool>5?wave(t+x,22,3):0),14,18,3,x?'#e0435e':'#b9c4d0',INK,2.6)},
-spring:(c,t,d)=>{const h=d.cool>0?16:38;for(let i=0;i<4;i++)el(c,0,-4-i*h/4,22,6,null,INK,6);for(let i=0;i<4;i++)el(c,0,-4-i*h/4,22,6,null,'#cfd8e2',2.6);rr(c,-28,-h-8,56,9,4,'#e9b877',INK,3)},
-hose:c=>{for(const r of[22,14])el(c,-8,-16,r,r*.7,null,INK,9);for(const r of[22,14])el(c,-8,-16,r,r*.7,null,'#4f9a58',5);curve(c,'M8-22L26-34',null,INK,11);curve(c,'M8-22L26-34',null,'#ffc933',6)},
-scare:c=>{curve(c,'M0 0V-60M-30-44H30',null,INK,9);curve(c,'M0 0V-60M-30-44H30',null,'#c98d4c',5);curve(c,'M-15-50H15V-12H-15Z','#4b7fb5');el(c,0,-66,13,13,'#f0d59a');for(const x of[-5,5])el(c,x,-67,2,2.4,INK,null);put(c,0,-76,.8,HATS.straw)}};
 }
