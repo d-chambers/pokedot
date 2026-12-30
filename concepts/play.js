@@ -17,7 +17,9 @@ $('back').onclick=leave;$('again').onclick=()=>start(id);$('ask').onclick=howTo;
 $('game').addEventListener('click',e=>{if(e.detail&&$('sheet').hidden)document.activeElement?.blur()});
 $('acts2').onclick=e=>{const b=e.target.closest('button');if(b&&!held)M.press(S,b.dataset.k)};
 const spot=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*960,(e.clientY-r.top)/r.height*540]};
-cv.onpointerdown=e=>{if(held)return;try{cv.setPointerCapture(e.pointerId)}catch{}M.down(S,...spot(e))};cv.onpointermove=e=>{if(!held)M.move(S,...spot(e))};cv.onpointerup=cv.onpointercancel=e=>{if(M)M.up(S,...spot(e))};
+// Only the first finger counts, until it lifts
+let finger=null;cv.onpointerdown=e=>{if(held||finger!==null)return;finger=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch{}M.down(S,...spot(e))};cv.onpointermove=e=>{if(!held&&(finger===null||finger===e.pointerId))M.move(S,...spot(e))};
+const lift=off=>e=>{if(finger!==e.pointerId)return;finger=null;if(M)off&&M.cancel?M.cancel(S):M.up(S,...spot(e))};cv.onpointerup=lift(0);cv.onpointercancel=lift(1);
 const key=d=>e=>{if(!M?.key||held&&d||e.repeat)return;const k=e.key.toLowerCase();if(/^arrow| /.test(k)&&e.target.tagName!=='BUTTON'||/^arrow/.test(k))e.preventDefault();if(k===' '&&e.target.tagName==='BUTTON')return;M.key(S,k,d)};addEventListener('keydown',key(true));addEventListener('keyup',key(false));addEventListener('blur',()=>{if(S?.keys)S.keys={}});
 function fit(c,w){const n=Math.min(1920,Math.round(w*Math.min(devicePixelRatio||1,2)))||960;if(c.width!==n){c.width=n;c.height=Math.round(n*9/16)}return n/960}
 function frame(ms){const now=ms/1000,dt=Math.min(.1,now-last);last=now;requestAnimationFrame(frame);if(!M)return;
