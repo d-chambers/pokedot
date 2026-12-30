@@ -8,4 +8,4 @@ It is half finished. The opening, the chicken coop, the crawl space and Grandpa'
 
 It works on a computer or a phone, and saves by itself in the browser. There is nothing to install or build: open `index.html` in a browser to play from a copy. Run the tests with `node --test test/*.test.mjs`. Every push to `main` runs them and publishes the game.
 
-The voices are computer voices made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) and, for Ivy and the bosses, [Kokoro](https://github.com/hexgrad/kokoro) (both Apache 2.0).
+The voices are computer voices made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) and, for the bosses, [Kokoro](https://github.com/hexgrad/kokoro) (both Apache 2.0).
