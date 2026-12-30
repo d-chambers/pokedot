@@ -38,7 +38,7 @@ function wall(c,cam){
   c.fillStyle='#c99a5b';c.fillRect(0,FLOOR-8,VIEW,EDGE-FLOOR+8);c.fillStyle='#0000001f';c.fillRect(0,FLOOR-8,VIEW,12);
   c.strokeStyle='#a87941';c.lineWidth=2;for(let i=Math.floor(cam/90)-2;i<=(cam+VIEW)/90+2;i++){floorLine(c,i*90-cam)}
   for(let i=Math.floor(cam/70)-1;i<=(cam+VIEW)/70+1;i++){const z=hash(i+40)*(EDGE-375),x=scatter(cam,i*70+hash(i)*50,z),y=FLOOR+4+z;curve(c,`M${x} ${y}l16-6m-8 9l18 3m-9-13l5 11`,null,hash(i+3)>.5?'#f0cb6a':'#dcb04c',3)}}
-const at=(x,z,y=0)=>[x-G.cam,FLOOR+z-y],near=z=>.92+z/DEPTH*.16;
+const at=(x,z,y=0)=>[x-G.cam,FLOOR+z-y],near=z=>.92+z/130*.16;
 function shadow(x,z,w,y=0){const[X,Y]=at(x,z);el(cx,X,Y,w*(1-Math.min(.5,y/200)),w*.26,'#2b1d3340',null)}
 const alarm=(x,y)=>{cx.fillStyle='#ffc933';cx.strokeStyle=INK;cx.lineWidth=6;cx.font='800 40px Grandstander,sans-serif';cx.textAlign='center';cx.strokeText('!',x,y);cx.fillText('!',x,y)};
 function drawFoe(f,t){const F=FOES[f.k],[x,y]=at(f.x,f.z,f.y),k=F.size*near(f.z),sh=f.shake>0&&!still.matches?Math.sin(f.f*2.4)*3:0;cx.save();cx.translate(x+sh,y);
@@ -81,7 +81,7 @@ function drawThink(c,t){const k=G.think,q=still.matches?1:Math.min(1,k.f/9+(k.pa
   for(let i=0;i<talk.length;i++)el(c,-18+i*18,124,5,5,i===k.page?'#ffc933':'#d8cdbd',INK,2);c.restore();
   if(page.who)return;const hx=x+46*Math.sign(cxx-x),hy=y-112;for(const[u,r]of[[0,6],[.45,10],[.95,14]])el(c,hx+(cxx-hx)*u*.35,hy+(TOP+262-hy)*u,r,r*.85,'#fffdf6',INK,4)}
 function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,-TOP*ink);c.save();if(shakeT>0&&!still.matches)c.translate(Math.sin(shakeT*2.1)*shakeT*.5,Math.cos(shakeT*1.7)*shakeT*.35);
-  scene.wall(c,G.cam);if(EDGE>540){const g=c.createLinearGradient(0,500,0,EDGE);g.addColorStop(0,'#2b1d3300');g.addColorStop(1,'#2b1d3366');c.fillStyle=g;c.fillRect(0,500,VIEW,EDGE-500)}scene.back(c,G,t);const h=G.hen;
+  scene.wall(c,G.cam);if(EDGE>540){const g=c.createLinearGradient(0,FLOOR+DEPTH,0,EDGE);g.addColorStop(0,'#2b1d3300');g.addColorStop(1,'#2b1d3366');c.fillStyle=g;c.fillRect(0,FLOOR+DEPTH,VIEW,EDGE-FLOOR-DEPTH)}scene.back(c,G,t);const h=G.hen;
   if(h&&!h.eat&&!h.happy){const y=FLOOR+h.z;c.fillStyle=h.f<100&&h.f%24<13?'#e0435e55':'#e0435e26';c.fillRect(0,y-24,VIEW,48)}
   const all=[];for(const b of G.bowls)if(!b.gone)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,28);curve(c,`M${x-27} ${y-20}H${x+27}L${x+18} ${y+2}H${x-18}Z`,'#7fb2e5');el(c,x,y-20,27,8,'#fff');const g=wave(t,3,3);drawIcon(c,'milk',x,y-54+g,.8)}]);
   scene.items(G,t,(z,f)=>all.push([z,f]));for(const b of G.crates)if(!b.gone&&b.x>G.cam-80&&b.x<G.cam+VIEW+80)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,38);rr(c,x-32,y-50,64,52,4,scene.crate,INK,4.5);LV==='shop'?curve(c,`M${x-30} ${y-48}L${x+30} ${y}M${x-32} ${y-34}H${x+32}M${x-32} ${y-14}H${x+32}`,null,INK,3.5):curve(c,`M${x-32} ${y-36}H${x+32}M${x-9} ${y-50}V${y-34}M${x+9} ${y-50}V${y-34}`,null,'#8a6238',4)}]);
@@ -173,8 +173,8 @@ function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spok
 function pause(){if(mode==='play'&&!G.over){mode='pause';spoken?.pause();ac?.suspend();letGo();show()}else if(mode==='pause')begin()}
 $('go').onclick=()=>{goFull();begin()};$('mute').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
 let lastHud='';function hud(){const n=G.caught.length,k=G.cat.hp+'|'+n;if(k===lastHud)return;lastHud=k;$('hp').style.width=G.cat.hp+'%';$('hpbar').setAttribute('aria-valuenow',G.cat.hp);$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
-// The picture fills the screen: a wider screen shows more of the level. On a phone it also moves up a little, so the ground under the fight has room for two thumbs
-const sideways=matchMedia('(orientation:landscape)');function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const thumbs=touchy&&sideways.matches,rows=thumbs?Math.max(600,960*r.height/r.width):540;TOP=thumbs?40:0;EDGE=TOP+rows;resizeFight(G,Math.max(960,Math.round(rows*r.width/r.height)));
+// The picture fills the screen: a wider screen shows more of the level. On a phone it also moves up a little and the floor goes further down, so there is room for two thumbs. Dot can walk on nearly all of it
+const sideways=matchMedia('(orientation:landscape)');function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const thumbs=touchy&&sideways.matches,rows=thumbs?Math.max(600,960*r.height/r.width):540;TOP=thumbs?40:0;EDGE=TOP+rows;resizeFight(G,Math.max(960,Math.round(rows*r.width/r.height)),thumbs?Math.min(260,Math.round(EDGE-FLOOR-76)):130);
   const w=Math.min(1920,Math.round(r.width*Math.min(devicePixelRatio||1,2))),h=Math.round(w*rows/VIEW);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ink=w/VIEW}
 new ResizeObserver(size).observe(cv);
 function advance(){G.cat.thumb=touchy;stepFight(G,{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);chat();G.ev.length=0;

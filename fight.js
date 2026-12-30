@@ -1,11 +1,11 @@
 // The brawler's rules, with no drawing or input, so it also runs in Node. One step is 1/60 of a second.
 // x runs along the level, z runs from the back wall (0) to the front edge (DEPTH), y is height off the floor.
 "use strict";
-const DEPTH=130,LEVEL=5400;
-// How much of the level can be seen from left to right. A wide screen shows more of it
-let VIEW=960;const setView=w=>{VIEW=w};
-// The screen changes size in the middle of a fight: the picture moves, but nobody in it does
-function resizeFight(G,w){const wide=VIEW,h=G.hen;if(w===wide)return;setView(w);G.cam=mid(mid(G.cam+(wide-w)/2,G.cat.x+60-w,G.cat.x-60),0,G.L.length-w);if(h&&h.f>=100)h.go=(h.dir||-1)<0?G.cam+w+190-h.x:h.x-G.cam+190}
+const LEVEL=5400;
+// How much of the level can be seen from left to right, and how deep the floor is. A wide screen shows more of it, and a phone has a deeper floor
+let VIEW=960,DEPTH=130;const setView=(w,deep=130)=>{VIEW=w;DEPTH=deep};
+// The screen changes size in the middle of a fight: the picture moves, but nobody in it does. On a deeper or shallower floor they all keep their places next to each other
+function resizeFight(G,w,deep=130){const wide=VIEW,h=G.hen,k=deep/DEPTH;setView(w,deep);if(k!==1)for(const o of[G.cat,...G.foes,h,G.boss,G.boss?.paw])if(o?.z!==undefined)o.z*=k;if(w===wide)return;G.cam=mid(mid(G.cam+(wide-w)/2,G.cat.x+60-w,G.cat.x-60),0,G.L.length-w);if(h&&h.f>=100)h.go=(h.dir||-1)<0?G.cam+w+190-h.x:h.x-G.cam+190}
 const FOES={
 mouse:{hp:20,speed:2.3,dmg:8,windup:28,lunge:5.6,rest:46,size:1.15,h:52},
 rat:{hp:46,speed:1.8,dmg:15,windup:40,lunge:7.6,rest:60,size:1.4,h:64},
@@ -96,7 +96,7 @@ function catStep(G,I){const c=G.cat;c.f++;if(c.safe>0)c.safe--;if(c.rest>0)c.res
   const slow=gluey(G,c);if(slow){if(!c.glued)say(G,'glue',{x:c.x,z:c.z,y:50});c.run=0}c.glued=slow;
   c.x+=c.vx*(slow?.45:1);c.z=mid(c.z+(c.vz||0)*(slow?.45:1),0,DEPTH);if(c.y>0||c.vy>0){c.y+=c.vy;c.vy-=.56;if(c.y<=0){c.y=0;c.vy=0;if(c.st==='leap'){c.hit=[];strike(G,c,MOVES.leap);start(c,'idle');c.vx=0;c.rest=24;say(G,'slam',{x:c.x,z:c.z,y:0})}else{if(c.st==='jump'||c.st==='air')start(c,'idle');say(G,'land')}}}
   c.x=mid(c.x,G.cam+44,G.cam+VIEW-44);
-  for(const b of G.bowls)if(!b.gone&&c.hp<HP&&c.st!=='down'&&Math.abs(b.x-c.x)<34&&Math.abs(b.z-c.z)<24&&c.y<20){const n=Math.min(40,HP-c.hp);b.gone=1;c.hp+=n;say(G,'milk',{n,x:c.x,z:c.z,y:110})}}
+  for(const b of G.bowls)if(!b.gone&&c.hp<HP&&c.st!=='down'&&Math.abs(b.x-c.x)<34&&Math.abs(b.z-c.z)<24*DEPTH/130&&c.y<20){const n=Math.min(40,HP-c.hp);b.gone=1;c.hp+=n;say(G,'milk',{n,x:c.x,z:c.z,y:110})}}
 // Rodents go dizzy, and bugs run for it
 function beaten(G,f){const bug=FOES[f.k].bug;f.st=bug?'flee':'dizzy';f.f=0;say(G,bug?'flee':'dizzy',{x:f.x,z:f.z,y:FOES[f.k].h})}
 function foeStep(G,f){const F=FOES[f.k],c=G.cat;f.f++;if(f.shake>0)f.shake--;if(f.cool>0)f.cool--;const dx=c.x-f.x,dz=c.z-f.z,busy=G.foes.filter(o=>o!==f&&(o.st==='wind'||o.st==='lunge')).length;
