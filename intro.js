@@ -184,6 +184,12 @@ const SCORE=score();
 // ---------- Playing it ----------
 let T=0,on=false,ac=null,bus=null,next=0,mute=false,last=0,shown;
 function newBus(){if(bus)bus.disconnect();bus=master(ac);if(mute)bus.gain.value=0}
+// Starts by itself. A browser may refuse sound until the first tap: then the picture plays on, and any tap or key turns the sound on
+let silent=false,woke=-1e9;const muteText=()=>{$('mute').textContent=silent?'Tap for sound':mute?'Sound off':'Sound on'};
+function autostart(){if(document.hidden)return show();$('veil').hidden=true;let begun=false;const go=()=>{if(begun||on)return;begun=true;if(document.hidden)return show();start();silent=!!ac&&ac.state!=='running';muteText()};
+  try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume().then(go,go)}catch{}setTimeout(go,400)}
+function loud(){if(!silent)return;woke=performance.now();ac.resume().then(()=>{if(!silent)return;silent=false;newBus();from(T);muteText()},()=>{})}
+for(const n of['pointerup','keydown'])addEventListener(n,loud,true);
 const line=l=>{const k=l?l.a:-1;if(k===shown)return;shown=k;const b=$('line');b.hidden=!l;if(l){$('who').textContent=l.think?'Polkadot, the Philosopher':l.who;$('words').textContent=l.s;b.dataset.who=l.who;b.classList.toggle('thinks',!!l.think)}};
 const from=t=>{T=t;next=SCORE.findIndex(e=>e.t>=t-.02);if(next<0)next=SCORE.length};
 function show(){const over=T>=END;$('veil').hidden=on;$('bar').hidden=!on;$('vh').textContent=over?'Off to the coop!':T>0?'Pawzed':'The opening scene';$('vp').textContent=over||T>0?'':'A little over a minute long. Turn your sound on.';$('start').textContent=over?'Watch again':T>0?'Keep watching':'Watch';$('coop').textContent=over?'Go to the main screen':'Skip';if(!on)$('start').focus({preventScroll:true})}
@@ -194,13 +200,13 @@ function halt(){on=false;ac?.suspend();show()}
 const STOPS=[...LINES.map(l=>l.a),...SHOTS.map(s=>s[0]).filter(a=>!LINES.some(l=>l.a>=a&&l.a<a+.6))].map(real).sort((a,b)=>a-b);
 function onward(){const to=STOPS.find(t=>t>T+.05);if(ac)newBus();from(to??END)}
 // The opening leads into the main screen, and so does skipping it
-function leave(){sawOpening();location.href=passOn('index.html')}
+function leave(){sawOpening();location.href=passOn('index.html?home')}
 for(const i of['skip','coop'])$(i).addEventListener('click',e=>{e.preventDefault();leave()});
-$('start').onclick=start;$('pause').onclick=halt;$('next').onclick=onward;$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',mute);if(bus)bus.gain.value=mute?0:LOUD};
+$('start').onclick=start;$('pause').onclick=halt;$('next').onclick=onward;$('mute').onclick=()=>{if(silent||performance.now()-woke<500)return;mute=!mute;muteText();$('mute').setAttribute('aria-pressed',mute);if(bus)bus.gain.value=mute?0:LOUD};
 addEventListener('keydown',e=>{if(e.target.closest?.('button,a')&&(e.code==='Space'||e.code==='Enter'))return;if(e.code==='Escape'||e.code==='KeyP'||e.code==='Space'){e.preventDefault();on?halt():start()}else if(e.code==='ArrowRight'&&on)onward()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)halt()});
 function size(){const w=Math.min(1920,Math.round(cv.getBoundingClientRect().width*Math.min(devicePixelRatio||1,2)))||W;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*H/W)}ink=w/W}addEventListener('resize',size);
 // The picture follows the sound's clock, so they stay together on a slow phone. If that clock stands still, it follows the screen's
 let heard=0,quiet=0;function passed(byScreen){if(ac?.state!=='running')return byScreen;const d=ac.currentTime-heard;heard=ac.currentTime;quiet=d>0?0:quiet+byScreen;return quiet>.5?byScreen:Math.min(2,Math.max(0,d))}
-function frame(ms){const byScreen=Math.min(.1,(ms-last)/1000);last=ms;const dt=passed(byScreen);if(on){T=Math.min(END,T+dt);while(next<SCORE.length&&SCORE[next].t<=T+.12){const e=SCORE[next++];if(ac&&bus)e.f(ac,bus,ac.currentTime+Math.max(0,e.t-T)+.01)}if(T>=END){on=false;show();leave()}}draw(scene(T>=END?END-.01:T||1.4));line(T<END?lineAt(scene(T)):null);requestAnimationFrame(frame)}
-size();show();requestAnimationFrame(ms=>{last=ms;frame(ms)});
+function frame(ms){const byScreen=Math.min(.1,(ms-last)/1000);last=ms;const dt=passed(byScreen);if(on){T=Math.min(END,T+dt);while(next<SCORE.length&&SCORE[next].t<=T+.12){const e=SCORE[next++];if(ac&&bus&&!silent)e.f(ac,bus,ac.currentTime+Math.max(0,e.t-T)+.01)}if(T>=END){on=false;show();leave()}}draw(scene(T>=END?END-.01:T||1.4));line(T<END?lineAt(scene(T)):null);requestAnimationFrame(frame)}
+size();autostart();requestAnimationFrame(ms=>{last=ms;frame(ms)});
