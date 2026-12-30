@@ -9,7 +9,7 @@ const howTo=()=>sheet(M.n,`<ul>${M.how.map(h=>`<li>${h}</li>`).join('')}</ul>`,[
 function start(k){id=k;M=MOCK[k];S=M.make(dice(Date.now()|0));shown='';$('pick').hidden=true;$('game').hidden=false;cv.setAttribute('aria-label',M.n);location.hash=k;howTo()}
 function leave(){M=null;history.replaceState(null,'',location.pathname);$('game').hidden=true;$('pick').hidden=false;pick()}
 function ended(){const o=S.over;snd(o.won?'good':'bad');sheet(o.won?'You did it!':'Not this time',`<p>${o.text}</p><p>Should this be in the game?</p>`,[['Love it','Love it'],['Maybe','Maybe'],['No','No'],['again','Play again',1]])}
-$('sbtn').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;if(k==='go'){$('sheet').hidden=true;held=false;snd('tap');return}if(k==='again'){start(id);return}const v=votes();v[id]=k;try{localStorage.setItem(VOTES,JSON.stringify(v))}catch{}leave()};
+$('sbtn').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;if(k==='go'){$('sheet').hidden=true;held=false;snd('tap');return}if(k==='again'){start(id);return}if(S.talk){$('sheet').hidden=true;held=false;snd('tap');M.press(S,k);return}const v=votes();v[id]=k;try{localStorage.setItem(VOTES,JSON.stringify(v))}catch{}leave()};
 $('back').onclick=leave;$('again').onclick=()=>start(id);$('ask').onclick=howTo;$('mute').onclick=()=>{quiet=!quiet;$('mute').textContent=quiet?'Sound off':'Sound on'};
 // After a mouse click or a tap, the space bar goes back to the game
 $('game').addEventListener('click',e=>{if(e.detail&&$('sheet').hidden)document.activeElement?.blur()});
@@ -23,7 +23,7 @@ function frame(ms){const now=ms/1000,dt=Math.min(.1,now-last);last=now;requestAn
   new Set(S.snd||[]).forEach(snd);S.snd=[];const k=fit(cv,cv.getBoundingClientRect().width);cx.setTransform(k,0,0,k,0,0);M.draw(cx,S,clock);
   $('status').textContent=M.status(S);if($('tip').textContent!==(S.msg||''))$('tip').textContent=S.msg||'';
   const b=M.buttons(S),j=JSON.stringify(b);if(j!==shown){shown=j;const f=document.activeElement?.dataset?.k;$('acts2').innerHTML=b.map(([k,l,on,off])=>`<button data-k="${k}"${on?' class="on"':''}${off?' disabled':''}>${l}</button>`).join('');if(f)$('acts2').querySelector(`[data-k="${f}"]`)?.focus({preventScroll:true})}
-  if(S.over&&!held)ended()}
+  if(S.over&&!held)ended();else if(S.talk&&!held)sheet(...S.talk)}
 function pick(){const v=votes();$('cards').innerHTML=Object.entries(MOCK).map(([k,m],i)=>`<button class="mock" data-m="${k}"><canvas></canvas><div><b>${i+1}. ${m.n}</b>${m.like}<i>${m.asks}</i>${v[k]?`<em>${v[k]}</em>`:''}</div></button>`).join('');for(const b of $('cards').children){const m=MOCK[b.dataset.m],c=b.querySelector('canvas'),s=fit(c,320),x=c.getContext('2d');x.setTransform(s,0,0,s,0,0);m.draw(x,m.make(dice(3)),1)}}
 $('cards').onclick=e=>{const b=e.target.closest('.mock');if(b)start(b.dataset.m)};
 (document.fonts?.load('800 20px Grandstander')||Promise.resolve()).catch(()=>{}).finally(()=>{pick();const k=location.hash.slice(1);if(Object.hasOwn(MOCK,k))start(k);requestAnimationFrame(frame)});

@@ -11,6 +11,7 @@ const LEVEL=[0,8,14],TRIPS={crawl:{n:'The crawl space',mice:2,scrap:5,s:'Two rod
 // When, what, and through which hole
 const row=(t,k,h,n,gap=1.1)=>Array.from({length:n},(_,i)=>[t+i*gap,k,h]);
 const NIGHTS=[[...row(0,'ant',0,4),...row(8,'ant',0,3)],[...row(0,'ant',0,5),...row(4,'spider',3,3,3),...row(12,'ant',3,4)],[...row(0,'centi',2,3,5),...row(3,'ant',1,7),...row(11,'spider',2,4,2)],[...row(0,'big',3,2,6),...row(2,'spider',0,4,2),...row(7,'ant',1,7),...row(12,'centi',2,3,3)],[...row(0,'ant',2,6),...row(2,'spider',1,4,2),...row(6,'snake',0,1),...row(9,'big',3,2,5),...row(12,'centi',2,3,3),...row(16,'ant',1,7)]].map(n=>n.sort((a,b)=>a[0]-b[0]));
+// S.waves, S.tough, S.dawn, S.power, S.slow, S.paws, S.full and S.blind are only used by number 8, which plays on this same floor.
 // Bugs get tougher every night
 const TOUGH=[1,1.4,1.9,2.4,2.8];
 const solidAt=(S,i)=>{const d=S.map[i];return d&&DEF[d.k].solid&&d.hp>0?d:null},climbs=(k,d)=>KINDS[k].climbs&&d.k==='wall';
@@ -44,32 +45,33 @@ draw(c,S,t){coopFloor(c,Y0-8);const night=S.phase==='night'||S.phase==='replay',
   if(S.phase==='day')for(let i=0;i<W*H;i++)if(!TAKEN.has(i))rr(c,px(i)-24,py(i)-24,48,48,7,(i%W+Math.floor(i/W))%2?'#fff8ea26':'#fff8ea12',null);
   for(const h of HOLES){el(c,px(h)+(h%W?18:-18),py(h),20,24,'#2b1d33',INK,3);el(c,px(h)+(h%W?18:-18),py(h),13,17,'#120b18',null)}
   if(night){c.fillStyle='#1d153077';c.fillRect(0,0,960,540);const g=c.createRadialGradient(480,192,40,480,192,330);g.addColorStop(0,'#ffd97a55');g.addColorStop(1,'#ffd97a00');c.fillStyle=g;c.fillRect(0,0,960,540)}
-  if(S.phase==='morning'){c.save();c.setLineDash([2,13]);c.lineCap='round';for(const p of S.trail)curve(c,p.map((i,n)=>(n?'L':'M')+px(i)+' '+(py(i)+8)).join(''),null,'#d8344f',7);c.restore()}
+  if(S.phase==='morning'||S.phase==='dawn'){c.save();c.setLineDash([2,13]);c.lineCap='round';for(const p of S.trail)curve(c,p.map((i,n)=>(n?'L':'M')+px(i)+' '+(py(i)+8)).join(''),null,'#d8344f',7);c.restore()}
   const all=[];all.push([py(HEN[2])+18,()=>henAt(c,X0+3*C,py(HEN[2])+20,.52,t)],[py(NEST[2])+10,()=>{for(let i=0;i<4;i++){const x=X0+11*C+i%2*C,y=Y0+Math.floor(i/2)*C;rr(c,x+2,y+2,C-4,C-4,5,'#7a4a2a',INK,3);el(c,x+C/2,y+C-12,18,8,'#f1d264',INK,2);el(c,x+C/2,y+C-20,8,10,'#fff4e0',INK,2.4)}}],[py(LIB[3])+20,()=>library(c,S,books,t)]);
   for(const i in S.map){const d=S.map[i],gone=play?play.d.includes(+i):d.hp<=0,x=px(i),y=py(i)+20;if(gone){all.push([y,()=>{c.globalAlpha=.35;el(c,x,y-4,18,6,'#2b1d33',null);c.globalAlpha=1}]);continue}all.push([y,()=>put(c,x,y,d.k==='guard'?.66:.72,c=>{shade0(c,0,0,28);DEFENSE[d.k](c,t+i*.7,play?{...d,...play.busy[i]}:d);if(!play&&DEF[d.k].solid&&d.hp<DEF[d.k].hp)meter(c,0,6,48,d.hp/DEF[d.k].hp)},d.k==='guard'&&i%W<7?-1:1)])}
   for(const f of foes)all.push([f.y+20,()=>{const K=KINDS[f.k],y=f.y+20-(f.up?20:0)-Math.sin(Math.max(0,f.hop||0)*6)*36;c.globalAlpha=f.st==='flee'?Math.max(0,1-f.t):f.flash>0?.5:1;shade0(c,f.x,f.y+20,34*K.s);put(c,f.x,y,K.s,c=>BUGS[f.k](c,t+f.id,!(f.stun>0)),f.dir);if(f.stun>0)star(c,f.x,y-40+wave(t,6,3),8,'#ffe07a');if(f.book)thing(c,'book',f.x,y-26,.7);if(!play&&f.st!=='flee')meter(c,f.x,f.y+24,34,f.hp/f.max,'#e0435e');c.globalAlpha=1}]);
   const D=play?play.dot:S.dot;{if(D.st!=='nap'&&night)all.push([D.y+24,()=>dotAt(c,D.x,D.y+24,.62,t,D.st==='go'?{lean:.5,lF:-.3,lB:-.8,aF:[-1.3,42],aB:[-1,40]}:D.t>0?{lean:.25,aF:[-.1,46],arc:1}:{},D.dir)])}
-  all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());if(S.phase==='night'&&D.st==='nap'){txt(c,'Dot is ready',480,96,15,'#fff8ea','center',INK)}
+  all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());if(S.phase==='night'&&D.st==='nap'){txt(c,S.paws>1?`Dot is ready, ${S.paws} pounces`:'Dot is ready',480,96,15,'#fff8ea','center',INK)}
   for(const s of play?play.shots:S.shots)curve(c,`M${s[0]} ${s[1]}Q${(s[0]+s[2])/2} ${Math.min(s[1],s[3])-34} ${s[2]} ${s[3]}`,null,'#8ecdf0',6);
-  if(S.phase==='day')HOLES.forEach((h,n)=>{const g=NIGHTS[S.night].filter(w=>w[2]===n),ks=[...new Set(g.map(w=>w[1]))];if(!ks.length)return;const x=n<2?44:916,y=py(h)+48;card(c,x-38,y-12,76,20+ks.length*28);ks.forEach((k,j)=>{put(c,x-14,y+14+j*28,{snake:.2,big:.22,centi:.2,spider:.36}[k]||.5,c=>BUGS[k](c,t,0),n<2?1:-1);txt(c,'×'+g.filter(w=>w[1]===k).length,x+23,y+5+j*28,15)})});
+  if(S.phase==='day')HOLES.forEach((h,n)=>{const g=(S.waves||NIGHTS)[S.night].filter(w=>w[2]===n),ks=[...new Set(g.map(w=>w[1]))];if(!ks.length)return;const x=n<2?44:916,y=py(h)+48;if(S.blind){card(c,x-38,y-12,76,66,'#cfc3dc');curve(c,`M${x-28} ${y+48}C${x-34} ${y+4} ${x-14} ${y-6} ${x} ${y-6}S${x+34} ${y+4} ${x+28} ${y+48}Z`,'#2b1d33',null);for(const k of[-9,9])el(c,x+k,y+18,5,6,'#ffd83d',null);txt(c,'?',x,y+37,17,'#ffd83d');return}card(c,x-38,y-12,76,20+ks.length*28);ks.forEach((k,j)=>{put(c,x-14,y+14+j*28,{snake:.2,big:.22,centi:.2,spider:.36}[k]||.5,c=>BUGS[k](c,t,0),n<2?1:-1);txt(c,'×'+g.filter(w=>w[1]===k).length,x+23,y+5+j*28,15)})});
   if(S.phase==='trip'){c.fillStyle='#1d1530aa';c.fillRect(0,0,960,540);dotAt(c,480,400,1.35,t,strut(t));txt(c,'Where to today?',480,130,38,'#ffc933','center',INK)}
   if(S.phase==='morning'){card(c,270,392,420,62);for(let i=0;i<3;i++)star(c,312+i*40,423,17,i<S.won?'#ffc933':'#d9cdb8',INK,3);txt(c,`${books} of 5 books safe`,430,411,17,INK,'left');txt(c,`+${S.gain} scrap${S.trail.length?' · red = how they came':''}`,430,434,15,'#665570','left')}},
-helpers:{px,py,cell,at,LIB,TAKEN,HOLES,NIGHTS,LEVEL,DEF,ways}};
-function tonight(S,dt){S.nt+=dt;const N=NIGHTS[S.night],D=S.dot;
-  while(S.next<N.length&&N[S.next][0]<=S.nt){const[,k,h]=N[S.next],c=HOLES[h];S.foes.push({k,hole:c,c,to:-1,x:px(c)+(h<2?-46:46),y:py(c),enter:1,hp:KINDS[k].hp*TOUGH[S.night],max:KINDS[k].hp*TOUGH[S.night],st:'come',stun:0,chew:0,flash:0,dir:h<2?1:-1,id:S.next++,path:[c],t:0})}
-  if(D.st==='go'){if(toward(D,D.tx,D.ty,900*dt)){D.st='done';D.t=.4;ping(S,'boing');for(const f of S.foes)if(f.st!=='flee'&&far(f.x,f.y,D.x,D.y)<92){f.stun=1.6;hurt(S,f,5)}}}else D.t-=dt;
+helpers:{tonight,place,W,H,px,py,cell,at,LIB,TAKEN,HOLES,NIGHTS,LEVEL,DEF,ways}};
+const REACH={guard:86,hose:172,tower:215};
+function tonight(S,dt){S.nt+=dt;const N=(S.waves||NIGHTS)[S.night],T=(S.tough||TOUGH)[S.night],D=S.dot;
+  while(S.next<N.length&&N[S.next][0]<=S.nt){const[,k,h]=N[S.next],c=HOLES[h];S.foes.push({k,hole:c,c,to:-1,x:px(c)+(h<2?-46:46),y:py(c),enter:1,hp:KINDS[k].hp*T,max:KINDS[k].hp*T,st:'come',stun:0,chew:0,flash:0,dir:h<2?1:-1,id:S.next++,path:[c],t:0})}
+  if(D.st==='go'){if(toward(D,D.tx,D.ty,900*dt)){D.st='done';D.t=.4;ping(S,'boing');for(const f of S.foes)if(f.st!=='flee'&&far(f.x,f.y,D.x,D.y)<92){f.stun=1.6;hurt(S,f,5)}}}else if((D.t-=dt)<0&&D.st==='done'&&S.paws>0)D.st='nap';
   for(const f of S.foes){const K=KINDS[f.k];f.flash-=dt;f.t+=dt;f.hop=Math.max(0,(f.hop||0)-dt);if(f.st==='flee'){f.x+=f.dir*-150*dt;if(f.t>1)f.gone=1;continue}if(f.stun>0){f.stun-=dt;continue}
-    let v=K.v;for(const i in S.map)if(S.map[i].k==='scare'&&S.map[i].hp>0&&far(px(i),py(i),f.x,f.y)<125){v*=.5;break}
+    let v=K.v*(S.slow||1);for(const i in S.map)if(S.map[i].k==='scare'&&S.map[i].hp>0&&far(px(i),py(i),f.x,f.y)<125){v*=.5;break}
     if(f.enter){if(toward(f,px(f.c),py(f.c),v*dt))f.enter=0;continue}
     if(f.to<0||f.ver!==S.ver&&far(f.x,f.y,px(f.c),py(f.c))<2){f.to=next(S,f);f.ver=S.ver;if(f.st==='come'&&LIB.includes(f.to)){f.to=-1;S.steps.push({path:[...f.path],got:S.books>0});if(S.books>0){S.books--;f.book=1;f.st='take';f.path=[f.c];tellS(S,'It took a book!','bad')}else run(S,f);continue}}
     const d=solidAt(S,f.to);f.up=d&&climbs(f.k,d);if(d&&!f.up){f.dir=px(f.to)>f.x+2?1:px(f.to)<f.x-2?-1:f.dir;if((f.chew+=dt)>.8){f.chew=0;d.hp-=K.bite;ping(S,'hit');if(d.hp<=0)S.ver++}continue}
     if(!toward(f,px(f.to),py(f.to),v*(f.up?.6:1)*dt))continue;
     f.c=f.to;f.to=-1;f.path.push(f.c);if(f.st==='take'&&f.c===f.hole){f.gone=1;continue}
     const q=S.map[f.c];if(!q||q.cool>0||q.hp<=0)continue;if(q.k==='cans'&&!K.legs){q.cool=7;f.stun=2.4;ping(S,'hit')}else if(q.k==='spring'){q.cool=6;f.c=f.path[Math.max(0,f.path.length-6)];f.x=px(f.c);f.y=py(f.c);f.hop=.5;f.stun=.6;hurt(S,f,2);ping(S,'boing')}}
-  for(const i in S.map){const d=S.map[i];d.cool-=dt;d.jab=Math.max(0,(d.jab||0)-dt);if(d.hp<=0||d.cool>0||d.k!=='guard'&&d.k!=='hose')continue;const g=d.k==='guard',f=S.foes.filter(f=>f.st!=='flee'&&!f.enter&&far(f.x,f.y,px(i),py(i))<(g?86:172)).sort((a,b)=>(b.book||0)-(a.book||0)||far(a.x,a.y,px(i),py(i))-far(b.x,b.y,px(i),py(i)))[0];if(!f)continue;d.cool=g?.9:1.4;if(g){d.jab=.2;hurt(S,f,S.lv>2?3:2);ping(S,'hit')}else{S.shots.push([px(i)+12,py(i)-6,f.x,f.y,.2]);hurt(S,f,1)}}
+  for(const i in S.map){const d=S.map[i];d.cool-=dt;d.jab=Math.max(0,(d.jab||0)-dt);if(d.hp<=0||d.cool>0||!REACH[d.k]||d.k==='tower'&&!d.who)continue;const g=d.k==='guard',f=S.foes.filter(f=>f.st!=='flee'&&!f.enter&&far(f.x,f.y,px(i),py(i))<REACH[d.k]).sort((a,b)=>(b.book||0)-(a.book||0)||far(a.x,a.y,px(i),py(i))-far(b.x,b.y,px(i),py(i)))[0];if(!f)continue;d.cool=g?.9:1.4;if(g){d.jab=.2;hurt(S,f,S.power||(S.lv>2?3:2));ping(S,'hit')}else{S.shots.push([px(i)+12,py(i)-6,f.x,f.y,.2]);hurt(S,f,1)}}
   for(const s of S.shots)s[4]-=dt;S.shots=S.shots.filter(s=>s[4]>0);S.foes=S.foes.filter(f=>!f.gone);
   if((S.tick-=dt)<=0){S.tick=.2;S.tape.push({b:S.books,dot:{...D},shots:S.shots.map(s=>[...s]),busy:Object.fromEntries(Object.entries(S.map).map(([i,d])=>[i,{cool:d.cool,jab:d.jab}])),d:Object.keys(S.map).filter(i=>S.map[i].hp<=0).map(Number),f:S.foes.map(({k,x,y,st,book,dir,id,up,hop,stun,t})=>({k,x,y,st,book,dir,id,up,hop,stun,t}))})}
-  if(S.next>=N.length&&!S.foes.length)morning(S)}
+  if(S.next>=N.length&&!S.foes.length)(S.dawn||morning)(S)}
 function library(c,S,books,t){const x=X0+6*C,y=Y0+2*C,w=3*C,h=2*C,lv=S.lv;shade0(c,x+w/2,y+h,86);rr(c,x+8,y+22,w-16,h-24,6,'#8b4f34',INK,4);for(let i=0;i<lv-1;i++)rr(c,x+(i?w-34:8),y-4,26,32,4,'#a4623f',INK,3.4);curve(c,`M${x-4} ${y+28}L${x+w/2} ${y-22-lv*5}L${x+w+4} ${y+28}Z`,'#4f7f9f',INK,4);el(c,x+w/2,y+8,10,10,'#ffe07a',INK,3);
   rr(c,x+18,y+40,w-36,46,4,'#4d2d1c',INK,3);for(let i=0;i<5;i++)if(i<books)thing(c,'book',x+34+i*22,y+82,.95);if(lv>2){curve(c,`M${x+w/2} ${y-37}V${y-62}`,null,INK,4);poly(c,[[x+w/2,y-62],[x+w/2+26+wave(t,4,3),y-54],[x+w/2,y-46]],'#e0435e',INK,3)}}
 }
