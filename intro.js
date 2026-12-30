@@ -29,7 +29,7 @@ const LINES=[
 {a:IVY[1].t,b:IVY_TO+.3,who:'Ivy',s:'(I love mice! So tasty!)'},
 {a:41.802,b:SISYPHUS.t-.002,who:'Polkadot',s:'Mrow.'},
 {a:SISYPHUS.t,b:42,who:'Polkadot',says:1,s:'(All right. If Sisyphus can find meaning in tedious manual labor, maybe I can too.)'},
-{a:NAP.t,b:45.2,who:'Polkadot',says:1,s:'(But he didn’t have to do it before his nap.)'},
+{a:NAP.t,b:45.2,who:'Polkadot',says:1,s:'(But I doubt he had to do it before his nap.)'},
 {a:SAY[0],b:SAY[1]-.05,who:'Polkadot',think:1,s:'Most cats eat mice...'},
 {a:SAY[1],b:BURP,who:'Polkadot',think:1,s:'Yuck!'},
 {a:SAY[2],b:SAY[3]-.05,who:'Polkadot',think:1,s:'Thomas More said that first we make thieves, and then punish them.'},
@@ -212,7 +212,8 @@ function onward(){const to=STOPS.find(t=>t>T+.05);if(ac)newBus();from(to??END)}
 // The opening leads into the main screen, and so does skipping it
 function leave(){sawOpening();location.href=passOn('index.html?home')}
 for(const i of['skip','coop'])$(i).addEventListener('click',e=>{e.preventDefault();leave()});
-$('start').onclick=start;$('pause').onclick=halt;$('mute').onclick=()=>{if((silent||performance.now()-woke<500)&&!mute)return;flipSound();if(bus)bus.gain.value=mute?0:LOUD};
+$('start').onclick=start;$('mute').onclick=()=>{if((silent||performance.now()-woke<500)&&!mute)return;flipSound();if(bus)bus.gain.value=mute?0:LOUD};
+// On a keyboard, Space pauses. On a phone, leaving the page does
 addEventListener('keydown',e=>{if(e.target.closest?.('button,a')&&(e.code==='Space'||e.code==='Enter'))return;if(e.code==='Escape'||e.code==='KeyP'||e.code==='Space'){e.preventDefault();on?halt():start()}else if(e.code==='ArrowRight'&&on)onward()});
 // A tap on the picture or the words moves on. The tap that turns the sound on does only that
 for(const i of['stage','line'])$(i).addEventListener('click',()=>{if(on&&!silent&&performance.now()-woke>500)onward()});
