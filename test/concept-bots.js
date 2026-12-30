@@ -24,7 +24,7 @@ watch(M,S,n,o={}){const H=M.helpers,put=(k,x,y)=>{const i=H.cell(x,y);if(S.map[i
   if(!S.been){M.press(S,'trip');return}if(S.lv<3&&S.scrap>=H.LEVEL[S.lv]&&S.night)M.press(S,'up');
   for(const p of[['guard',5,2],['guard',5,3],['cans',4,2],['guard',9,3],['guard',9,2],['hose',5,1],['hose',9,1],['spring',4,3],['cans',10,3],['guard',5,4],['guard',9,4],['hose',7,4],['hose',7,1],['spring',10,2],['scare',4,1],['scare',10,4],['guard',6,4],['guard',8,4],['guard',6,1],['guard',8,1]])put(...p);M.press(S,'night')},
 // Answers with the last button, sends two to school and one to the cart, and puts the rest on guard
-republic(M,S,n,o={}){const H=M.helpers,tap=(x,y)=>{M.down(S,H.px(H.cell(x,y)),H.py(H.cell(x,y)));M.up(S)};if(S.talk){const b=S.talk[2];M.press(S,b[(o.pick||0)%b.length][0]);return}
+republic(M,S,n,o={}){const H=M.helpers,tap=(x,y)=>{M.down(S,H.px(H.cell(x,y)),H.py(H.cell(x,y)));M.up(S)};if(S.talk){const b=S.talk[2];M.press(S,b[S.talk[0]==='Reading list'?0:(o.pick||0)%b.length][0]);return}
   if(S.phase==='night'){const f=S.foes.find(f=>f.book)||S.foes.filter(f=>f.st==='come').length>2&&S.foes.find(f=>Math.abs(f.x-480)<150);if(f&&!o.lazy)M.down(S,f.x,f.y);return}if(S.phase!=='day')return;
   if(!o.idle2){if(S.tries>(S.seen||0)&&S.school){S.seen=S.tries;while(S.school)tap(7,2);S.rest=S.night}while(S.school<2&&S.mice&&!o.noschool&&S.rest!==S.night)tap(7,2);const c=S.map[H.CART];while((c.who||0)<1&&S.mice)tap(4,0);
   for(const b of S.read){const k=H.BOOK[b].k;if(H.free(S,k)&&S.scrap>=5){M.press(S,k);tap(...{gym:[6,5],shop:[8,5],tower:[7,5]}[k])}}
