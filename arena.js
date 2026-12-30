@@ -129,7 +129,7 @@ caught:e=>{pop(e,'GOTCHA!','#b5e0a4',1);burst(e,10,'#b5e0a4',{star:1});[520,660,
 woke:e=>{pop(e,'It woke up!','#ffc933');if(!G.caught.length)tell('Too slow! Bop it again, then use the net.',400);beep(300,700,.15,'square',.04)},
 milk:e=>{pop(e,'+'+e.n,'#b5e0a4');beep(440,880,.25,'sine',.07)},
 wave:e=>tell(scene.tips(touchy)[e.n],520),
-go:()=>[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12)),think:e=>{letGo();document.body.dataset.think=1;const p=scene.talks[e.n][e.page];aloud(p.v?BOSS_SAYS[p.v]:DOT_THINKS[LV+e.n+e.page]);tell((p.who?`${p.who}: “${p.s}”`:p.s)+(touchy?' (Tap)':' (Press any move)'),1e9);},
+go:()=>[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12)),think:e=>{letGo();document.body.dataset.think=1;const p=scene.talks[e.n][e.page];aloud(p.v?BOSS_SAYS[p.v]:DOT_THINKS[LV+e.n+e.page]);tell((p.who?`${p.who}: “${p.s}”`:p.s)+(touchy?' (Tap)':' (Press Space)'),1e9);},
 thought:()=>{hush();delete document.body.dataset.think;tell(scene.goal(G),360)},
 rush:()=>{tell('Here come more!',120);[500,620].forEach((f,i)=>beep(f,f*1.3,.09,'square',.035,i*.1))},
 thud:()=>{shakeT=6;beep(120,50,.12,'triangle',.14)},
@@ -155,7 +155,9 @@ for(const b of document.querySelectorAll('[data-k]')){b.addEventListener('pointe
 for(const e of[cv,$('tip')])e.addEventListener('pointerdown',()=>{if(mode==='play'&&G.think)presses.push('swipe')});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;show()}});
 speakers();function setMute(){flipSound();if(mute)hush();if(speaker)speaker.gain.value=mute?0:1}
-function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];$('go').focus({preventScroll:true})}
+function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];
+  // After a win the way home comes first. At the start there is only Play
+  const won=mode==='won',home=$('home');home.hidden=mode==='title';home.classList.toggle('main',won);$('go').classList.toggle('main',!won);if(won)$('go').before(home);else $('go').after(home);(won?home:$('go')).focus({preventScroll:true})}
 function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:0,tools:LV==='shop'?kept().tools:[]},LV);delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
 function pause(){if(mode==='play'&&!G.over){mode='pause';spoken?.pause();ac?.suspend();letGo();show()}else if(mode==='pause')begin()}
 $('go').onclick=begin;$('mute').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;

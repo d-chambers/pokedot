@@ -83,7 +83,7 @@ betsy:{n:'Betsy',role:'The hen in the coop',feel:'Has never had a bad thought, o
   c.save();c.translate(-22,-152+b);curve(c,'M-15-29C-26-52-8-56-6-44C-4-62 14-58 11-43C22-54 32-38 18-26Z','#e0435e');curve(c,'M-15 18C-24 40-8 44-4 28C0 42 14 38 8 18Z','#e0435e');eye(c,-14,-8,10,11.5,{pupil:.42,pupilH:.42,look:-.6,up:.5});eye(c,12,-9,11.5,13,{pupil:.4,pupilH:.4,look:.7,up:-.5});poly(c,[[-15,6],[13,5],[-2,22]],'#f4b13c');curve(c,'M-12 9Q0 14 9 9',null,INK,2);c.restore();
   if(alone)return;c.save();c.translate(-104,0);c.scale(.36,.36);drawRodent(c,'mouse',{t});c.restore()}},
 millie:{n:'Millie',role:'Polkadot’s owner',feel:'Bossy in a loving way. Certain that everybody needs a job, cats included.',look:'Short, with blonde hair in a messy bun, one raised eyebrow, hands on hips and odd socks.',bg:'#a9d6ea',draw:(c,t,more)=>person(c,t,{skin:'#ffd9bd',hair:'#f7cf62',shirt:'#fff3d6',main:'#4b86b4',socks:['#e0435e','#7dc46a'],shoes:'#5b4660',h:1,brow:1,arms:'hips',bun:1,...more})},
-grandpa:{n:'Grandpa',role:'Owns the shop and the basement',feel:'Can fix anything, slowly. Blames that darn chisel for his thumb, and has no idea that a rat has it.',look:'A long-sleeved blue jumpsuit, a dark cap with a gold brim and badge, short white hair, rosy cheeks and two bandages on one thumb. His orange Kubota tractor is never far away.',bg:'#cfe0a6',draw:(c,t,alone)=>{if(alone)return grandpa(c,t);tractor(c,t);c.save();c.translate(50,0);grandpa(c,t);c.restore()}},
+grandpa:{n:'Grandpa',role:'Owns the shop and the basement',feel:'Can fix anything, slowly. Blames that darn chisel for his thumb, and has no idea that a rat has it.',look:'A long-sleeved blue jumpsuit, short white hair combed to one side, rosy cheeks and two bandages on one thumb. His orange Kubota tractor is never far away.',bg:'#cfe0a6',draw:(c,t,alone)=>{if(alone)return grandpa(c,t);tractor(c,t);c.save();c.translate(50,0);grandpa(c,t);c.restore()}},
 grandma:{n:'Grandma',role:'Owns the pantry and the She Shed',feel:'Warm, busy and always sure that you have not eaten enough. Counts her cookies, and the count is off.',look:'Short, wavy honey-blonde hair, light blue glasses, a straw gardening hat with a daisy, a flower dress, a black and white patterned bag and a plate of cookies.',bg:'#bfe0c8',draw:(c,t)=>grandma(c,t)},
 poppy:{n:'Poppy',role:'The girl across the street',feel:'Sweet, unstoppable and holding a bonnet. The only thing the black cat is afraid of.',look:'Poppy-red dress, dark pigtails, freckles, a gap in her teeth, and a doll bonnet ready to go.',bg:'#f7b7bd',draw:(c,t)=>person(c,t,{skin:'#e3a77e',hair:'#5a3328',shirt:'#e23f3f',main:'#e23f3f',socks:['#fff','#fff'],shoes:'#2f2438',h:.84,arms:'grab',pig:1,dress:1})}};
 function person(c,t,o){c.save();c.scale(o.h,o.h);const hy=-150+wave(t,2.2,1.2),limb=(d,w,col)=>{curve(c,d,null,INK,w+6);curve(c,d,null,col,w)};
@@ -111,7 +111,7 @@ function person(c,t,o){c.save();c.scale(o.h,o.h);const hy=-150+wave(t,2.2,1.2),l
   c.restore()}
 // Grandma and Grandpa: grown-ups, so longer in the leg and smaller in the head than person()
 const thick=(c,d,w,col)=>{curve(c,d,null,INK,w+6);curve(c,d,null,col,w)};
-function grandpa(c,t){const hy=-165+wave(t,2,1.1),blue='#3f78b8',dk=shade('#3f78b8',-.2),lt=shade('#3f78b8',.35),skin='#ffcdb0',hair='#f4efe6',cap='#2c3145',gold='#e2ac45';
+function grandpa(c,t){const hy=-165+wave(t,2,1.1),blue='#3f78b8',dk=shade('#3f78b8',-.2),lt=shade('#3f78b8',.35),skin='#ffcdb0',hair='#f4efe6';
   for(const k of[-1,1]){thick(c,`M${k*17}-60V-14`,22,blue);curve(c,`M${k*17-11}-17h22`,null,dk,4);curve(c,`M${k*17-13} 0Q${k*17-14+k*2}-15 ${k*17+k*3}-14Q${k*17+14+k*4}-13 ${k*17+14+k*4} 0Z`,'#7a5238')}
   // A hand on the hip, in a long sleeve with a cuff
   thick(c,'M-31-117L-61-93L-41-71',15,blue);curve(c,'M-52-76L-41-86',null,dk,4);
@@ -121,12 +121,12 @@ function grandpa(c,t){const hy=-165+wave(t,2,1.1),blue='#3f78b8',dk=shade('#3f78
   el(c,-38,-69,8,7.5,skin);
   // Short white hair at the sides, a broad jaw, rosy cheeks
   for(const k of[-1,1]){el(c,k*34,hy-7,7,11,hair);el(c,k*37,hy+4,7.5,10,skin);curve(c,`M${k*39} ${hy}q${-k*5} 3 ${-k*2} 8`,null,shade(skin,-.25),2)}
-  curve(c,`M-35 ${hy-10}C-36 ${hy+8} -36 ${hy+22} -25 ${hy+31}Q0 ${hy+43} 25 ${hy+31}C36 ${hy+22} 36 ${hy+8} 35 ${hy-10}Q0 ${hy-50} -35 ${hy-10}Z`,skin);for(const k of[-1,1])el(c,k*22,hy+13,8.5,6,'#ee705f5c',null);
+  curve(c,`M-35 ${hy-10}C-36 ${hy+8} -36 ${hy+22} -25 ${hy+31}Q0 ${hy+43} 25 ${hy+31}C36 ${hy+22} 36 ${hy+8} 35 ${hy-10}C34 ${hy-52} -34 ${hy-52} -35 ${hy-10}Z`,skin);for(const k of[-1,1])el(c,k*22,hy+13,8.5,6,'#ee705f5c',null);
   for(const k of[-1,1]){eye(c,k*13.5,hy+1,6.6,7.6,{pupil:.7,lid:.12,fur:skin});curve(c,`M${k*6} ${hy-10}Q${k*14} ${hy-14} ${k*23} ${hy-8}`,null,'#c9b59c',4.5);curve(c,`M${k*25} ${hy+3}l${k*5}-2m${-k*5} 5l${k*5} 1`,null,shade(skin,-.22),1.8)}
   curve(c,`M-3 ${hy+2}Q-9 ${hy+13} -5 ${hy+15}Q0 ${hy+18} 5 ${hy+15}Q9 ${hy+13} 3 ${hy+2}`,shade(skin,-.05),shade(skin,-.35),2.6);curve(c,`M-14 ${hy+22}Q0 ${hy+31} 14 ${hy+22}M-16 ${hy+20}l-2 3M16 ${hy+20}l2 3`,null,INK,3);curve(c,`M-5 ${hy+33}q5 3 10 0`,null,shade(skin,-.22),2.2);
-  // Dark cap with a gold badge and brim
-  curve(c,`M-37 ${hy-14}C-40 ${hy-62} 40 ${hy-62} 37 ${hy-14}Q0 ${hy-30} -37 ${hy-14}Z`,cap);curve(c,`M-25 ${hy-37}Q-17 ${hy-46} -6 ${hy-48}`,null,shade(cap,.3),3);el(c,0,hy-34,13,9,gold,INK,2.4);el(c,0,hy-34,7.5,4.6,cap,'#8a6420',1.8);
-  curve(c,`M-41 ${hy-13}Q-25 ${hy-28} 0 ${hy-28}Q25 ${hy-28} 41 ${hy-13}Q24 ${hy-14} 0 ${hy-14}Q-24 ${hy-14} -41 ${hy-13}Z`,gold);curve(c,`M-30 ${hy-17.5}Q0 ${hy-25} 30 ${hy-17.5}`,null,'#f6d58a',2.4);
+  // Short white hair, combed over to one side
+  curve(c,`M-38 ${hy-3}C-45 ${hy-34} -26 ${hy-53} 2 ${hy-53}C30 ${hy-53} 44 ${hy-32} 38 ${hy-3}Q35 ${hy-8} 34 ${hy-17}Q28 ${hy-27} 18 ${hy-31}Q-4 ${hy-27} -22 ${hy-33}Q-32 ${hy-27} -34 ${hy-16}Q-35 ${hy-8} -38 ${hy-3}Z`,hair);
+  curve(c,`M-20 ${hy-35}Q-2 ${hy-48} 22 ${hy-42}M-6 ${hy-32}Q10 ${hy-41} 29 ${hy-32}M-33 ${hy-22}Q-32 ${hy-34} -23 ${hy-41}`,null,'#d3cbbd',2.4);
   // The bandaged thumb
   thick(c,'M32-116Q56-98 61-126',15,blue);curve(c,'M52-121L69-119',null,dk,4);c.save();c.translate(62,-138);c.rotate(wave(t,2,.05));rr(c,-6,-27,12,26,6,skin);for(const y of[-22,-12]){rr(c,-7.5,y,15,7,2,'#fff4dc',INK,2);el(c,0,y+3.5,1.2,1.2,'#c99a78',null)}rr(c,-11,-7,22,20,7,skin);curve(c,'M11-1H1M11 4H1M10 9H2',null,INK,2);c.restore()}
 // Grandpa's tractor, nose to the left
@@ -180,7 +180,10 @@ function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',limb=(x0,y0,x1,y1,w,
   curve(c,'M-13-88C-28-66-30-34-14-26Q0-19 16-26C30-36 26-68 14-88Z',fur);poly(c,[[1,-86],[20,-82],[23,-66],[17,-69],[14,-54],[8,-62],[2,-58]],dot,INK,2.4);
   c.restore();leg(9,p.lF);c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
   c.save();if(Math.abs(p.lean)>.6){c.translate(8,-92);c.rotate(-p.lean*.75);c.translate(-8,92)}catHead(c,9,-106,{hurt:p.hurt,happy:p.happy},p.tail);c.restore();
-  if(p.net!==undefined){const[px,py]=paw(p.aF,8,-70);c.save();c.translate(px,py);c.rotate(p.net);curve(c,'M-22 0H66',null,INK,9);curve(c,'M-22 0H66',null,'#c98d4c',5);curve(c,'M70-20C96-30 118-12 116 6C112 24 88 26 70 16Z','#ffffff66',INK,2);for(const q of['M76-18L104 18','M90-22L112 6','M74 12L104-19','M88 21L114-6'])curve(c,q,null,'#ffffffcc',1.6);el(c,70,-2,7,20,null,INK,8);el(c,70,-2,7,20,null,'#ffc933',4);c.restore()}
+  if(p.net!==undefined){const[px,py]=paw(p.aF,8,-70);c.save();c.translate(px,py);c.rotate(p.net);
+    // Like a real butterfly net: the hoop lies in line with the pole and opens towards the swing, so it comes down over a mouse. The bag trails behind
+    curve(c,'M55-3C50-34 66-54 84-52C102-50 112-26 107-3Q81-14 55-3Z','#ffffff66',INK,2);for(const q of['M60-8L93-49','M76-10L105-36','M59-32L78-10','M68-48L97-9','M88-51L107-20'])curve(c,q,null,'#ffffffcc',1.6);
+    curve(c,'M-22 0H56',null,INK,9);curve(c,'M-22 0H56',null,'#c98d4c',5);el(c,81,0,26,8,null,INK,8);el(c,81,0,26,8,null,'#ffc933',4);c.restore()}
   const[hx,hy]=hold(p.aF,8);c.restore();
   if(p.arc){const s=(d)=>{curve(c,d,null,'#ffffffe6',7);curve(c,d,null,'#ffe07a',3)};
     if(p.arc===1){s('M52-104Q92-78 66-46');s('M42-98Q76-76 55-52')}if(p.arc===2){s('M34-20Q110-50 62-132');s('M30-34Q88-60 50-120')}if(p.arc===3){s('M30-86Q92-62 62-14');s('M26-74Q74-56 52-20')}if(p.arc===5){el(c,0,-48,84,24,null,'#ffffffe6',7);el(c,0,-48,84,24,null,'#ffe07a',3)}if(p.arc===4)for(const y of[-4,12,28])curve(c,`M-46 ${y}H-80`,null,'#ffffffb0',4)}

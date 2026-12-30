@@ -212,8 +212,10 @@ function onward(){const to=STOPS.find(t=>t>T+.05);if(ac)newBus();from(to??END)}
 // The opening leads into the main screen, and so does skipping it
 function leave(){sawOpening();location.href=passOn('index.html?home')}
 for(const i of['skip','coop'])$(i).addEventListener('click',e=>{e.preventDefault();leave()});
-$('start').onclick=start;$('pause').onclick=halt;$('next').onclick=onward;$('mute').onclick=()=>{if((silent||performance.now()-woke<500)&&!mute)return;flipSound();if(bus)bus.gain.value=mute?0:LOUD};
+$('start').onclick=start;$('pause').onclick=halt;$('mute').onclick=()=>{if((silent||performance.now()-woke<500)&&!mute)return;flipSound();if(bus)bus.gain.value=mute?0:LOUD};
 addEventListener('keydown',e=>{if(e.target.closest?.('button,a')&&(e.code==='Space'||e.code==='Enter'))return;if(e.code==='Escape'||e.code==='KeyP'||e.code==='Space'){e.preventDefault();on?halt():start()}else if(e.code==='ArrowRight'&&on)onward()});
+// A tap on the picture or the words moves on. The tap that turns the sound on does only that
+for(const i of['stage','line'])$(i).addEventListener('click',()=>{if(on&&!silent&&performance.now()-woke>500)onward()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)halt()});
 function size(){const w=Math.min(1920,Math.round(cv.getBoundingClientRect().width*Math.min(devicePixelRatio||1,2)))||W;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*H/W)}ink=w/W}addEventListener('resize',size);
 // The picture follows the sound's clock, so they stay together on a slow phone. If that clock stands still, it follows the screen's
