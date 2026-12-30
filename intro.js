@@ -6,13 +6,13 @@ const span=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),ease=k=>k*k*(3-2*k),mix=
 // SAY = when each thought starts, DONE = when he raises his net
 const THINKS=SPOKEN.filter(m=>m.who==='Polkadot'&&!m.job),SAY=[49.2];[.55,1.35,.5,.6,.25,.6].forEach((gap,i)=>SAY.push(SAY[i]+THINKS[i].d+gap));THINKS.forEach((m,i)=>m.t=SAY[i]);
 const DONE=SAY[6]+THINKS[6].d+.35,BURP=SAY[1]+THINKS[1].d+.35,BARS=SAY[2]+THINKS[2].d*.62,THINK=DONE-47.2;
-// The scene's own clock, which every time in this file uses, runs slower while Dot answers Millie and while Ivy talks, so they can take their time.
+// The scene's own clock, which every time in this file uses, runs slower while Millie and Ivy talk and while Dot answers, so they can take their time and a new voice needs no new times.
 // SLOW = from scene time a to b really takes d seconds. scene() turns seconds since the start into scene time, and real() goes back
-const JOB=SPOKEN.find(m=>m.job),IVY=SPOKEN.filter(m=>m.who==='Ivy'),IVY_AT=34.8,IVY_TO=37.3,PURR=1.7,IVY_GAP=.35;
-const SLOW=[{a:28.35,b:29.4,d:JOB.d+.5},{a:IVY_AT,b:IVY_TO,d:PURR+IVY[0].d+IVY_GAP+IVY[1].d+.4}];
+const MILLIE=SPOKEN.filter(m=>m.who==='Millie').map((m,i)=>{const a=m.t,b=[23.85,27.25,31.8,34.4][i];return{a,b,d:Math.max(b-a,m.d+.2)}}),JOB=SPOKEN.find(m=>m.job),IVY=SPOKEN.filter(m=>m.who==='Ivy'),IVY_AT=34.8,IVY_TO=37.3,PURR=1.7,IVY_GAP=.35;
+const ANSWER={a:28.35,b:29.4,d:JOB.d+.5},SLOW=[...MILLIE.slice(0,2),ANSWER,...MILLIE.slice(2),{a:IVY_AT,b:IVY_TO,d:PURR+IVY[0].d+IVY_GAP+IVY[1].d+.4}];
 const scene=T=>{for(const{a,b,d}of SLOW){if(T<a)return T;if(T<a+d)return a+(T-a)*(b-a)/d;T-=d-(b-a)}return T};
 const real=t=>SLOW.reduce((T,{a,b,d})=>T+Math.max(0,Math.min(t,b)-a)*(d/(b-a)-1),t);
-JOB.t=scene(real(SLOW[0].a)+.15);IVY[0].t=scene(real(IVY_AT)+PURR);IVY[1].t=scene(real(IVY_AT)+PURR+IVY[0].d+IVY_GAP);const END=real(56+THINK);
+JOB.t=scene(real(ANSWER.a)+.15);IVY[0].t=scene(real(IVY_AT)+PURR);IVY[1].t=scene(real(IVY_AT)+PURR+IVY[0].d+IVY_GAP);const END=real(56+THINK);
 // Who says what, and when. Words in brackets are what a cat means: people only hear a meow or a purr
 const LINES=[
 {a:16,b:17.6,who:'Polkadot',s:'Mrow?'},
@@ -37,7 +37,7 @@ const SHOTS=[
 [0,760,300,.78,800,300,.86],[4.6,938,384,1.5,945,386,1.6],[10.4,1012,386,2.6,1012,390,2.7],[14.8,868,380,2.5,872,380,2.65],[18,700,300,.92,700,300,.96],
 [23.9,700,235,1.65,700,232,1.75],[27.4,868,378,2.7,868,378,3],[29.5,730,300,1.12,740,300,1.18],[34.5,356,240,2.1,372,238,2.15],[37.9,372,238,2.15,470,205,3.6],[41.8,1150,320,1,1240,320,1.04],[47,0,0,1,0,0,1]];
 const shotAt=t=>{let i=0;while(i+1<SHOTS.length&&SHOTS[i+1][0]<=t)i++;const s=SHOTS[i],k=ease(span(t,s[0],i+1<SHOTS.length?SHOTS[i+1][0]:END));return{i,x:mix(s[1],s[4],k),y:mix(s[2],s[5],k),z:mix(s[3],s[6],k)}};
-const lineAt=t=>LINES.find(l=>t>=l.a&&t<l.b),talking=(t,who)=>{const l=lineAt(t);if(l&&who==='Millie'&&l.who===who){const m=SPOKEN.find(m=>m.t===l.a);return(+m?.mouth[Math.floor((t-l.a)*20)]||0)/9}return l&&l.who===who&&real(t)<real(l.b)-.6?Math.abs(Math.sin(real(t)*17))*.8+.2:0};
+const lineAt=t=>LINES.find(l=>t>=l.a&&t<l.b),talking=(t,who)=>{const l=lineAt(t);if(l&&who==='Millie'&&l.who===who){const m=SPOKEN.find(m=>m.t===l.a);return(+m?.mouth[Math.floor((real(t)-real(l.a))*20)]||0)/9}return l&&l.who===who&&real(t)<real(l.b)-.6?Math.abs(Math.sin(real(t)*17))*.8+.2:0};
 const blink=(t,o=0)=>((t+o)%3.7)<.13?1:0;
 
 // ---------- The apartment ----------
@@ -150,7 +150,8 @@ function score(){const S=[],on=(t,f)=>S.push({t,f});
   const B=.33,lazy=[[36,43,[67,0,64,0,60,0,64,67]],[33,40,[69,0,64,0,60,0,0,0]],[38,45,[65,0,69,0,62,0,65,69]],[31,43,[67,0,62,0,59,0,0,0]]];
   for(let bar=0;bar*8*B<17.4;bar++){const[a,b,m]=lazy[bar%4],t0=.9+bar*8*B;if(t0>10.4&&t0<14)continue;on(t0,(x,o,w)=>bass(x,o,w,a));on(t0+4*B,(x,o,w)=>bass(x,o,w,b,.1));m.forEach((n,i)=>n&&on(t0+i*B,(x,o,w)=>pluck(x,o,w,n)))}
   // Lighter under the talking
-  const chords=[[48,64,67],[45,60,64],[50,62,65],[43,59,65]];for(let i=0;i<11;i++){const t0=19.8+i*4*B,c=chords[i%4];on(t0,(x,o,w)=>bass(x,o,w,c[0]-12,.08));for(const k of[1,3])on(t0+k*B,(x,o,w)=>{pluck(x,o,w,c[1],.032,.18);pluck(x,o,w,c[2],.032,.18)})}
+  const chords=[[48,64,67],[45,60,64],[50,62,65],[43,59,65]];// Counted in real seconds, so it keeps its beat while the scene waits for somebody
+  for(let i=0;real(19.8)+i*4*B<real(34.4)-1;i++){const t0=real(19.8)+i*4*B,c=chords[i%4];on(scene(t0),(x,o,w)=>bass(x,o,w,c[0]-12,.08));for(const k of[1,3])on(scene(t0+k*B),(x,o,w)=>{pluck(x,o,w,c[1],.032,.18);pluck(x,o,w,c[2],.032,.18)})}
   // Something is up with Ivy
   [[34.6,45],[35.3,48],[36,51],[36.7,50],[37.6,44],[38.4,45]].forEach(([t,n])=>on(t,(x,o,w)=>tone(x,o,w,NOTE(n),.62,{type:'sine',v:.12})));for(const n of[57,60,63])on(37.9,(x,o,w)=>tone(x,o,w,NOTE(n),3.3,{type:'sawtooth',v:.022,attack:.9,cut:700}));
   // Off to work, then the title
