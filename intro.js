@@ -4,24 +4,27 @@ const $=i=>document.getElementById(i),cv=$('stage'),cx=cv.getContext('2d'),W=960
 const span=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),ease=k=>k*k*(3-2*k),mix=(a,b,k)=>a+(b-a)*k;
 // Outside, Dot thinks. Everything there follows from how long each recording (d) takes, so a new voice needs no new times.
 // SAY = when each thought starts, DONE = when he raises his net
-const THINKS=SPOKEN.filter(m=>m.who==='Polkadot'),SAY=[49.2];[.55,1.35,.5,.6,.25,.6].forEach((gap,i)=>SAY.push(SAY[i]+THINKS[i].d+gap));THINKS.forEach((m,i)=>m.t=SAY[i]);
+const THINKS=SPOKEN.filter(m=>m.who==='Polkadot'&&!m.job),SAY=[49.2];[.55,1.35,.5,.6,.25,.6].forEach((gap,i)=>SAY.push(SAY[i]+THINKS[i].d+gap));THINKS.forEach((m,i)=>m.t=SAY[i]);
 const DONE=SAY[6]+THINKS[6].d+.35,BURP=SAY[1]+THINKS[1].d+.35,BARS=SAY[2]+THINKS[2].d*.62,THINK=DONE-47.2;
-// Ivy takes her time. The scene's own clock, which every time in this file uses, runs slower while she talks:
-// scene() turns seconds since the start into scene time, and real() goes back
-const IVY=SPOKEN.filter(m=>m.who==='Ivy'),IVY_AT=34.8,IVY_TO=37.3,IVY_GAP=.35,IVY_LONG=IVY[0].d+IVY_GAP+IVY[1].d+.4,SLOW=(IVY_TO-IVY_AT)/IVY_LONG;
-const scene=T=>T<IVY_AT?T:T<IVY_AT+IVY_LONG?IVY_AT+(T-IVY_AT)*SLOW:T-IVY_LONG+IVY_TO-IVY_AT;
-const real=t=>t<IVY_AT?t:t<IVY_TO?IVY_AT+(t-IVY_AT)/SLOW:t+IVY_LONG-IVY_TO+IVY_AT;
-IVY[0].t=IVY_AT;IVY[1].t=scene(IVY_AT+IVY[0].d+IVY_GAP);const END=real(56+THINK);
-// Who says what, and when
+// The scene's own clock, which every time in this file uses, runs slower while Dot answers Millie and while Ivy talks, so they can take their time.
+// SLOW = from scene time a to b really takes d seconds. scene() turns seconds since the start into scene time, and real() goes back
+const JOB=SPOKEN.find(m=>m.job),IVY=SPOKEN.filter(m=>m.who==='Ivy'),IVY_AT=34.8,IVY_TO=37.3,PURR=1.7,IVY_GAP=.35;
+const SLOW=[{a:28.35,b:29.4,d:JOB.d+.5},{a:IVY_AT,b:IVY_TO,d:PURR+IVY[0].d+IVY_GAP+IVY[1].d+.4}];
+const scene=T=>{for(const{a,b,d}of SLOW){if(T<a)return T;if(T<a+d)return a+(T-a)*(b-a)/d;T-=d-(b-a)}return T};
+const real=t=>SLOW.reduce((T,{a,b,d})=>T+Math.max(0,Math.min(t,b)-a)*(d/(b-a)-1),t);
+JOB.t=scene(real(SLOW[0].a)+.15);IVY[0].t=scene(real(IVY_AT)+PURR);IVY[1].t=scene(real(IVY_AT)+PURR+IVY[0].d+IVY_GAP);const END=real(56+THINK);
+// Who says what, and when. Words in brackets are what a cat means: people only hear a meow or a purr
 const LINES=[
 {a:16,b:17.6,who:'Polkadot',s:'Mrow?'},
 {a:20.4,b:23.9,who:'Millie',s:'Polkadot! You have been staring at that thing all morning.'},
 {a:24.1,b:27.3,who:'Millie',s:'You are getting so fat and lazy. You need to find a job!'},
-{a:27.6,b:29.3,who:'Polkadot',s:'Mrow?!'},
+{a:27.6,b:JOB.t-.02,who:'Polkadot',s:'Mrow?!'},
+{a:JOB.t,b:29.45,who:'Polkadot',says:1,s:'(But I already have a job. I am a philosopher. I think deep thoughts, and you feed me.)'},
 {a:29.5,b:31.85,who:'Millie',s:'I’m turning the chicken coop into my art studio.'},
 {a:31.9,b:34.45,who:'Millie',s:'It’s full of mice. Go clear it out!'},
-{a:IVY[0].t,b:IVY[1].t-.05,who:'Ivy',s:'Mice? How nice for you.'},
-{a:IVY[1].t,b:IVY_TO+.3,who:'Ivy',s:'I love mice! So tasty!'},
+{a:IVY_AT,b:IVY[0].t-.02,who:'Ivy',purr:1,s:'Purrrrr...'},
+{a:IVY[0].t,b:IVY[1].t-.05,who:'Ivy',s:'(Mice? How nice for you.)'},
+{a:IVY[1].t,b:IVY_TO+.3,who:'Ivy',s:'(I love mice! So tasty!)'},
 {a:SAY[0],b:SAY[1]-.05,who:'Polkadot',think:1,s:'Most cats eat mice...'},
 {a:SAY[1],b:BURP,who:'Polkadot',think:1,s:'Yuck!'},
 {a:SAY[2],b:SAY[3]-.05,who:'Polkadot',think:1,s:'Thomas More said that first we make thieves, and then punish them.'},
@@ -34,7 +37,7 @@ const SHOTS=[
 [0,760,300,.78,800,300,.86],[4.6,938,384,1.5,945,386,1.6],[10.4,1012,386,2.6,1012,390,2.7],[14.8,868,380,2.5,872,380,2.65],[18,700,300,.92,700,300,.96],
 [23.9,700,235,1.65,700,232,1.75],[27.4,868,378,2.7,868,378,3],[29.5,730,300,1.12,740,300,1.18],[34.5,356,240,2.1,372,238,2.15],[37.9,372,238,2.15,470,205,3.6],[41.8,1150,320,1,1240,320,1.04],[47,0,0,1,0,0,1]];
 const shotAt=t=>{let i=0;while(i+1<SHOTS.length&&SHOTS[i+1][0]<=t)i++;const s=SHOTS[i],k=ease(span(t,s[0],i+1<SHOTS.length?SHOTS[i+1][0]:END));return{i,x:mix(s[1],s[4],k),y:mix(s[2],s[5],k),z:mix(s[3],s[6],k)}};
-const lineAt=t=>LINES.find(l=>t>=l.a&&t<l.b),talking=(t,who)=>{const l=lineAt(t);if(l&&who==='Millie'&&l.who===who){const m=SPOKEN.find(m=>m.t===l.a);return(+m?.mouth[Math.floor((t-l.a)*20)]||0)/9}return l&&l.who===who&&t<l.b-.6?Math.abs(Math.sin(t*17))*.8+.2:0};
+const lineAt=t=>LINES.find(l=>t>=l.a&&t<l.b),talking=(t,who)=>{const l=lineAt(t);if(l&&who==='Millie'&&l.who===who){const m=SPOKEN.find(m=>m.t===l.a);return(+m?.mouth[Math.floor((t-l.a)*20)]||0)/9}return l&&l.who===who&&real(t)<real(l.b)-.6?Math.abs(Math.sin(real(t)*17))*.8+.2:0};
 const blink=(t,o=0)=>((t+o)%3.7)<.13?1:0;
 
 // ---------- The apartment ----------
@@ -87,8 +90,8 @@ function cast(c,t){
   {const tap=[38.7,39.05,39.4].some(a=>t>a&&t<a+.14),turn=span(t,37.2,37.7);c.save();c.translate(330,350);c.scale(.66,.66);CAST.ivy.draw(c,t+(tap?.6:0));if(t>IVY[1].t+.45&&t<IVY_TO+.2){const k=Math.sin(span(t,IVY[1].t+.45,IVY_TO+.2)*Math.PI);c.save();c.translate(-9+18*span(t,IVY[1].t+.6,IVY_TO),-134+wave(t,2.2,1.4));curve(c,`M-6 0V${7*k}Q0 ${15*k} 6 ${7*k}V0Z`,'#f2809a',INK,2.4);c.restore()}if(turn>0){c.translate(0,-150+wave(t,2.2,1.4));for(const k of[-1,1])eye(c,k*20,-2,12.5,13,{iris:'#e6cf4e',lid:.3,look:mix(.75,1.15,turn),pupil:.42,fur:'#a08a6c',tilt:.12*k})}c.restore();
     if(tap){for(const a of[-.5,0,.5])curve(c,`M${398+Math.cos(a)*12} ${286+Math.sin(a)*12}l${Math.cos(a)*14} ${Math.sin(a)*14}`,null,'#fff',4)}}
   if(t>18&&!(t>34.45&&t<41.8)){const k=span(t,18,20.2),x=mix(40,672,k),go=k<1,point=t>29.6&&t<34.3||t>24.1&&t<27.3;c.save();c.translate(x,GROUND+4);c.scale(1.72,1.72);el(c,0,2,42,7,'#2b1d3338',null);CAST.millie.draw(c,t,{talk:talking(t,'Millie'),step:go?t*11:0,arms:point?'point':'hips'});c.restore()}
-  if(t<42){const shock=t>27.4&&t<29.5,sad=t>14.8&&t<18,o=t<14.8?{look:.75,up:t<4.6?.1:.3}:sad?{look:.6,up:-.5}:{look:-.6,up:.5};c.save();c.translate(858,GROUND+6);c.scale(.72,.72);el(c,8,0,88,13,'#2b1d3338',null);if(shock&&!still.matches)c.translate(Math.sin(t*40)*Math.max(0,28-t)*8,-Math.max(0,Math.sin(span(t,27.4,27.8)*Math.PI))*30);
-    const wide=t>6&&t<10.4||shock;sitCat(c,polkadot({eye:{iris:'#b5e0a4',w:shock?15.5:13.5,h:wide?18:15.5,pupil:shock?.34:wide?.8:.6,pupilH:shock?.36:wide?.84:.76,lid:blink(t)?.98:sad?.22:0,...o},...(shock||talking(t,'Polkadot')?{mouth:c=>el(c,0,6,6,8,'#7a2b3c')}:sad?{mouth:c=>curve(c,'M-9 8Q0-1 9 8',null,'#fff8ea',3)}:{})}),t);c.restore();
+  if(t<42){const shock=t>27.4&&t<28.35,sad=t>14.8&&t<18,o=t<14.8?{look:.75,up:t<4.6?.1:.3}:sad?{look:.6,up:-.5}:{look:-.6,up:.5},r=real(t);c.save();c.translate(858,GROUND+6);c.scale(.72,.72);el(c,8,0,88,13,'#2b1d3338',null);if(shock&&!still.matches)c.translate(Math.sin(t*40)*Math.max(0,28-t)*8,-Math.max(0,Math.sin(span(t,27.4,27.8)*Math.PI))*30);
+    const wide=t>6&&t<10.4||shock;sitCat(c,polkadot({eye:{iris:'#b5e0a4',w:shock?15.5:13.5,h:wide?18:15.5,pupil:shock?.34:wide?.8:.6,pupilH:shock?.36:wide?.84:.76,lid:blink(r)?.98:sad?.22:t>JOB.t&&t<29.45?.3:0,...o},...(shock||talking(t,'Polkadot')?{mouth:c=>el(c,0,6,6,shock?8:1.5+7*talking(t,'Polkadot'),'#7a2b3c')}:sad?{mouth:c=>curve(c,'M-9 8Q0-1 9 8',null,'#fff8ea',3)}:{})}),r);c.restore();
     // He is thinking about breakfast
     const q=Math.min(span(t,5.4,5.8),1-span(t,9.8,10.1));if(q>0){c.save();c.translate(728,316);c.scale(q,q);el(c,86,44,5,5,'#fff');el(c,68,34,8,8,'#fff');for(const[x,y,r]of[[-34,6,28],[32,8,27],[0,-12,34],[0,20,32]])el(c,x,y,r+2.5,r+2.5,INK,null);for(const[x,y,r]of[[-34,6,28],[32,8,27],[0,-12,34],[0,20,32]])el(c,x,y,r,r,'#fff',null);curve(c,'M-28 14H28L19 34H-19Z','#e0435e');for(const[x,y]of[[-16,8],[0,6],[16,8],[-8,-2],[8,-2],[0,-10]])el(c,x,y,8,7,'#a5673a','#5f3420',2);c.restore()}}
   else if(t<46.2){const k=span(t,42.9,46),x=mix(858,1548,k);c.save();c.beginPath();c.rect(-400,0,1994,900);c.clip();c.globalAlpha=1-span(t,45.7,46.1);c.translate(x,GROUND+6);c.scale(1.05,1.05);el(c,0,0,52,8,'#2b1d3338',null);drawCat(c,{t,walk:k>0});c.restore()}}
@@ -163,7 +166,7 @@ function score(){const S=[],on=(t,f)=>S.push({t,f});
   on(16,(x,o,w)=>meow(x,o,w,.75,[430,560,520,330]));
   for(let i=0;i<8;i++)on(18.1+i*.27,(x,o,w)=>noise(x,o,w,.09,{v:.16,f:i%2?240:190,q:1.5}));
   on(27.6,(x,o,w)=>meow(x,o,w,.6,[480,900,820,640],.19));on(27.4,(x,o,w)=>tone(x,o,w,300,.22,{type:'triangle',v:.09,to:900}));
-  for(const l of LINES)if(l.who!=='Polkadot'||l.think)on(l.a,(x,o,w)=>{const i=SPOKEN.findIndex(m=>m.t===l.a);if(!clips[i])return l.think||(l.who==='Ivy'?babble(x,o,w,l.s,235,.1,.19,'sawtooth'):babble(x,o,w,l.s,410,.085,.115));const s=x.createBufferSource(),g=x.createGain();s.buffer=clips[i];g.gain.value=.3;s.connect(g).connect(o);s.start(w)});
+  for(const l of LINES)if(l.purr)on(l.a,(x,o,w)=>{for(let i=0;i<36;i++){const k=Math.sin((i%18+.5)/18*Math.PI);noise(x,o,w+i*.042,.04,{v:.08+.24*k,f:i<18?210:270,q:1.2});tone(x,o,w+i*.042,95,.035,{type:'sawtooth',v:.03+.08*k,cut:400})}});else if(l.who!=='Polkadot'||l.think||l.says)on(l.a,(x,o,w)=>{const i=SPOKEN.findIndex(m=>m.t===l.a);if(!clips[i])return l.think||l.says||(l.who==='Ivy'?babble(x,o,w,l.s,235,.1,.19,'sawtooth'):babble(x,o,w,l.s,410,.085,.115));const s=x.createBufferSource(),g=x.createGain();s.buffer=clips[i];g.gain.value=.3;s.connect(g).connect(o);s.start(w)});
   for(const t of[38.7,39.05,39.4])on(t,(x,o,w)=>{noise(x,o,w,.05,{v:.17,f:1800,q:6});tone(x,o,w,1500,.09,{type:'sine',v:.05})});for(const t of[40.1,40.6])on(t,(x,o,w)=>chime(x,o,w,75,.04,.7));
   // One bite of breakfast, a jingle of the bell on his collar at each step, and out through the flap
   for(const d of[0,.16,.3])on(43.45+d,(x,o,w)=>noise(x,o,w,.07,{v:.16,f:2300,q:1.2}));for(let i=0;i<9;i++)on(43+i*.32,(x,o,w)=>chime(x,o,w,i%2?100:98,.014,.25));
