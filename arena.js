@@ -2,7 +2,7 @@
 // Which level it is comes from the address: coop.html?level=crawl
 "use strict";
 const $=i=>document.getElementById(i);
-const cv=$('stage'),cx=cv.getContext('2d');let G=null,mode='title',ink=1,shakeT=0,pops=[],bits=[],msg='',msgT=0,mute=false;
+const cv=$('stage'),cx=cv.getContext('2d');let G=null,mode='title',ink=1,shakeT=0,pops=[],bits=[],msg='',msgT=0;
 
 // ---------- Polkadot on his hind legs ----------
 // Arm angles: 0 points ahead, negative is up. Leg angles: 0 is straight down, positive is ahead
@@ -154,11 +154,11 @@ for(const b of document.querySelectorAll('[data-k]')){b.addEventListener('pointe
 {const s=$('stick'),nub=s.firstElementChild,move=e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;held.left=x<-.28;held.right=x>.28;held.up=y<-.34;held.down=y>.34;nub.style.transform=`translate(${mid(x,-1,1)*32}px,${mid(y,-1,1)*32}px)`},end=()=>{held.left=held.right=held.up=held.down=false;nub.style.transform=''};s.addEventListener('pointerdown',e=>{e.preventDefault();s.setPointerCapture(e.pointerId);move(e)});s.addEventListener('pointermove',e=>{if(s.hasPointerCapture(e.pointerId))move(e)});s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end)}
 for(const e of[cv,$('tip')])e.addEventListener('pointerdown',()=>{if(mode==='play'&&G.think)presses.push('swipe')});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;show()}});
-function setMute(){mute=!mute;if(mute)hush();if(speaker)speaker.gain.value=mute?0:1;for(const b of[$('mute'),$('mute2')]){b.textContent=mute?'Sound off':'Sound on';b.setAttribute('aria-pressed',mute)}}
+speakers();function setMute(){flipSound();if(mute)hush();if(speaker)speaker.gain.value=mute?0:1}
 function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];$('go').focus({preventScroll:true})}
 function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:0,tools:LV==='shop'?kept().tools:[]},LV);delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
 function pause(){if(mode==='play'&&!G.over){mode='pause';spoken?.pause();ac?.suspend();letGo();show()}else if(mode==='pause')begin()}
-$('go').onclick=begin;$('mute').onclick=$('mute2').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
+$('go').onclick=begin;$('mute').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
 let lastHud='';function hud(){const n=G.caught.length,k=G.cat.hp+'|'+n;if(k===lastHud)return;lastHud=k;$('hp').style.width=G.cat.hp+'%';$('hpbar').setAttribute('aria-valuenow',G.cat.hp);$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.min(1920,Math.round(r.width*d))||VIEW;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*540/VIEW)}ink=w/VIEW}
 addEventListener('resize',size);
