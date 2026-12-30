@@ -4,13 +4,15 @@ const $=i=>document.getElementById(i),VOTES='rodent-utopia-votes';
 const votes=()=>{try{return JSON.parse(localStorage.getItem(VOTES))||{}}catch{return{}}};
 let M=null,S=null,id='',held=true,last=0,lag=0,quiet=false,ac=null,out=null,shown='',clock=0;const cv=$('stage'),cx=cv.getContext('2d');
 function snd(k){if(quiet)return;try{if(!ac){ac=new AudioContext;out=master(ac)}const t=ac.currentTime+.01;({good:()=>[67,72,76].forEach((n,i)=>pluck(ac,out,t+i*.07,n,.06)),bad:()=>[58,53].forEach((n,i)=>pluck(ac,out,t+i*.12,n,.08)),tap:()=>pluck(ac,out,t,72,.04,.12),pop:()=>pluck(ac,out,t,79,.045,.14),hit:()=>noise(ac,out,t,.09,{v:.12,f:500}),boing:()=>tone(ac,out,t,190,.22,{v:.07,to:520}),whistle:()=>tone(ac,out,t,900,.3,{type:'sine',v:.05,to:1500})})[k]?.()}catch{}}
-function sheet(h,body,btns){held=true;$('sh').textContent=h;$('sb').innerHTML=body;$('sbtn').innerHTML=btns.map(([k,l,m])=>`<button data-s="${k}"${m?' class="main"':''}>${l}</button>`).join('');$('sheet').hidden=false;$('sbtn').firstElementChild.focus({preventScroll:true})}
+// Plays recordings one after another
+let voice=null;const hush=()=>{voice?.pause();voice=null},aloud=list=>{hush();const c=typeof MAYOR_SAYS==='object'&&!quiet&&!document.hidden&&MAYOR_SAYS[list?.[0]];if(!c)return;const a=voice=new Audio('data:audio/mpeg;base64,'+c.mp3);a.onended=()=>{if(voice===a)aloud(list.slice(1))};a.play().catch(()=>{})};addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+function sheet(h,body,btns,says){held=true;aloud(says);$('sh').textContent=h;$('sb').innerHTML=body;$('sbtn').innerHTML=btns.map(([k,l,m])=>`<button data-s="${k}"${m?' class="main"':''}>${l}</button>`).join('');$('sheet').hidden=false;$('sbtn').firstElementChild.focus({preventScroll:true})}
 const howTo=()=>sheet(M.n,`<ul>${M.how.map(h=>`<li>${h}</li>`).join('')}</ul>`,[['go','Play',1]]);
 function start(k){id=k;M=MOCK[k];S=M.make(dice(Date.now()|0));shown='';$('pick').hidden=true;$('game').hidden=false;cv.setAttribute('aria-label',M.n);location.hash=k;howTo()}
-function leave(){M=null;history.replaceState(null,'',location.pathname);$('game').hidden=true;$('pick').hidden=false;pick()}
+function leave(){hush();M=null;history.replaceState(null,'',location.pathname);$('game').hidden=true;$('pick').hidden=false;pick()}
 function ended(){const o=S.over;snd(o.won?'good':'bad');sheet(o.won?'You did it!':'Not this time',`<p>${o.text}</p><p>Should this be in the game?</p>`,[['Love it','Love it'],['Maybe','Maybe'],['No','No'],['again','Play again',1]])}
-$('sbtn').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;if(k==='go'){$('sheet').hidden=true;held=false;snd('tap');return}if(k==='again'){start(id);return}if(S.talk){$('sheet').hidden=true;held=false;snd('tap');M.press(S,k);return}const v=votes();v[id]=k;try{localStorage.setItem(VOTES,JSON.stringify(v))}catch{}leave()};
-$('back').onclick=leave;$('again').onclick=()=>start(id);$('ask').onclick=howTo;$('mute').onclick=()=>{quiet=!quiet;$('mute').textContent=quiet?'Sound off':'Sound on'};
+$('sbtn').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;hush();if(k==='go'){$('sheet').hidden=true;held=false;snd('tap');return}if(k==='again'){start(id);return}if(S.talk){$('sheet').hidden=true;held=false;snd('tap');M.press(S,k);return}const v=votes();v[id]=k;try{localStorage.setItem(VOTES,JSON.stringify(v))}catch{}leave()};
+$('back').onclick=leave;$('again').onclick=()=>start(id);$('ask').onclick=howTo;$('mute').onclick=()=>{quiet=!quiet;if(quiet)hush();$('mute').textContent=quiet?'Sound off':'Sound on'};
 // After a mouse click or a tap, the space bar goes back to the game
 $('game').addEventListener('click',e=>{if(e.detail&&$('sheet').hidden)document.activeElement?.blur()});
 $('acts2').onclick=e=>{const b=e.target.closest('button');if(b&&!held)M.press(S,b.dataset.k)};
