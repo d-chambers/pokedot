@@ -4,8 +4,10 @@ A browser game about Polkadot, a cat who thinks rodents need a job and an educat
 
 Play it at https://derchambers.com/pokedot/
 
-It is half finished. The opening, the chicken coop, the crawl space and Grandpa's Shop can be played. The city is still being planned, and `concepts/` has seven small mock-ups of it to try: https://derchambers.com/pokedot/concepts/
+It is half finished. The opening, the chicken coop, the crawl space and Grandpa's Shop can be played. The city is still being planned, and `concepts/` has nine small mock-ups of it to try: https://derchambers.com/pokedot/concepts/
 
 It works on a computer or a phone (held sideways for the fights), and saves by itself in the browser. Added to the home screen of a phone, it opens without the browser around it. There is nothing to install or build: open `index.html` in a browser to play from a copy. Run the tests with `node --test test/*.test.mjs`. Every push to `main` runs them and publishes the game.
 
-The voices are computer voices made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) and, for the bosses, [Kokoro](https://github.com/hexgrad/kokoro) (both Apache 2.0).
+The voices are computer voices made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) and, for some of the bosses, [Kokoro](https://github.com/hexgrad/kokoro) (both Apache 2.0). A few are copied from recordings that people made for this game.
+
+The scenes between the levels are written in `story.js` and drawn by `between.js`. Each one has its own link: `scene.html?playdough`, `scene.html?carpenter` and `scene.html?buck`. The last one is not in the game yet, because its level is not built.

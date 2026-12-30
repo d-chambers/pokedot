@@ -39,7 +39,7 @@ function crawlWall(c,cam){const a=cam*.92;c.fillStyle='#4c4460';c.fillRect(0,0,V
   for(let i=Math.floor(cam/54)-1;i<=(cam+VIEW)/54+1;i++){const z=hash(i+70)*(EDGE-380),x=scatter(cam,i*54+hash(i)*40,z),y=FLOOR+8+z;hash(i+5)>.4?el(c,x,y,5+hash(i)*7,3+hash(i)*3,hash(i+8)>.5?'#8c705a':'#574132',null):curve(c,`M${x} ${y}q12-7 24 0`,null,'#5d4636',3)}}
 // Where the eyes of a bug are, for when only they can be seen
 const EYES={ant:[17,19],spider:[14,22],centi:[76,20],big:[25,44],snake:[65,60]};
-SCENES.crawl={n:'The crawl space',blurb:'It is dark under the apartment. Find out who is squeaking.',alt:'Polkadot in the dark crawl space under the apartment',wall:crawlWall,crate:'#c9a274',
+SCENES.crawl={after:'playdough',n:'The crawl space',blurb:'It is dark under the apartment. Find out who is squeaking.',alt:'Polkadot in the dark crawl space under the apartment',wall:crawlWall,crate:'#c9a274',
 tips:t=>['Watch out for hissing pipes. The steam hurts everybody!','','','A centipede! When it curls up, it is about to charge.',`A big spider! Both sides? Swipe, Swipe, Pounce spins and hits everyone.`,'A snake! Keep moving. And something enormous is up ahead...',''],
 goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'Swipe the flashlight!':'',
 won:G=>['The crawl space is clear!',`Dot caught ${G.caught.length} rodents. Millie: “Ick! I don’t want those. Take them somewhere far, far away.” The coop isn’t very far away...`],
@@ -87,7 +87,7 @@ function shopWall(c,cam){const a=cam*.92;c.fillStyle='#c9955f';c.fillRect(0,0,VI
   c.fillStyle='#a9826a';c.fillRect(0,FLOOR-8,VIEW,EDGE-FLOOR+8);c.fillStyle='#0000001f';c.fillRect(0,FLOOR-8,VIEW,12);c.strokeStyle='#8f6a54';c.lineWidth=2;for(let i=Math.floor(cam/150)-2;i<=(cam+VIEW)/150+2;i++){floorLine(c,i*150-cam)}curve(c,`M0 ${FLOOR+62}H${VIEW}`,null,'#8f6a54',2);
   for(let i=Math.floor(cam/76)-1;i<=(cam+VIEW)/76+1;i++){const z=hash(i+40)*(EDGE-380),x=scatter(cam,i*76+hash(i)*50,z),y=FLOOR+6+z;hash(i+3)>.6?curve(c,`M${x-8} ${y}c-2-13 16-14 16-3c0 8-11 7-10 1`,null,'#f3cf94',3):el(c,x,y,13,3.5,'#d9b48a',null)}}
 const TOOL={hammer:c=>{rr(c,-5,-14,10,34,3,'#c47a3c');rr(c,-18,-24,36,15,4,'#8b98a6')},saw:c=>{poly(c,[[-24,-2],[14,-14],[14,4],[-24,8]],'#dfe7ee');rr(c,10,-18,16,26,6,'#e0435e')},wrench:c=>{curve(c,'M0-6V20M0-6q-14-2-11-16M0-6q14-2 11-16',null,INK,12);curve(c,'M0-6V20M0-6q-14-2-11-16M0-6q14-2 11-16',null,'#8fb0c8',6)}};
-SCENES.shop={n:'Grandpa’s Shop',blurb:'Tougher rodents live here. Break open the crates to look for tools!',alt:'Polkadot in Grandpa’s woodworking shop',wall:shopWall,crate:'#d9a563',
+SCENES.shop={after:'carpenter',n:'Grandpa’s Shop',blurb:'Tougher rodents live here. Break open the crates to look for tools!',alt:'Polkadot in Grandpa’s woodworking shop',wall:shopWall,crate:'#d9a563',
 tips:t=>[`Swipe the crates. There are three tools to find.`,'','A hamster! When it curls up, it is about to roll right at you.','Yellow puddles are glue. Jump over them!','','Two helmets at once. Pounce!',''],
 goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'Dodge the chisel. Hit him when it’s stuck!':'Third swipe or a pounce!',
 won:G=>['The shop is clear!',`Dot caught ${G.caught.length} rodents and found ${['no tools','1 tool','2 tools','all 3 tools'][G.tools.length]}. Carpenter is moving in. The stool can stay here.`],
