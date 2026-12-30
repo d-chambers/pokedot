@@ -6,6 +6,6 @@ Play it at https://derchambers.com/pokedot/
 
 It is half finished. The opening, the chicken coop, the crawl space and Grandpa's Shop can be played. The city is still being planned, and `concepts/` has seven small mock-ups of it to try: https://derchambers.com/pokedot/concepts/
 
-It works on a computer or a phone, and saves by itself in the browser. There is nothing to install or build: open `index.html` in a browser to play from a copy. Run the tests with `node --test test/*.test.mjs`. Every push to `main` runs them and publishes the game.
+It works on a computer or a phone (held sideways for the fights), and saves by itself in the browser. Added to the home screen of a phone, it opens without the browser around it. There is nothing to install or build: open `index.html` in a browser to play from a copy. Run the tests with `node --test test/*.test.mjs`. Every push to `main` runs them and publishes the game.
 
 The voices are computer voices made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) and, for the bosses, [Kokoro](https://github.com/hexgrad/kokoro) (both Apache 2.0).

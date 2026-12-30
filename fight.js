@@ -1,7 +1,11 @@
 // The brawler's rules, with no drawing or input, so it also runs in Node. One step is 1/60 of a second.
 // x runs along the level, z runs from the back wall (0) to the front edge (DEPTH), y is height off the floor.
 "use strict";
-const DEPTH=130,VIEW=960,LEVEL=5400;
+const DEPTH=130,LEVEL=5400;
+// How much of the level can be seen from left to right. A wide screen shows more of it
+let VIEW=960;const setView=w=>{VIEW=w};
+// The screen changes size in the middle of a fight: the picture moves, but nobody in it does
+function resizeFight(G,w){const wide=VIEW,h=G.hen;if(w===wide)return;setView(w);G.cam=mid(mid(G.cam+(wide-w)/2,G.cat.x+60-w,G.cat.x-60),0,G.L.length-w);if(h&&h.f>=100)h.go=(h.dir||-1)<0?G.cam+w+190-h.x:h.x-G.cam+190}
 const FOES={
 mouse:{hp:20,speed:2.3,dmg:8,windup:28,lunge:5.6,rest:46,size:1.15,h:52},
 rat:{hp:46,speed:1.8,dmg:15,windup:40,lunge:7.6,rest:60,size:1.4,h:64},
@@ -65,7 +69,7 @@ function wound(G,dmg,from){const c=G.cat;if(c.safe>0||c.st==='down'||G.over)retu
 const remember=(c,I)=>{for(const b of I.presses||['swipe','pounce','jump','net'].filter(b=>I[b]))if(c.queue.length<2)c.queue.push({b,t:34})};
 const pushX=I=>(I.right?1:0)-(I.left?1:0);
 // Forward, forward: the second push starts a run, which lasts while it is held
-function steer(c,mx){if(c.tapT>0)c.tapT--;if(mx&&mx!==c.was){if(c.tap===mx&&c.tapT>0)c.run=mx;c.tap=mx;c.tapT=17}c.was=mx;if(mx!==c.run)c.run=0}
+function steer(c,mx){if(c.tapT>0)c.tapT--;if(mx&&mx!==c.was){if(c.tap===mx&&c.tapT>0)c.run=mx;c.tap=mx;c.tapT=c.thumb?27:17}c.was=mx;if(mx!==c.run)c.run=0}
 const start=(c,st)=>{c.st=st;c.f=0;c.hit=[]};
 const gluey=(G,o)=>!(o.y>0)&&!!G.L.glue?.some(([x,z,r])=>((o.x-x)/r)**2+((o.z-z)/(r*.34))**2<1);
 function catStep(G,I){const c=G.cat;c.f++;if(c.safe>0)c.safe--;if(c.rest>0)c.rest--;if(c.comboT>0&&--c.comboT===0)c.combo=0;
@@ -129,7 +133,7 @@ function henStep(G){const h=G.hen;if(!h){if(--G.henIn<=0){G.hen={x:0,z:mid(G.cat
   for(const f of G.foes)if(!h.hit.includes(f.id)&&!['caught','dizzy','flee'].includes(f.st)&&Math.abs(f.x-h.x)<80&&Math.abs(f.z-h.z)<27){h.hit.push(f.id);harm(G,f,16,-7,1)}
   if(h.go>VIEW+450){G.hen=null;G.henIn=G.L.waves[G.wave]?.boss?170:420}}
 // Sacks of seed drop from the rafters, and a new one follows when one has been eaten
-function sackStep(G){for(const s of G.sacks){s.f++;if(s.y>0){s.y=Math.max(0,s.y-9);if(!s.y)say(G,'thud')}if(s.st==='gone'&&s.f>90&&G.love<LOVE){s.st='full';s.f=0;s.y=420;s.x=G.cam+[250,480,710][Math.floor(G.rand()*3)]+G.rand()*60-30;s.z=36+G.rand()*60}}}
+function sackStep(G){const W=G.L.waves[G.wave];for(const s of G.sacks){s.f++;if(s.y>0){s.y=Math.max(0,s.y-9);if(!s.y)say(G,'thud')}if(s.st==='gone'&&s.f>90&&G.love<LOVE){s.st='full';s.f=0;s.y=420;s.x=W.x+[-230,0,230][Math.floor(G.rand()*3)]+G.rand()*60-30;s.z=36+G.rand()*60}}}
 const ponder=(G,n)=>{G.think={n,page:0,f:0};say(G,'think',{n,page:0})};
 // Pipes hiss, and then steam bursts out. It hurts everybody
 const HISS=190,BURST=235,PUFF=290,steamAt=(G,s)=>{const f=(G.t+s.o)%PUFF;return f<HISS?0:f<BURST?1:2};
@@ -140,7 +144,7 @@ function thinkStep(G,I){const k=G.think;k.f++;if(k.f>25&&(I.presses?I.presses.le
 function stepFight(G,I={}){G.t++;if(G.think){thinkStep(G,I);return}if(G.stop>0){G.stop--;if(!G.over){remember(G.cat,I);if(!['down','hurt'].includes(G.cat.st))steer(G.cat,pushX(I))}return}
   catStep(G,G.over?{}:I);for(const f of G.foes)foeStep(G,f);G.foes=G.foes.filter(f=>!f.gone);
   const W=G.L.waves[G.wave];sackStep(G);steamStep(G);if(G.boss)G.L.boss.step(G);
-  if(!G.locked){const to=mid(G.cat.x-VIEW*.42,G.cam,G.L.length-VIEW);G.cam+=(to-G.cam)*.12;if(W&&G.cat.x>=W.x-VIEW*.08){G.locked=true;W.foes.forEach(([k,s,hat],i)=>spawn(G,k,s,W.lazy,i,hat));if(W.boss&&G.L.boss)G.boss=G.L.boss.make(G);G.more=0;G.henIn=W.hen?200:W.boss===1?120:1e9;if(W.boss===1)G.sacks=[[250,40],[690,88]].map(([x,z])=>({x:W.x-VIEW/2+x,z,y:420,st:'full',f:0}));say(G,'wave',{n:G.wave});if(W.think!==undefined&&!G.thought.includes(W.think)){G.thought.push(W.think);ponder(G,W.think)}}}
+  if(!G.locked){const to=mid(G.cat.x-VIEW*.42,G.cam,G.L.length-VIEW);G.cam+=(to-G.cam)*.12;if(W&&G.cat.x>=W.x-VIEW*.08){G.locked=true;W.foes.forEach(([k,s,hat],i)=>spawn(G,k,s,W.lazy,i,hat));if(W.boss&&G.L.boss)G.boss=G.L.boss.make(G);G.more=0;G.henIn=W.hen?200:W.boss===1?120:1e9;if(W.boss===1)G.sacks=[[250,40],[690,88]].map(([x,z])=>({x:W.x-480+x,z,y:420,st:'full',f:0}));say(G,'wave',{n:G.wave});if(W.think!==undefined&&!G.thought.includes(W.think)){G.thought.push(W.think);ponder(G,W.think)}}}
   else{const to=mid(W.x-VIEW/2,0,G.L.length-VIEW);G.cam+=(to-G.cam)*.06;const left=G.foes.filter(f=>!out(f)).length,group=W.boss?G.love<LOVE&&left<1&&G.t%240===0&&G.more<6?[[G.more%2?'mouse':'spider',1],['ant',-1]]:null:left<=1&&W.more?.[G.more];
     if(group&&!G.over){G.more++;group.forEach(([k,s,hat],i)=>spawn(G,k,s,0,i,hat));say(G,'rush')}
     if(!G.over&&!G.foes.length&&(!W.boss||G.love>=LOVE&&(!G.boss||G.boss.st==='end'&&!G.think))){G.wave++;G.mark={wave:G.wave,had:G.caught.length};G.locked=false;G.henIn=1e9;if(G.wave>=G.L.waves.length){G.over='won';say(G,'won')}else say(G,'go')}}

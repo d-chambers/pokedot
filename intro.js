@@ -94,7 +94,7 @@ function cast(c,t){
   // Ivy on the sill. She glances out, and her tail taps the glass
   {const tap=[38.7,39.05,39.4].some(a=>t>a&&t<a+.14),turn=span(t,37.2,37.7);c.save();c.translate(330,350);c.scale(.66,.66);CAST.ivy.draw(c,t+(tap?.6:0));if(t>IVY[1].t+.45&&t<IVY_TO+.2){const k=Math.sin(span(t,IVY[1].t+.45,IVY_TO+.2)*Math.PI);c.save();c.translate(-9+18*span(t,IVY[1].t+.6,IVY_TO),-134+wave(t,2.2,1.4));curve(c,`M-6 0V${7*k}Q0 ${15*k} 6 ${7*k}V0Z`,'#f2809a',INK,2.4);c.restore()}if(turn>0){c.translate(0,-150+wave(t,2.2,1.4));for(const k of[-1,1])eye(c,k*20,-2,12.5,13,{iris:'#e6cf4e',lid:.3,look:mix(.75,1.15,turn),pupil:.42,fur:'#a08a6c',tilt:.12*k})}c.restore();
     if(tap){for(const a of[-.5,0,.5])curve(c,`M${398+Math.cos(a)*12} ${286+Math.sin(a)*12}l${Math.cos(a)*14} ${Math.sin(a)*14}`,null,'#fff',4)}}
-  if(t>18&&!(t>34.45&&t<41.8)){const k=span(t,18,20.2),x=mix(40,672,k),go=k<1,point=t>29.6&&t<34.3||t>24.1&&t<27.3;c.save();c.translate(x,GROUND+4);c.scale(1.72,1.72);el(c,0,2,42,7,'#2b1d3338',null);CAST.millie.draw(c,t,{talk:talking(t,'Millie'),step:go?t*11:0,arms:point?'point':'hips'});c.restore()}
+  if(t>18&&!(t>34.45&&t<41.8)){const k=span(t,18,20.2),x=mix(40-SIDE*1.1,672,k),go=k<1,point=t>29.6&&t<34.3||t>24.1&&t<27.3;c.save();c.translate(x,GROUND+4);c.scale(1.72,1.72);el(c,0,2,42,7,'#2b1d3338',null);CAST.millie.draw(c,t,{talk:talking(t,'Millie'),step:go?t*11:0,arms:point?'point':'hips'});c.restore()}
   if(t<42){const shock=t>27.4&&t<28.35,sad=t>14.8&&t<18,o=t<14.8?{look:.75,up:t<4.6?.1:.3}:sad?{look:.6,up:-.5}:{look:-.6,up:.5},r=real(t);c.save();c.translate(858,GROUND+6);c.scale(.72,.72);el(c,8,0,88,13,'#2b1d3338',null);if(shock&&!still.matches)c.translate(Math.sin(t*40)*Math.max(0,28-t)*8,-Math.max(0,Math.sin(span(t,27.4,27.8)*Math.PI))*30);
     const wide=t>6&&t<10.4||shock;sitCat(c,polkadot({eye:{iris:'#b5e0a4',w:shock?15.5:13.5,h:wide?18:15.5,pupil:shock?.34:wide?.8:.6,pupilH:shock?.36:wide?.84:.76,lid:blink(r)?.98:sad?.22:t>JOB.t&&t<29.45||t>=41.8?.3:0,...o},...(shock||talking(t,'Polkadot')?{mouth:c=>el(c,0,6,6,shock?8:1.5+7*talking(t,'Polkadot'),'#7a2b3c')}:sad?{mouth:c=>curve(c,'M-9 8Q0-1 9 8',null,'#fff8ea',3)}:{})}),r);c.restore();
     // He is thinking about breakfast
@@ -132,22 +132,22 @@ function bookcase(c){rr(c,1098,222,164,224,5,'#8b5a37',INK,5);for(const y of[232
   [[295,[['PLATO','#5b7fa8'],['ARISTOTLE','#c8683f'],['CONFUCIUS','#b23a48'],['KANT','#6b8f4e'],['HOBBES','#7d55c7'],['DESCARTES','#d99a2b'],['VOLTAIRE','#2f7f74']]],
   [366,[['SMITH','#2f7f74'],['RICARDO','#d99a2b'],['MALTHUS','#7d55c7'],['MARX','#b23a48'],['MILL','#5b7fa8'],['KEYNES','#6b8f4e'],['HAYEK','#c8683f']]]].forEach(([foot,row],r)=>row.forEach(([n,k],i)=>{const h=58-(i*5+r*4)%9,x=1111+i*19.6;rr(c,x,foot-h,18,h,2,k,INK,2.4);c.save();c.translate(x+12.2,foot-h/2);c.rotate(-Math.PI/2);c.fillStyle='#fff8ea';c.textAlign='center';c.font=`800 ${n.length>8?7.6:9}px Grandstander,sans-serif`;c.fillText(n,0,0);c.restore()}));
   [['MEDITATIONS','#b23a48',112],['KIBBLENOMICS','#5b7fa8',118],['I NAP, THEREFORE I AM','#ffc933',126]].forEach(([n,k,w],i)=>{const y=420-i*17;rr(c,1114+(i%2)*5,y,w,17,2,k,INK,2.4);c.fillStyle=k==='#ffc933'?INK:'#fff8ea';c.textAlign='center';c.font='800 9px Grandstander,sans-serif';c.fillText(n,1114+(i%2)*5+w/2,y+12)})}
-function yard(c,t){const u=t-THINK;const g=c.createLinearGradient(0,0,0,400);g.addColorStop(0,'#5a7fc0');g.addColorStop(.55,'#ffb27a');g.addColorStop(1,'#ffe3a3');c.fillStyle=g;c.fillRect(0,0,W,H);const up=ease(span(t,47,52));
-  if(!still.matches)c.globalAlpha=.35;for(let i=0;i<12;i++){const a=i*TAU/12+t*.06;if(still.matches)c.globalAlpha=.35;poly(c,[[480,330-up*40],[480+Math.cos(a)*900,330-up*40+Math.sin(a)*900],[480+Math.cos(a+.22)*900,330-up*40+Math.sin(a+.22)*900]],'#fff1b8',null)}c.globalAlpha=1;el(c,480,330-up*40,74,74,'#fff3c4',null);
+function yard(c,t){const u=t-THINK;const g=c.createLinearGradient(0,0,0,400);g.addColorStop(0,'#5a7fc0');g.addColorStop(.55,'#ffb27a');g.addColorStop(1,'#ffe3a3');c.fillStyle=g;flood(c);const up=ease(span(t,47,52));
+  if(!still.matches)c.globalAlpha=.35;for(let i=0;i<12;i++){const a=i*TAU/12+t*.06;if(still.matches)c.globalAlpha=.35;poly(c,[[480,330-up*40],[480+Math.cos(a)*1100,330-up*40+Math.sin(a)*1100],[480+Math.cos(a+.22)*1100,330-up*40+Math.sin(a+.22)*1100]],'#fff1b8',null)}c.globalAlpha=1;el(c,480,330-up*40,74,74,'#fff3c4',null);
   drawYard(c);drawCoop(c,730,440,{t,eyes:t>49});
   // A scruffy mouse comes out with a stolen seed, burps, and later runs back in
   {const out=span(t,49,50.4),back=span(u,49,49.8),x=mix(mix(726,628,out),726,back),y=mix(mix(424,470,out),424,back);if(out>0&&back<1){c.save();c.translate(x,y);el(c,0,1,36,7,'#2b1d3340',null);const burp=t>BURP&&t<(BURP+.35);c.scale(back>0?1.15:-1.15,burp?1.28:1.15);drawRodent(c,'mouse',{t,walk:out<1||back>0});if(t<BURP)el(c,36,-20+Math.abs(wave(t,9,2)),7,5,'#f1d264',INK,2);c.restore();
     if(t>BURP&&t<(BURP+.9)){const k=t-BURP;c.save();c.globalAlpha=1-span(t,(BURP+.5),(BURP+.9));c.translate(x-66,y-62-k*26);c.rotate(-.12);c.font='800 30px Grandstander,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=8;c.strokeText('burp',0,0);c.fillStyle='#b5e0a4';c.fillText('burp',0,0);c.restore()}}}
-  const k=span(t,47,49),x=mix(-80,226,k),there=k===1,yuck=t>SAY[1]&&t<(SAY[1]+1)&&!still.matches?Math.sin(t*46)*4*((SAY[1]+1)-t):0;c.save();c.translate(x+yuck,478);el(c,0,2,66,11,'#2b1d3340',null);c.scale(1.55,1.55);
+  const k=span(t,47,49),x=mix(-80-SIDE,226,k),there=k===1,yuck=t>SAY[1]&&t<(SAY[1]+1)&&!still.matches?Math.sin(t*46)*4*((SAY[1]+1)-t):0;c.save();c.translate(x+yuck,478);el(c,0,2,66,11,'#2b1d3340',null);c.scale(1.55,1.55);
   if(!there){const w=wave(t,11);drawFighter(c,{lean:.1,bob:Math.abs(w)*3,lF:w*.7,lB:-w*.7,aF:[.4-w*.5,25],aB:[.5+w*.6,25],tail:wave(t,3,6)})}
   else{const q=ease(span(u,49,49.5));drawFighter(c,u<48.9?{lean:t>SAY[1]&&t<BURP?-.14:-.02,bob:wave(t,2.4,1.2),lF:.3,lB:-.3,aF:t>(SAY[2]-.1)&&t<(SAY[4]-.2)||t>SAY[5]&&t<SAY[6]?[-.9,20]:[.9,24],aB:[1.2,24],tail:wave(t,3,6),hurt:t>SAY[1]&&t<(SAY[1]+1.1)}:{lean:-.04,bob:wave(t,2.4,1.2),lF:.4,lB:-.4,aF:[mix(.4,-.9,q),32],aB:[.9,22],net:mix(.5,-1.35,q),tail:wave(t,3,6),happy:u>51.4&&u<52.6})}c.restore();
   // The bubble
   {const k=Math.min(ease(span(t,49.1,49.5)),1-ease(span(t,DONE,(DONE+.3))));if(k>0){for(const[a,b,r]of[[284,288,7],[302,266,11],[328,246,15]])el(c,a,b,r*k,r*.85*k,'#fffdf6',INK,4);c.save();c.translate(480,150);c.scale(k*.92,k*.92);thoughtCloud(c);musing(c,t);c.restore()}}
   const s=span(u,50,50.5);if(s>0){const b=still.matches?1:1+Math.sin(s*Math.PI)*.12;c.save();c.translate(585,100);c.scale(ease(s)*b,ease(s)*b);c.font='800 68px Grandstander,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=16;for(const[m,y]of[['Polkadot’s',0],['Rodent Utopia',68]]){c.strokeText(m,0,y);c.fillStyle=y?'#ffc933':'#fff8ea';c.fillText(m,0,y)}c.restore()}}
 
-let ink=1;function draw(t){const c=cx,s=shotAt(t);c.setTransform(ink,0,0,ink,0,0);c.clearRect(0,0,W,H);
+let ink=1;function draw(t){const c=cx,s=shotAt(t);wholeStage(c,ink);c.clearRect(-SIDE,0,W+SIDE*2,H);
   if(s.i===SHOTS.length-1)yard(c,t);else{c.save();c.translate(W/2,H/2);c.scale(s.z,s.z);c.translate(-s.x,-s.y);room(c,t);dispenser(c,t);cast(c,t);c.restore()}
-  const dark=Math.max(1-span(t,0,.9),span(t,46.4,46.95)*(1-span(t,47,47.6)));if(dark>0){c.fillStyle=`rgba(27,17,20,${dark})`;c.fillRect(0,0,W,H)}}
+  const dark=Math.max(1-span(t,0,.9),span(t,46.4,46.95)*(1-span(t,47,47.6)));if(dark>0){c.fillStyle=`rgba(27,17,20,${dark})`;flood(c)}}
 
 // ---------- The score: every sound with its time ----------
 function score(){const S=[],on=(t,f)=>S.push({t,f});
@@ -218,7 +218,7 @@ addEventListener('keydown',e=>{if(e.target.closest?.('button,a')&&(e.code==='Spa
 // A tap on the picture or the words moves on. The tap that turns the sound on does only that
 for(const i of['stage','line'])$(i).addEventListener('click',()=>{if(on&&!silent&&performance.now()-woke>500)onward()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)halt()});
-function size(){const w=Math.min(1920,Math.round(cv.getBoundingClientRect().width*Math.min(devicePixelRatio||1,2)))||W;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*H/W)}ink=w/W}addEventListener('resize',size);
+function size(){ink=fitStage(cv)}new ResizeObserver(size).observe(cv);
 // The picture follows the sound's clock, so they stay together on a slow phone. If that clock stands still, it follows the screen's
 let heard=0,quiet=0;function passed(byScreen){if(ac?.state!=='running')return byScreen;const d=ac.currentTime-heard;heard=ac.currentTime;quiet=d>0?0:quiet+byScreen;return quiet>.5?byScreen:Math.min(2,Math.max(0,d))}
 function frame(ms){const byScreen=Math.min(.1,(ms-last)/1000);last=ms;const dt=passed(byScreen);if(on){T=Math.min(END,T+dt);while(next<SCORE.length&&SCORE[next].t<=T+.12){const e=SCORE[next++];if(ac&&bus&&!silent)e.f(ac,bus,ac.currentTime+Math.max(0,e.t-T)+.01)}if(T>=END){on=false;show();leave()}}draw(scene(T>=END?END-.01:T||1.4));line(T<END?lineAt(scene(T)):null);requestAnimationFrame(frame)}

@@ -30,14 +30,14 @@ function wall(c,cam){
   // Planks, with daylight between some of them
   const a=cam*.92;for(let i=Math.floor(a/64);i<=(a+VIEW)/64;i++){const x=i*64-a;c.fillStyle=['#93603f','#875334','#8d5939'][Math.floor(hash(i)*3)];c.fillRect(x,0,64,FLOOR-8);c.fillStyle='#5f3a2a';c.fillRect(x,0,3,FLOOR-8);if(hash(i+9)>.62){c.fillStyle='#ffdf94';c.fillRect(x,18+hash(i+2)*70,3,80+hash(i+3)*110)}c.fillStyle='#6d4430';el(c,x+34,40+hash(i+5)*240,5,8,null,'#6d4430',2)}
   // Shafts of light fall through two high windows
-  for(const wx of[330,1180,2050,2760,3500,4250,4820]){const x=wx-a;if(x<-260||x>VIEW+160)continue;rr(c,x-52,44,104,74,6,'#ffe9ae',INK,5);curve(c,`M${x} 44V118M${x-52} 81H${x+52}`,null,INK,4);c.fillStyle='#ffe9ae2e';c.beginPath();c.moveTo(x-50,118);c.lineTo(x+50,118);c.lineTo(x+210,540);c.lineTo(x+30,540);c.fill()}
+  for(const wx of[330,1180,2050,2760,3500,4250,4820]){const x=wx-a;if(x<-260||x>VIEW+160)continue;rr(c,x-52,44,104,74,6,'#ffe9ae',INK,5);curve(c,`M${x} 44V118M${x-52} 81H${x+52}`,null,INK,4);beam(c,'#ffe9ae2e',x,118,50,160,80)}
   // Nesting boxes, sacks of seed and a perch
   for(const bx of[620,1480,2360,3060,3860,4480]){const x=bx-a;if(x<-260||x>VIEW+20)continue;for(let r=0;r<2;r++)for(let k=0;k<3;k++){const X=x+k*78,Y=166+r*72;rr(c,X,Y,78,72,4,'#b97a4a',INK,4);rr(c,X+9,Y+9,60,54,4,'#4a2c26',INK,3);curve(c,`M${X+9} ${Y+63}Q${X+20} ${Y+37} ${X+39} ${Y+43}Q${X+60} ${Y+37} ${X+69} ${Y+63}Z`,'#e9bf55',INK,3);if(hash(bx+r*7+k)>.5)el(c,X+39,Y+43,10,12,'#fff4dc')}}
   for(const sx of[60,1010,1330,1890,2700,3380,3720,4350]){const x=sx-a;if(x<-120||x>VIEW+20)continue;curve(c,`M${x} ${FLOOR}C${x-14} ${FLOOR-60} ${x+4} ${FLOOR-92} ${x+16} ${FLOOR-98}L${x+66} ${FLOOR-98}C${x+82} ${FLOOR-88} ${x+96} ${FLOOR-52} ${x+82} ${FLOOR}Z`,'#e0c48f');curve(c,`M${x+12} ${FLOOR-98}l-7-17l18 6l17-8l16 8l18-6l-6 17Z`,'#cfae74');c.fillStyle='#7d4a2d';c.font='800 17px Grandstander,sans-serif';c.textAlign='center';c.fillText('SEED',x+41,FLOOR-42)}
   // Floor boards run away from us and slide faster near the front
-  c.fillStyle='#c99a5b';c.fillRect(0,FLOOR-8,VIEW,540-FLOOR+8);c.fillStyle='#0000001f';c.fillRect(0,FLOOR-8,VIEW,12);
-  c.strokeStyle='#a87941';c.lineWidth=2;for(let i=Math.floor(cam/90)-2;i<=(cam+VIEW)/90+2;i++){const x=i*90-cam;c.beginPath();c.moveTo(x,FLOOR-8);c.lineTo(480+(x-480)*1.22,540);c.stroke()}
-  for(let i=Math.floor(cam/70)-1;i<=(cam+VIEW)/70+1;i++){const z=hash(i+40)*165,x=480+(i*70+hash(i)*50-cam-480)*(1+z*.0012),y=FLOOR+4+z;curve(c,`M${x} ${y}l16-6m-8 9l18 3m-9-13l5 11`,null,hash(i+3)>.5?'#f0cb6a':'#dcb04c',3)}}
+  c.fillStyle='#c99a5b';c.fillRect(0,FLOOR-8,VIEW,EDGE-FLOOR+8);c.fillStyle='#0000001f';c.fillRect(0,FLOOR-8,VIEW,12);
+  c.strokeStyle='#a87941';c.lineWidth=2;for(let i=Math.floor(cam/90)-2;i<=(cam+VIEW)/90+2;i++){floorLine(c,i*90-cam)}
+  for(let i=Math.floor(cam/70)-1;i<=(cam+VIEW)/70+1;i++){const z=hash(i+40)*(EDGE-375),x=scatter(cam,i*70+hash(i)*50,z),y=FLOOR+4+z;curve(c,`M${x} ${y}l16-6m-8 9l18 3m-9-13l5 11`,null,hash(i+3)>.5?'#f0cb6a':'#dcb04c',3)}}
 const at=(x,z,y=0)=>[x-G.cam,FLOOR+z-y],near=z=>.92+z/DEPTH*.16;
 function shadow(x,z,w,y=0){const[X,Y]=at(x,z);el(cx,X,Y,w*(1-Math.min(.5,y/200)),w*.26,'#2b1d3340',null)}
 const alarm=(x,y)=>{cx.fillStyle='#ffc933';cx.strokeStyle=INK;cx.lineWidth=6;cx.font='800 40px Grandstander,sans-serif';cx.textAlign='center';cx.strokeText('!',x,y);cx.fillText('!',x,y)};
@@ -72,16 +72,16 @@ talks:THOUGHTS.map((a,n)=>a.map((s,page)=>({s,art:(c,t)=>thoughtArt(c,n,page,t)}
 tips:touch=>[TIPS(touch)[0],'Ants! They can’t be caught, but you can bop them. When anybody flashes a !, step aside.',`Rats are tougher. Push forward twice to run, then ${touch?'tap Pounce':'press K'} for a big leap.`,'','Surrounded? Swipe, Swipe, Pounce spins and hits both sides.','Betsy is back! Watch the floor. And something is after the eggs...',''],
 won:G=>['Coop cleared!',`Dot caught ${G.caught.length} rodents and made one very large friend.`]};
 const LV=(q=>SCENES[q]?q:'coop')(new URLSearchParams(location.search).get('level')),scene=SCENES[LV];document.title=scene.n+': Polkadot’s Rodent Utopia';$('stage').setAttribute('aria-label',scene.alt);
-// On a narrow picture the top is full, so Betsy's hearts go at the bottom
-const small=()=>cv.clientWidth<620;
-function drawThink(c,t){const k=G.think,q=still.matches?1:Math.min(1,k.f/9+(k.page?.6:0));c.fillStyle='#2b1d3388';c.fillRect(0,0,VIEW,540);const[x,y]=at(G.cat.x,G.cat.z),cxx=mid(x+190,350,VIEW-300);
+// On a narrow picture the top is full, so Betsy's hearts go at the bottom. scale: how many pixels one step in the picture is
+const small=()=>cv.clientWidth<620,scale=()=>cv.clientWidth/VIEW;
+function drawThink(c,t){const k=G.think,q=still.matches?1:Math.min(1,k.f/9+(k.page?.6:0));c.fillStyle='#2b1d3388';c.fillRect(0,TOP,VIEW,EDGE-TOP);const[x,y]=at(G.cat.x,G.cat.z),cxx=Math.max(270,Math.min(x+190,VIEW-255-150/scale()));
   // Dot stays bright under the bubble
   const s=near(G.cat.z);c.save();c.translate(x,y);c.scale(s*G.cat.face,s);drawFighter(c,poseOf({...G.cat,st:'idle'},t));c.restore();
-  c.save();c.translate(cxx,146);c.scale(q*.88,q*.88);const talk=scene.talks[k.n],page=talk[k.page];if(page.who){for(const[g,col]of[[5,INK],[0,'#fffdf6']]){c.fillStyle=col;c.beginPath();c.roundRect(-270-g,-136-g,540+g*2,272+g*2,34);c.fill()}c.save();c.beginPath();c.roundRect(-268,-134,536,268,32);c.clip()}else{thoughtCloud(c);c.save()}page.art(c,t);c.restore();
+  c.save();c.translate(cxx,TOP+146);c.scale(q*.88,q*.88);const talk=scene.talks[k.n],page=talk[k.page];if(page.who){for(const[g,col]of[[5,INK],[0,'#fffdf6']]){c.fillStyle=col;c.beginPath();c.roundRect(-270-g,-136-g,540+g*2,272+g*2,34);c.fill()}c.save();c.beginPath();c.roundRect(-268,-134,536,268,32);c.clip()}else{thoughtCloud(c);c.save()}page.art(c,t);c.restore();
   for(let i=0;i<talk.length;i++)el(c,-18+i*18,124,5,5,i===k.page?'#ffc933':'#d8cdbd',INK,2);c.restore();
-  if(page.who)return;const hx=x+46*Math.sign(cxx-x),hy=y-112;for(const[u,r]of[[0,6],[.45,10],[.95,14]])el(c,hx+(cxx-hx)*u*.35,hy+(262-hy)*u,r,r*.85,'#fffdf6',INK,4)}
-function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,0);c.save();if(shakeT>0&&!still.matches)c.translate(Math.sin(shakeT*2.1)*shakeT*.5,Math.cos(shakeT*1.7)*shakeT*.35);
-  scene.wall(c,G.cam);scene.back(c,G,t);const h=G.hen;
+  if(page.who)return;const hx=x+46*Math.sign(cxx-x),hy=y-112;for(const[u,r]of[[0,6],[.45,10],[.95,14]])el(c,hx+(cxx-hx)*u*.35,hy+(TOP+262-hy)*u,r,r*.85,'#fffdf6',INK,4)}
+function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,-TOP*ink);c.save();if(shakeT>0&&!still.matches)c.translate(Math.sin(shakeT*2.1)*shakeT*.5,Math.cos(shakeT*1.7)*shakeT*.35);
+  scene.wall(c,G.cam);if(EDGE>540){const g=c.createLinearGradient(0,500,0,EDGE);g.addColorStop(0,'#2b1d3300');g.addColorStop(1,'#2b1d3366');c.fillStyle=g;c.fillRect(0,500,VIEW,EDGE-500)}scene.back(c,G,t);const h=G.hen;
   if(h&&!h.eat&&!h.happy){const y=FLOOR+h.z;c.fillStyle=h.f<100&&h.f%24<13?'#e0435e55':'#e0435e26';c.fillRect(0,y-24,VIEW,48)}
   const all=[];for(const b of G.bowls)if(!b.gone)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,28);curve(c,`M${x-27} ${y-20}H${x+27}L${x+18} ${y+2}H${x-18}Z`,'#7fb2e5');el(c,x,y-20,27,8,'#fff');const g=wave(t,3,3);drawIcon(c,'milk',x,y-54+g,.8)}]);
   scene.items(G,t,(z,f)=>all.push([z,f]));for(const b of G.crates)if(!b.gone&&b.x>G.cam-80&&b.x<G.cam+VIEW+80)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,38);rr(c,x-32,y-50,64,52,4,scene.crate,INK,4.5);LV==='shop'?curve(c,`M${x-30} ${y-48}L${x+30} ${y}M${x-32} ${y-34}H${x+32}M${x-32} ${y-14}H${x+32}`,null,INK,3.5):curve(c,`M${x-32} ${y-36}H${x+32}M${x-9} ${y-50}V${y-34}M${x+9} ${y-50}V${y-34}`,null,'#8a6238',4)}]);
@@ -94,7 +94,7 @@ function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,0);c.save();if(shakeT>0
   for(const b of bits){c.globalAlpha=mid(b.life/18,0,1);b.star?star(c,b.x-G.cam,b.y,b.r,b.col,INK,1.5):el(c,b.x-G.cam,b.y,b.r,b.r*.7,b.col,null);c.globalAlpha=1}
   for(const p of pops){const s=Math.min(1,p.age/5)*(p.big?1.25:1);c.save();c.translate(p.x-G.cam,p.y-p.age*.7);c.rotate(p.a);c.scale(s,s);c.globalAlpha=mid((44-p.age)/12,0,1);c.font='800 32px Grandstander,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=8;c.strokeText(p.m,0,0);c.fillStyle=p.col;c.fillText(p.m,0,0);c.restore()}
   c.restore();
-  if(G.L.waves[G.wave]?.boss&&G.locked||G.love>=LOVE)for(let i=0;i<LOVE;i++){const f=LV==='coop'?loveHeart:(c,x,y,s,full)=>star(c,x,y,17*s,full?'#ffc933':'#fff8ea55',INK,4);small()?f(c,VIEW/2-62+i*62,496,1.7,i<G.love):f(c,572+i*38,36,1.05,i<G.love)}
+  if(G.L.waves[G.wave]?.boss&&G.locked||G.love>=LOVE)for(let i=0;i<LOVE;i++){const f=LV==='coop'?loveHeart:(c,x,y,s,full)=>star(c,x,y,17*s,full?'#ffc933':'#fff8ea55',INK,4);small()?f(c,VIEW/2-62+i*62,496,1.7,i<G.love):f(c,Math.max(572,VIEW*.6)+i*42,TOP+38,1.15,i<G.love)}
   if(G.think){drawThink(c,t);return}
   if(remark&&mode==='play')drawRemark(c);
   if(!G.locked&&!G.over&&G.wave>0&&mode==='play'&&Math.floor(t*2.4)%2){c.save();c.translate(VIEW-92,250);poly(c,[[-46,-17],[8,-17],[8,-38],[56,0],[8,38],[8,17],[-46,17]],'#ffc933',INK,5);c.fillStyle=INK;c.font='800 26px Grandstander,sans-serif';c.textAlign='center';c.fillText('GO',-10,9);c.restore()}}
@@ -110,19 +110,19 @@ let spoken=null;const hush=()=>{spoken?.pause();spoken=null},aloud=clip=>{hush()
 // Dot's small remarks: said out loud, and shown over his head. He never talks over anybody else
 let barks=newBarks(),remark=null;
 function chat(){const b=remark,busy=spoken&&!spoken.ended&&!spoken.paused;if(b&&(--b.left<=0||G.think||G.over))remark=null;const r=barkStep(barks,G,LV,G.ev,busy||!!remark,Math.random);if(r){remark={s:r.s,left:Math.max(100,DOT_BARKS[r.id].d*60+35)};aloud(DOT_BARKS[r.id])}}
-function drawRemark(c){const[x,y]=at(G.cat.x,G.cat.z,G.cat.y),big=small()?26:18;c.save();c.font=`700 ${big}px Figtree,sans-serif`;const w=c.measureText(remark.s).width+26,h=big+18,X=mid(x-w/2+20,8,VIEW-w-8),Y=Math.max(small()?100:70,y-128-h),T=mid(x+8,X+18,X+w-18);c.globalAlpha=mid(remark.left/12,0,1);rr(c,X,Y,w,h,12,'#fff8ea',INK,3.5);poly(c,[[T-8,Y+h-2],[T+8,Y+h-2],[T-2,Y+h+13]],'#fff8ea',INK,3.5);c.fillStyle='#fff8ea';c.fillRect(T-7,Y+h-6,14,5);c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(remark.s,X+13,Y+h/2+1);c.restore()}
+function drawRemark(c){const[x,y]=at(G.cat.x,G.cat.z,G.cat.y),big=Math.max(18,Math.round(14/scale()));c.save();c.font=`700 ${big}px Figtree,sans-serif`;const w=c.measureText(remark.s).width+26,h=big+18,X=mid(x-w/2+20,8,VIEW-w-8),Y=Math.max(TOP+56/scale(),y-128-h),T=mid(x+8,X+18,X+w-18);c.globalAlpha=mid(remark.left/12,0,1);rr(c,X,Y,w,h,12,'#fff8ea',INK,3.5);poly(c,[[T-8,Y+h-2],[T+8,Y+h-2],[T-2,Y+h+13]],'#fff8ea',INK,3.5);c.fillStyle='#fff8ea';c.fillRect(T-7,Y+h-6,14,5);c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(remark.s,X+13,Y+h/2+1);c.restore()}
 const hen=which=>{if(ac&&!mute)cluck(ac,spooky.end,ac.currentTime+.02,which)},squeal=()=>{beep(1900,3100,.09,'sine',.09);beep(3000,2100,.16,'sine',.09,.1)};
 const HITS=['POW!','BOP!','THWAP!','BIFF!','WHAM!'],tell=(m,n=260)=>{if(msg!==m){msg=m;$('tip').textContent=m}msgT=n};
 const pop=(e,m,col,big)=>pops.push({x:e.x,y:FLOOR+e.z-e.y-34,m,col,age:0,a:(Math.random()-.5)*.24,big});
 const burst=(e,n,col,o)=>{for(let i=0;i<n;i++)bits.push({x:e.x,y:FLOOR+e.z-e.y,vx:(Math.random()-.5)*9,vy:-Math.random()*6-1,life:26,r:4+Math.random()*5,col,...o})};
-const TIPS=touch=>touch?['Walk up to the mouse and tap Swipe three times.']:['Walk up to the mouse and press J three times.'];
+const TIPS=touch=>touch?['Walk up to the mouse and tap the paw three times.']:['Walk up to the mouse and press J three times.'];
 const HEAR={
 swing:()=>beep(520,180,.07,'triangle',.05),jump:()=>beep(240,520,.13,'square',.03),leap:()=>beep(180,640,.18,'sawtooth',.03),land:()=>beep(110,60,.05,'triangle',.05),
 hit:e=>{burst(e,e.big?8:4,'#ffe07a',{star:1});if(e.big||Math.random()<.35)pop(e,HITS[Math.floor(Math.random()*5)],e.big?'#ff7043':'#ffe07a',e.big);if(e.big)shakeT=8;beep(e.big?190:280,60,e.big?.16:.09,'square',.07)},
 spin:()=>beep(300,900,.22,'triangle',.06),slam:e=>{shakeT=12;burst(e,12,'#f0cb6a');beep(120,35,.22,'triangle',.16)},
 bump:()=>beep(700,900,.05,'sine',.05),warn:()=>beep(900,1300,.09,'square',.025),
 ouch:e=>{pop(e,'MROW!','#ff9fb8');shakeT=10;beep(620,170,.24,'sawtooth',.06)},
-dizzy:e=>{beep(900,500,.3,'sine',.05);if(!G.caught.length)tell(`It is dizzy! ${touchy?'Tap Net':'Press L'} to scoop it up.`,600)},
+dizzy:e=>{beep(900,500,.3,'sine',.05);if(!G.caught.length)tell(`It is dizzy! ${touchy?'Tap the net':'Press L'} to scoop it up.`,600)},
 flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed){G.shooed=1;tell('Bugs just run away. Dot only catches rodents.',360)}},nobug:e=>{pop(e,'No bugs!','#c4ecf2');beep(200,150,.12,'square',.04)},
 early:e=>{pop(e,'Not dizzy yet!','#c4ecf2');beep(200,150,.12,'square',.04)},
 caught:e=>{pop(e,'GOTCHA!','#b5e0a4',1);burst(e,10,'#b5e0a4',{star:1});[520,660,880].forEach((f,i)=>beep(f,f,.1,'square',.05,i*.08));if(G.caught.length===1)tell(G.foes.some(f=>f.st!=='caught')?'Got one!':'Got one! Now head right.',300)},
@@ -148,23 +148,36 @@ let touchy=matchMedia('(pointer: coarse)').matches;const press=k=>{held[k]=true;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)pause();return}if(e.code==='KeyM'&&!e.repeat){setMute();return}if(mode!=='play')return;const k=KEYS[e.code];if(!k)return;e.preventDefault();if(!e.repeat){keysDown.add(e.code);press(k)}});
 addEventListener('keyup',e=>{const k=KEYS[e.code];keysDown.delete(e.code);if(k&&![...keysDown].some(d=>KEYS[d]===k))drop(k)});
 // Two keys can mean the same thing, so a move ends only when both are up
-const keysDown=new Set(),letGo=()=>{keysDown.clear();for(const k in held)held[k]=false;presses=[]};
+let liftThumb=()=>{};const keysDown=new Set(),letGo=()=>{keysDown.clear();liftThumb();for(const k in held)held[k]=false;presses=[]};
 addEventListener('blur',()=>{letGo();if(mode==='play'&&!G.over)pause()});
 for(const b of document.querySelectorAll('[data-k]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.k)});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>drop(b.dataset.k))}
-{const s=$('stick'),nub=s.firstElementChild,move=e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;held.left=x<-.28;held.right=x>.28;held.up=y<-.34;held.down=y>.34;nub.style.transform=`translate(${mid(x,-1,1)*32}px,${mid(y,-1,1)*32}px)`},end=()=>{held.left=held.right=held.up=held.down=false;nub.style.transform=''};s.addEventListener('pointerdown',e=>{e.preventDefault();s.setPointerCapture(e.pointerId);move(e)});s.addEventListener('pointermove',e=>{if(s.hasPointerCapture(e.pointerId))move(e)});s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end)}
+// Moving: put a thumb anywhere on the left half, and a stick appears under it. It follows a thumb that slides far away
+{const pad=$('pad'),s=$('stick'),nub=s.firstElementChild,R=40;let id=null,x0=0,y0=0;
+const place=()=>{const r=pad.getBoundingClientRect();s.style.left=x0-r.left+'px';s.style.top=y0-r.top+'px'};
+const move=e=>{let x=e.clientX-x0,y=e.clientY-y0;const d=Math.hypot(x,y);if(d>R*1.3){const k=1-R*1.3/d;x0+=x*k;y0+=y*k;x-=x*k;y-=y*k;place()}held.left=x<-R*.3;held.right=x>R*.3;held.up=y<-R*.38;held.down=y>R*.38;const k=Math.min(1,R*.75/(d||1));nub.style.transform=`translate(${x*k}px,${y*k}px)`};
+const end=e=>{if(e.pointerId===id)liftThumb()};liftThumb=()=>{id=null;held.left=held.right=held.up=held.down=false;nub.style.transform='';s.classList.remove('on')};
+pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=pad.getBoundingClientRect();if(id!==null||e.clientX>r.left+r.width/2)return;id=e.pointerId;pad.setPointerCapture(id);x0=e.clientX;y0=e.clientY;place();s.classList.add('on','used')});
+pad.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,end)}
 for(const e of[cv,$('tip')])e.addEventListener('pointerdown',()=>{if(mode==='play'&&G.think)presses.push('swipe')});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;show()}});
+// Phones that can: the whole screen, without the browser's bars, and turned sideways. iPhones cannot, except from the home screen
+const goFull=()=>{const d=document.documentElement;if(touchy&&d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})};
+// A phone held upright shows how to turn it, and the fight waits
+const onEnd=matchMedia('(orientation:portrait) and (max-width:620px)');onEnd.addEventListener('change',()=>{if(onEnd.matches&&touchy&&mode==='play'&&!G.over)pause()});
+$('turn').addEventListener('click',goFull);
 speakers();function setMute(){flipSound();if(mute)hush();if(speaker)speaker.gain.value=mute?0:1}
-function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];
+function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);size();const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];
   // After a win the way home comes first. At the start there is only Play
   const won=mode==='won',home=$('home');home.hidden=mode==='title';home.classList.toggle('main',won);$('go').classList.toggle('main',!won);if(won)$('go').before(home);else $('go').after(home);(won?home:$('go')).focus({preventScroll:true})}
 function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:0,tools:LV==='shop'?kept().tools:[]},LV);delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
 function pause(){if(mode==='play'&&!G.over){mode='pause';spoken?.pause();ac?.suspend();letGo();show()}else if(mode==='pause')begin()}
-$('go').onclick=begin;$('mute').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
+$('go').onclick=()=>{goFull();begin()};$('mute').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
 let lastHud='';function hud(){const n=G.caught.length,k=G.cat.hp+'|'+n;if(k===lastHud)return;lastHud=k;$('hp').style.width=G.cat.hp+'%';$('hpbar').setAttribute('aria-valuenow',G.cat.hp);$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.min(1920,Math.round(r.width*d))||VIEW;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*540/VIEW)}ink=w/VIEW}
-addEventListener('resize',size);
-function advance(){stepFight(G,{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);chat();G.ev.length=0;
+// The picture fills the screen: a wider screen shows more of the level. On a phone it also moves up a little, so the ground under the fight has room for two thumbs
+const sideways=matchMedia('(orientation:landscape)');function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const thumbs=touchy&&sideways.matches,rows=thumbs?Math.max(600,960*r.height/r.width):540;TOP=thumbs?40:0;EDGE=TOP+rows;resizeFight(G,Math.max(960,Math.round(rows*r.width/r.height)));
+  const w=Math.min(1920,Math.round(r.width*Math.min(devicePixelRatio||1,2))),h=Math.round(w*rows/VIEW);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ink=w/VIEW}
+new ResizeObserver(size).observe(cv);
+function advance(){G.cat.thumb=touchy;stepFight(G,{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);chat();G.ev.length=0;
   if(shakeT>0)shakeT--;if(msgT>0&&--msgT===0)tell('',0);for(const p of pops)p.age++;pops=pops.filter(p=>p.age<44);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.life--}bits=bits.filter(b=>b.life>0);
   if(G.over==='won'&&!G.saved){G.saved=true;won(LV,G.caught,G.tools)}if(G.over&&G.ended>(G.over==='won'?130:95)){mode=G.over;show()}}
 // Playdough's music stops dead whenever he is caught

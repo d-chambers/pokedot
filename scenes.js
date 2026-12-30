@@ -4,6 +4,11 @@
 "use strict";
 HATS.thimble=c=>{c.save();c.translate(0,11);thimble(c,18);c.restore()};
 const SCENES={},FLOOR=366;
+// The part of the picture that shows goes from TOP down to EDGE. On a phone there is more ground at the bottom, where the thumbs are
+let TOP=0,EDGE=540;
+// The lines on the floor spread out towards the bottom, and light from a window falls all the way down
+const floorLine=(c,x)=>{c.beginPath();c.moveTo(x,FLOOR-8);c.lineTo(VIEW/2+(x-VIEW/2)*(1+(EDGE-FLOOR+8)*.0012),EDGE);c.stroke()},scatter=(cam,x,z)=>VIEW/2+(x-cam-VIEW/2)*(1+z*.0012);
+const beam=(c,col,x,y,w,go,out=20)=>{const k=(EDGE-y)/(540-y);c.fillStyle=col;c.beginPath();c.moveTo(x-w,y);c.lineTo(x+w,y);c.lineTo(x+w+go*k,EDGE);c.lineTo(x-w+(go-out)*k,EDGE);c.fill()};
 const hash=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)};
 // Calls f(x on screen, x in the level) for everything of a kind that can be seen
 const placed=(list,a,room,f)=>{for(const p of list){const x=p-a;if(x>-room&&x<VIEW+room)f(x,p)}};
@@ -18,7 +23,7 @@ function crawlWall(c,cam){const a=cam*.92;c.fillStyle='#4c4460';c.fillRect(0,0,V
   // Foundation blocks
   for(let r=0;r<5;r++){const y=74+r*58,o=r%2*52;for(let i=Math.floor((a-o)/104);i<=(a+VIEW)/104;i++){const x=i*104+o-a;c.fillStyle=['#585070','#524a69','#5e5677'][Math.floor(hash(i*3+r)*3)];c.fillRect(x+2,y+2,100,54);if(hash(i*7+r)>.86)curve(c,`M${x+24} ${y+4}l12 18l-8 12l14 18`,null,'#3f3852',3)}}
   // Vents let in a little daylight
-  placed([300,1420,2300,3180,4000],a,200,x=>{rr(c,x-56,92,112,56,4,'#d8e9c8',INK,5);for(let i=0;i<4;i++)curve(c,`M${x-52} ${104+i*12}H${x+52}`,null,INK,4);c.fillStyle='#e6f2c422';c.beginPath();c.moveTo(x-50,148);c.lineTo(x+50,148);c.lineTo(x+190,540);c.lineTo(x+10,540);c.fill()});
+  placed([300,1420,2300,3180,4000],a,200,x=>{rr(c,x-56,92,112,56,4,'#d8e9c8',INK,5);for(let i=0;i<4;i++)curve(c,`M${x-52} ${104+i*12}H${x+52}`,null,INK,4);beam(c,'#e6f2c422',x,148,50,140,80)});
   // Pink insulation hangs down between the beams
   placed([640,1700,2900,3650,4560],a,160,x=>curve(c,`M${x-70} 50H${x+70}Q${x+78} 108 ${x+44} 98Q${x+26} 130 ${x} 104Q${x-26} 134 ${x-46} 98Q${x-80} 108 ${x-70} 50Z`,'#e79ab0',INK,4));
   // Forgotten things
@@ -30,26 +35,26 @@ function crawlWall(c,cam){const a=cam*.92;c.fillStyle='#4c4460';c.fillRect(0,0,V
   // The pipe that the steam comes from
   for(const[k,w]of[[INK,28],['#b9764a',19]])curve(c,`M-20 176H${VIEW+20}`,null,k,w);curve(c,`M-20 171H${VIEW+20}`,null,'#d99a6c',4);for(let i=Math.floor(a/240);i<=(a+VIEW)/240+1;i++)rr(c,i*240-a-11,160,22,32,4,'#8f5836',INK,4);
   // Dirt
-  c.fillStyle='#6f5542';c.fillRect(0,FLOOR-6,VIEW,540-FLOOR+6);c.fillStyle='#00000030';c.fillRect(0,FLOOR-6,VIEW,14);
-  for(let i=Math.floor(cam/54)-1;i<=(cam+VIEW)/54+1;i++){const z=hash(i+70)*160,x=480+(i*54+hash(i)*40-cam-480)*(1+z*.0012),y=FLOOR+8+z;hash(i+5)>.4?el(c,x,y,5+hash(i)*7,3+hash(i)*3,hash(i+8)>.5?'#8c705a':'#574132',null):curve(c,`M${x} ${y}q12-7 24 0`,null,'#5d4636',3)}}
+  c.fillStyle='#6f5542';c.fillRect(0,FLOOR-6,VIEW,EDGE-FLOOR+6);c.fillStyle='#00000030';c.fillRect(0,FLOOR-6,VIEW,14);
+  for(let i=Math.floor(cam/54)-1;i<=(cam+VIEW)/54+1;i++){const z=hash(i+70)*(EDGE-380),x=scatter(cam,i*54+hash(i)*40,z),y=FLOOR+8+z;hash(i+5)>.4?el(c,x,y,5+hash(i)*7,3+hash(i)*3,hash(i+8)>.5?'#8c705a':'#574132',null):curve(c,`M${x} ${y}q12-7 24 0`,null,'#5d4636',3)}}
 // Where the eyes of a bug are, for when only they can be seen
 const EYES={ant:[17,19],spider:[14,22],centi:[76,20],big:[25,44],snake:[65,60]};
 SCENES.crawl={n:'The crawl space',blurb:'It is dark under the apartment. Find out who is squeaking.',alt:'Polkadot in the dark crawl space under the apartment',wall:crawlWall,crate:'#c9a274',
 tips:t=>['Watch out for hissing pipes. The steam hurts everybody!','','','A centipede! When it curls up, it is about to charge.',`A big spider! Both sides? Swipe, Swipe, Pounce spins and hits everyone.`,'A snake! Keep moving. And something enormous is up ahead...',''],
 goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'Swipe the flashlight!':'',
 won:G=>['The crawl space is clear!',`Dot caught ${G.caught.length} rodents. Millie: “Ick! I don’t want those. Take them somewhere far, far away.” The coop isn’t very far away...`],
-back(c,G,t){const b=G.boss;if(!b)return;const y=FLOOR-4,shown=b.st!=='lurk',k=shown?Math.max(.25,1-b.f/40):1.24-G.love*.12,x=b.x0-G.cam+480+(still.matches?0:Math.sin(t*.7)*40);if(b.st==='end'||shown&&b.f>40)return;
+back(c,G,t){const b=G.boss;if(!b)return;const y=FLOOR-4,shown=b.st!=='lurk',k=shown?Math.max(.25,1-b.f/40):1.24-G.love*.12,x=b.x0+480-G.cam+(still.matches?0:Math.sin(t*.7)*40);if(b.st==='end'||shown&&b.f>40)return;
   c.save();c.beginPath();c.rect(0,48,VIEW,FLOOR-54);c.clip();el(c,x,y-130,330,240,'#ffe9a355',null);el(c,x,y-130,250,190,'#ffe9a344',null);c.translate(x,y);c.scale(k,k);bigShadow(c,t);c.restore()},
 items(G,t,add){for(const s of G.steam){const k=steamAt(G,s),[x,y]=at(s.x,s.z);if(x<-80||x>VIEW+80)continue;
     add(s.z-.2,()=>{el(cx,x,y,40,12,k?'#e0435e55':'#2b1d3333',null);if(k===1&&!still.matches)for(let i=0;i<3;i++)el(cx,x+wave(t+i,9,7),y-150+((t*90+i*30)%60),7,7,'#ffffff77',null);if(k===2)for(let i=0;i<9;i++)el(cx,x+wave(t*1.3+i*2,11,9),y-6-i*21,22+i%3*7,18,'#fffffff0',i%2?null:'#cfd8e6',3)})}
   const b=G.boss;if(!b)return;const l=b.lamp,p=b.paw;
-  if(b.st==='lurk'||b.f<100||b.st==='end'){const spin=l.st==='spin'&&b.st!=='end',[x,y]=at(l.x,l.z);if(b.st!=='shown'||b.f<96)add(l.z,()=>{el(cx,x,y,40,9,'#2b1d3340',null);flashlight(cx,x,y,x>480?-1:1,spin&&!still.matches?l.f*.5*Math.max(0,1-l.f/60):0);if(b.st==='lurk'&&!G.over){const m=y-66+wave(t,4,5);poly(cx,[[x-13,m],[x+13,m],[x,m+17]],'#ffc933',INK,3.5)}});
+  if(b.st==='lurk'||b.f<100||b.st==='end'){const spin=l.st==='spin'&&b.st!=='end',[x,y]=at(l.x,l.z);if(b.st!=='shown'||b.f<96)add(l.z,()=>{el(cx,x,y,40,9,'#2b1d3340',null);flashlight(cx,x,y,x>VIEW/2?-1:1,spin&&!still.matches?l.f*.5*Math.max(0,1-l.f/60):0);if(b.st==='lurk'&&!G.over){const m=y-66+wave(t,4,5);poly(cx,[[x-13,m],[x+13,m],[x,m+17]],'#ffc933',INK,3.5)}});
     // Who has been hiding behind it all along
-    if(b.st!=='lurk'){const run=b.st==='shown'&&G.love<LOVE,far=run?Math.max(0,b.f-34)*7:0,side=x>480?1:-1;if(x+side*(60+far)<VIEW+60&&x+side*(60+far)>-60)add(l.z+.1,()=>{const X=x+side*(60+far);el(cx,X,y,20,5,'#2b1d3340',null);cx.save();cx.translate(X,y);cx.scale((run&&b.f>34?side:-side)*1.15,1.15);tinyMouse(cx,run&&b.f>34?'walk':run?'hurt':'idle',t);cx.restore()})}}
+    if(b.st!=='lurk'){const run=b.st==='shown'&&G.love<LOVE,far=run?Math.max(0,b.f-34)*7:0,side=x>VIEW/2?1:-1;if(x+side*(60+far)<VIEW+60&&x+side*(60+far)>-60)add(l.z+.1,()=>{const X=x+side*(60+far);el(cx,X,y,20,5,'#2b1d3340',null);cx.save();cx.translate(X,y);cx.scale((run&&b.f>34?side:-side)*1.15,1.15);tinyMouse(cx,run&&b.f>34?'walk':run?'hurt':'idle',t);cx.restore()})}}
   if(p){const[x,y]=at(p.x,p.z),q=Math.min(1,p.f/pawAt(G));add(p.down?p.z+.3:-1,()=>{el(cx,x,y,74,26,p.down?'#1d1218aa':'#e0435e55',p.down?null:'#e0435e',3);if(!p.down)el(cx,x,y,74*q,26*q,'#1d121888',null)});
     add(p.z+.4,()=>{const h=p.down?0:(1-q)*210+60;cx.save();cx.globalAlpha=p.down?Math.max(0,1-(p.f-pawAt(G))/26):.72;cx.translate(x,y-h);curve(cx,'M-34-330C-40-200-46-120-56-66C-76-20-52 6-30 2Q-16 14 0 6Q16 14 30 2C52 6 76-20 56-66C46-120 40-200 34-330Z','#1d1218',null);for(const k of[-34,0,34])poly(cx,[[k-9,0],[k+9,0],[k,22]],'#1d1218',null);cx.restore()})}},
 // It is dark, except around Dot
-over(c,G,t){const k=G.cat,[x,y]=at(k.x,k.z,k.y),lit=!!G.boss,g=c.createRadialGradient(x,y-50,120,x,y-50,lit?620:480);g.addColorStop(0,'#150f2400');g.addColorStop(1,lit?'#150f2488':'#150f24b8');c.fillStyle=g;c.fillRect(-20,-20,VIEW+40,580);
+over(c,G,t){const k=G.cat,[x,y]=at(k.x,k.z,k.y),lit=!!G.boss,g=c.createRadialGradient(x,y-50,120,x,y-50,lit?620:480);g.addColorStop(0,'#150f2400');g.addColorStop(1,lit?'#150f2488':'#150f24b8');c.fillStyle=g;c.fillRect(-20,TOP-20,VIEW+40,EDGE-TOP+40);
   for(const f of G.foes){if(under(f)||out(f)||f.st==='dizzy')continue;const[a,b]=at(f.x,f.z,f.y);if(Math.abs(a-x)<250)continue;const s=FOES[f.k].size,[ex,ey]=f.k==='centi'&&f.st==='wind'?[35,40]:EYES[f.k]||[28,32];for(const d of[-5,5])el(c,a+f.face*(ex+d)*s,b-ey*s,3.4,(t+f.off)%3<.12?.6:4,'#ffe79a',null)}},
 talks:[
 [{s:'The ground is moving... That’s a mole rat, tunneling!',art:(c,t)=>{pageDot(c,t,-130,92,.72,{lean:-.12});mound(c,80,92,1.5,wave(t,30,2))}},
@@ -67,7 +72,7 @@ hear:{lamp:e=>{burst(e,16,'#ffe07a',{star:1});shakeT=10;pop(e,['','EEK!','NOT AG
 
 // ---------- Grandpa's Shop ----------
 function shopWall(c,cam){const a=cam*.92;c.fillStyle='#c9955f';c.fillRect(0,0,VIEW,FLOOR);for(let i=0;i<7;i++){c.fillStyle=i%2?'#c28d57':'#cf9c66';c.fillRect(0,i*54,VIEW,54);curve(c,`M0 ${i*54}H${VIEW}`,null,'#a9743f',2.5)}
-  placed([240,1340,2440,3540,4640],a,240,x=>{rr(c,x-84,58,168,112,5,'#bfe3f0',INK,6);curve(c,`M${x} 58V170M${x-84} 114H${x+84}`,null,INK,5);c.fillStyle='#fff3c42b';c.beginPath();c.moveTo(x-80,170);c.lineTo(x+80,170);c.lineTo(x+230,540);c.lineTo(x+20,540);c.fill()});
+  placed([240,1340,2440,3540,4640],a,240,x=>{rr(c,x-84,58,168,112,5,'#bfe3f0',INK,6);curve(c,`M${x} 58V170M${x-84} 114H${x+84}`,null,INK,5);beam(c,'#fff3c42b',x,170,80,150,50)});
   // Boards full of tools, each with its painted outline. The chisel is missing
   placed([560,1780,2900,4120],a,260,x=>{rr(c,x,46,250,150,6,'#e6c79a',INK,5);for(let i=0;i<11;i++)for(let j=0;j<6;j++)el(c,x+20+i*21,62+j*24,1.8,1.8,'#a9824f',null);
     rr(c,x+34,74,12,96,4,'#c47a3c',INK,4);rr(c,x+16,62,48,24,4,'#8b98a6',INK,4);
@@ -79,8 +84,8 @@ function shopWall(c,cam){const a=cam*.92;c.fillStyle='#c9955f';c.fillRect(0,0,VI
   placed([960,2140,3240,4400],a,200,x=>{for(let i=0;i<5;i++){c.save();c.translate(x+i*17,FLOOR-4);c.rotate(.06*(i-2));rr(c,-8,-210+i*14,16,210-i*14,2,['#e3b277','#d09a5c','#ecc48d'][i%3],INK,4);c.restore()}});
   placed([760,2030,3120,4300],a,160,x=>{for(const[i,j,k]of[[0,0,'#e0435e'],[1,0,'#4b86b4'],[.5,1,'#ffc933']]){const X=x+i*50,Y=FLOOR-46-j*44;rr(c,X,Y,44,42,4,'#dfe7ee',INK,4);rr(c,X+2,Y+12,40,16,0,k,null)}});
   // Floor, dusted with shavings
-  c.fillStyle='#a9826a';c.fillRect(0,FLOOR-8,VIEW,540-FLOOR+8);c.fillStyle='#0000001f';c.fillRect(0,FLOOR-8,VIEW,12);c.strokeStyle='#8f6a54';c.lineWidth=2;for(let i=Math.floor(cam/150)-2;i<=(cam+VIEW)/150+2;i++){const x=i*150-cam;c.beginPath();c.moveTo(x,FLOOR-8);c.lineTo(480+(x-480)*1.22,540);c.stroke()}curve(c,`M0 ${FLOOR+62}H${VIEW}`,null,'#8f6a54',2);
-  for(let i=Math.floor(cam/76)-1;i<=(cam+VIEW)/76+1;i++){const z=hash(i+40)*160,x=480+(i*76+hash(i)*50-cam-480)*(1+z*.0012),y=FLOOR+6+z;hash(i+3)>.6?curve(c,`M${x-8} ${y}c-2-13 16-14 16-3c0 8-11 7-10 1`,null,'#f3cf94',3):el(c,x,y,13,3.5,'#d9b48a',null)}}
+  c.fillStyle='#a9826a';c.fillRect(0,FLOOR-8,VIEW,EDGE-FLOOR+8);c.fillStyle='#0000001f';c.fillRect(0,FLOOR-8,VIEW,12);c.strokeStyle='#8f6a54';c.lineWidth=2;for(let i=Math.floor(cam/150)-2;i<=(cam+VIEW)/150+2;i++){floorLine(c,i*150-cam)}curve(c,`M0 ${FLOOR+62}H${VIEW}`,null,'#8f6a54',2);
+  for(let i=Math.floor(cam/76)-1;i<=(cam+VIEW)/76+1;i++){const z=hash(i+40)*(EDGE-380),x=scatter(cam,i*76+hash(i)*50,z),y=FLOOR+6+z;hash(i+3)>.6?curve(c,`M${x-8} ${y}c-2-13 16-14 16-3c0 8-11 7-10 1`,null,'#f3cf94',3):el(c,x,y,13,3.5,'#d9b48a',null)}}
 const TOOL={hammer:c=>{rr(c,-5,-14,10,34,3,'#c47a3c');rr(c,-18,-24,36,15,4,'#8b98a6')},saw:c=>{poly(c,[[-24,-2],[14,-14],[14,4],[-24,8]],'#dfe7ee');rr(c,10,-18,16,26,6,'#e0435e')},wrench:c=>{curve(c,'M0-6V20M0-6q-14-2-11-16M0-6q14-2 11-16',null,INK,12);curve(c,'M0-6V20M0-6q-14-2-11-16M0-6q14-2 11-16',null,'#8fb0c8',6)}};
 SCENES.shop={n:'Grandpa’s Shop',blurb:'Tougher rodents live here. Break open the crates to look for tools!',alt:'Polkadot in Grandpa’s woodworking shop',wall:shopWall,crate:'#d9a563',
 tips:t=>[`Swipe the crates. There are three tools to find.`,'','A hamster! When it curls up, it is about to roll right at you.','Yellow puddles are glue. Jump over them!','','Two helmets at once. Pounce!',''],

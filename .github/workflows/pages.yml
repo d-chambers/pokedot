@@ -30,7 +30,7 @@ jobs:
           node-version: 24
       - run: for f in *.js concepts/*.js; do node --check "$f"; done
       - run: node --test test/*.test.mjs
-      - run: mkdir site && cp -r *.html *.js style.css concepts site/
+      - run: mkdir site && cp -r *.html *.js style.css manifest.json icons concepts site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
