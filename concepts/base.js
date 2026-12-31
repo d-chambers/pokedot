@@ -1,5 +1,5 @@
 // Shared by the city mock-ups: small drawing helpers and a seeded dice. Each mock-up adds itself to MOCK.
-// make(rand) starts one, step(S,dt) runs it, draw(c,S,t) shows it, down/move/up take taps in a 960 by 540 picture,
+// make(rand) starts one, step(S,dt) runs it, draw(c,S,t) shows it, down/move/up take taps in a 960 by 540 picture (or in its own view),
 // buttons(S) lists [id,label,chosen,off] and press(S,id) uses them. S.over={won,text} ends it, S.msg is a short message.
 "use strict";
 const MOCK={};
