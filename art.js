@@ -33,12 +33,14 @@ function drawRodent(c,s,o={}){
   if(L.tail==='stub')el(c,-w+1,by+3,7,6,L.b);
   if(L.tail==='bushy'){const x=-w+3,y=by+h*.6;curve(c,`M${x} ${y}C${x-34} ${y+8},${x-48} ${y-32+sw},${x-30} ${y-60+sw}C${x-22} ${y-78+sw},${x+8} ${y-76+sw},${x+4} ${y-58+sw}C${x-12} ${y-62+sw},${x-16} ${y-42},${x+4} ${y-22}Z`,L.c);curve(c,`M${x-8} ${y-8}C${x-30} ${y-20},${x-28} ${y-44+sw},${x-16} ${y-58+sw}`,null,shade(L.c,.35),6)}
   if(L.tail==='paddle'){c.save();c.translate(-w+4,by+h*.7);c.rotate(-.12+wave(t,2.4,.1));el(c,-20,0,24,9,'#5b4038');for(let i=-34;i<-6;i+=8)curve(c,`M${i}-6L${i+5} 6`,null,'#3f2b2a',2);c.restore()}
+  if(L.tail==='chip'){curve(c,`M-26 ${by+12}C-52 ${by+16} -58 ${by-22+sw} -44 ${by-42+sw}C-34 ${by-46+sw} -32 ${by-28+sw} -36 ${by-16+sw}C-38 ${by-4} -28 ${by} -20 ${by-2}Z`,L.c);curve(c,`M-32 ${by+8}C-46 ${by+4} -49 ${by-18+sw} -43 ${by-34+sw}`,null,'#4a2f28',4)}
+  if(L.tail==='long')rope(c,`M-34 ${by+16}C-54 ${by+28} -62 ${by+16+sw} -84 ${by+20+sw}`,'#2f2628',6);
   // Legs
   if(!o.sleep){for(const[x,k]of[[-w*.55,1],[w*.42,-1]])el(c,x+step*k,-3,8,5,L.tail==='thin'||L.teeth?L.b:dark);}
   // Quills stand behind the body
   if(L.quills)for(let i=0;i<13;i++){const a=Math.PI*(1.02+i*.062),q=(o.guard?1.25:1)*(i%2?1.42:1.6);const x=-6+Math.cos(a)*w*.8,y=by+Math.sin(a)*h*.7,X=-10+Math.cos(a-.1)*w*q,Y=by+2+Math.sin(a-.1)*h*q;poly(c,[[x-4,y+3],[X,Y],[x+5,y-1]],i%2?'#efe3cf':'#3b2d38',line,2)}
   el(c,0,by,w,h+breathe,L.c);
-  c.save();c.beginPath();c.ellipse(0,by,w-1.5,h+breathe-1.5,0,0,TAU);c.clip();el(c,5,by+h*.72,w*.78,h*.5,L.b,null);if(L.patch)el(c,-w*.25,by-h*.3,w*.42,h*1.4,L.patch,null);if(L.wrinkle)for(let i=-2;i<2;i++)curve(c,`M${i*11} ${by-h+3}q5 6 1 13`,null,shade(L.c,-.18),2);c.restore();
+  c.save();c.beginPath();c.ellipse(0,by,w-1.5,h+breathe-1.5,0,0,TAU);c.clip();el(c,5,by+h*.72,w*.78,h*.5,L.b,null);if(L.patch)el(c,-w*.25,by-h*.3,w*.42,h*1.4,L.patch,null);if(L.wrinkle)for(let i=-2;i<2;i++)curve(c,`M${i*11} ${by-h+3}q5 6 1 13`,null,shade(L.c,-.18),2);if(L.stripes)for(const[y,q]of[[-9,'#4a2f28'],[-3.5,L.b],[2,'#4a2f28']])curve(c,`M${-w} ${by+y}Q-10 ${by+y-9} ${w*.5} ${by+y-3}`,null,q,5);c.restore();
   if(L.quills)for(let i=0;i<9;i++){const x=-w*.7+i%5*11,y=by-h*.35+(i>4?10:0);curve(c,`M${x} ${y}l-9-8`,null,i%2?'#efe3cf':'#3b2d38',3)}
   // Head
   const r=h*.76,hx=w*.66,hy=o.sleep?by+h*.2:by-h*.42+wave(t,3,.8),sn=L.snout||4;
@@ -47,6 +49,8 @@ function drawRodent(c,s,o={}){
   curve(c,`M${hx-r} ${hy}C${hx-r} ${hy-r*1.2},${hx+r*.6} ${hy-r*1.25},${hx+r*.95} ${hy-r*.15}L${hx+r+sn} ${hy+r*.2}C${hx+r+sn+3} ${hy+r*.65},${hx+r*.4} ${hy+r},${hx} ${hy+r}C${hx-r*.6} ${hy+r},${hx-r} ${hy+r*.6},${hx-r} ${hy}Z`,L.c);
   if(L.patch)el(c,hx+r*.62,hy+r*.28,r*.42,r*.44,L.patch,null);else el(c,hx+r*.5,hy+r*.55,r*.55,r*.3,L.b,null);
   if(L.cheek)el(c,hx+r*.28,hy+r*.5,r*.42,r*.36,'#f7c48d',null);
+  if(L.stripes)for(const[y,q,W]of[[-.52,'#4a2f28',3.4],[-.2,'#fff8ea',4.6],[.14,'#4a2f28',3.4]])curve(c,`M${hx-r*.82} ${hy+r*(y+.1)}Q${hx} ${hy+r*(y-.02)} ${hx+r*.72} ${hy+r*(y*.45+.02)}`,null,q,W);
+  if(L.muzzle)el(c,hx+r*.72,hy+r*.36,r*.5,r*.36,L.muzzle,null);
   ear(hx-r*.45,hy-r*.78,1);
   if(L.teeth||o.boss)rr(c,hx+r*.72,hy+r*.52,7,8,2,'#fffdf2',line,2);
   el(c,hx+r+sn-1,hy+r*.22,3.6,3.2,s==='molerat'?'#d9717c':INK,null);

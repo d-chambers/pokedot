@@ -27,7 +27,8 @@ function drawFoe(f,t){const F=FOES[f.k],[x,y]=at(f.x,f.z,f.y),k=F.size*near(f.z)
   if(f.st==='caught'){const s=1-f.f/26;cx.translate(0,-f.f*1.5);cx.scale(Math.max(.05,s),Math.max(.05,s))}
   cx.scale(k*f.face,k);if(f.st==='wind'){const q=Math.min(1,f.f/F.windup);cx.scale(1+q*.14,1-q*.24);cx.translate(-q*7,0)}if(f.st==='lunge'){cx.scale(1.18,.92);cx.rotate(-.1)}if(f.st==='fall'&&f.y>0)cx.rotate(-.5);if(f.st==='dizzy')cx.rotate(wave(t,5,.09));
   if(F.roll&&!F.bug&&f.st==='lunge'&&!still.matches){cx.translate(0,-24);cx.rotate(f.f*.42);cx.translate(0,24)}
-  if(F.bug){if(f.st==='flee')cx.globalAlpha=Math.min(1,(46-f.f)/16);BUGS[f.k](cx,t+f.off,f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee',f.st==='wind')}else drawRodent(cx,f.k,{t:t+f.off,hat:f.hat?'thimble':f.fit?'band':'',sleep:f.st==='nap',walk:f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge',dizzy:f.st==='dizzy'||f.st==='hurt'||f.st==='fall'||f.st==='caught'});cx.restore();
+  if(FOE_ART[f.k]){if(f.st==='flee')cx.globalAlpha=Math.min(1,(46-f.f)/16);FOE_ART[f.k](cx,f,t+f.off,f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee')}
+  else if(F.bug){if(f.st==='flee')cx.globalAlpha=Math.min(1,(46-f.f)/16);BUGS[f.k](cx,t+f.off,f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee',f.st==='wind')}else drawRodent(cx,f.k,{t:t+f.off,hat:f.hat?'thimble':f.fit?'band':'',sleep:f.st==='nap',walk:f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge',dizzy:f.st==='dizzy'||f.st==='hurt'||f.st==='fall'||f.st==='caught'});cx.restore();
   if(f.st==='wind')alarm(x,y-F.h*k-16-(f.hat?22:0));
   if(f.st!=='dizzy'&&!out(f)&&f.hp<f.top){const w=46;rr(cx,x-w/2,y-F.h*k-14,w,9,4,'#fff8ea',INK,2.5);rr(cx,x-w/2+1.5,y-F.h*k-12.5,Math.max(1,(w-3)*f.hp/f.top),6,3,'#e0435e',null)}
   // How long it stays dizzy
@@ -49,7 +50,7 @@ SCENES.coop={after:'bessie',n:'The chicken coop',blurb:'Clear it out for Millie.
 talks:THOUGHTS.map((a,n)=>a.map((s,page)=>({s,art:(c,t)=>thoughtArt(c,n,page,t)}))),goal:G=>G.L.waves[G.wave].boss?'Win Bessie over with seeds!':'',
 tips:touch=>[TIPS(touch)[0],'Ants! They can’t be caught, but you can bop them. When anybody flashes a !, step aside.',`Rats are tougher. Push forward twice to run, then ${touch?'tap Pounce':'press K'} for a big leap.`,'','Surrounded? Swipe, Swipe, Pounce spins and hits both sides.','Bessie is back! Watch the floor. And something is after the eggs...',''],
 won:G=>['Coop cleared!',`Dot caught ${G.caught.length} rodents and made one very large friend.`]};
-const LV=(q=>SCENES[q]?q:'coop')(new URLSearchParams(location.search).get('level')),scene=SCENES[LV];document.title=scene.n+': Polkadot’s Rodent Utopia';$('stage').setAttribute('aria-label',scene.alt);
+const LV=(q=>SCENES[q]?q:'coop')(new URLSearchParams(location.search).get('level')),scene=SCENES[LV];Object.assign(BARKS,scene.barks&&{[LV]:scene.barks},scene.foeBarks);document.title=scene.n+': Polkadot’s Rodent Utopia';$('stage').setAttribute('aria-label',scene.alt);
 // On a narrow picture the top is full, so Bessie's hearts go at the bottom. scale: how many pixels one step in the picture is
 const small=()=>cv.clientWidth<620,scale=()=>cv.clientWidth/VIEW;
 function drawThink(c,t){const k=G.think,q=still.matches?1:Math.min(1,k.f/9+(k.page?.6:0));c.fillStyle='#2b1d3388';c.fillRect(0,TOP,VIEW,EDGE-TOP);const[x,y]=at(G.cat.x,G.cat.z),cxx=Math.max(270,Math.min(x+190,VIEW-255-150/scale()));
@@ -65,7 +66,7 @@ function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,-TOP*ink);c.save();if(s
   scene.items(G,t,(z,f)=>all.push([z,f]));for(const b of G.crates)if(!b.gone&&b.x>G.cam-80&&b.x<G.cam+VIEW+80)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,38);rr(c,x-32,y-50,64,52,4,scene.crate,INK,4.5);LV==='shop'?curve(c,`M${x-30} ${y-48}L${x+30} ${y}M${x-32} ${y-34}H${x+32}M${x-32} ${y-14}H${x+32}`,null,INK,3.5):curve(c,`M${x-32} ${y-36}H${x+32}M${x-9} ${y-50}V${y-34}M${x+9} ${y-50}V${y-34}`,null,'#8a6238',4)}]);
   for(const s of G.sacks)if(s.st!=='gone')all.push([s.z-.1,()=>drawSack(s,t)]);
   for(const f of G.foes)all.push([f.z,()=>{shadow(f.x,f.z,32*FOES[f.k].size,f.y);drawFoe(f,t)}]);
-  const k=G.cat;all.push([k.z+.1,()=>{shadow(k.x,k.z,34,k.y);if(k.safe>0&&k.st!=='hurt'&&k.st!=='down'&&k.safe%10<5)c.globalAlpha=.45;const[x,y]=at(k.x,k.z,k.y),s=near(k.z);c.save();c.translate(x,y);const p=poseOf(G.over==='won'&&k.y<=0?{...k,st:'win'}:k,t);c.scale(s*k.face*(p.flip?-1:1),s);drawFighter(c,p);c.restore();c.globalAlpha=1}]);
+  const k=G.cat;all.push([k.z+.1,()=>{shadow(k.x,k.z,34,k.y);if(k.safe>0&&k.st!=='hurt'&&k.st!=='down'&&k.safe%10<5)c.globalAlpha=.45;const[x,y]=at(k.x,k.z,k.y),s=near(k.z);c.save();c.translate(x,y);const p=poseOf(G.over==='won'&&k.y<=0?{...k,st:'win'}:k,t);c.scale(s*k.face*(p.flip?-1:1),s);if(scene.hero)scene.hero(c,k,t,p,G);else drawFighter(c,p);c.restore();c.globalAlpha=1}]);
   if(h&&h.f>=100)all.push([h.z,()=>{shadow(h.x,h.z,130);const[x,y]=at(h.x,h.z);c.save();const still=h.eat||h.happy;c.translate(x,y-(still?0:Math.abs(Math.sin(h.f*.143))*16));c.rotate(still?0:Math.sin(h.f*.143)*.05);c.scale(1.9,1.9);if(h.dir===1)c.scale(-1,1);if(h.eat){c.translate(0,0);c.rotate(-.3-Math.abs(Math.sin(h.eat*.25))*.14)}CAST.bessie.draw(c,t,true);c.restore();if(h.happy)for(let i=0;i<3;i++)loveHeart(c,x-60+i*60,y-400-Math.abs(wave(t+i,2.4,14)),1.1,1)}]);
   all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
   scene.over(c,G,t);
@@ -89,7 +90,7 @@ const wake=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContex
 let spoken=null;const hush=()=>{spoken?.pause();spoken=null},aloud=clip=>{hush();if(mute||!clip)return;spoken=new Audio('data:audio/mpeg;base64,'+clip.mp3);spoken.play().catch(()=>{})},bossSay=k=>{remark=null;aloud(BOSS_SAYS[k])};
 // Dot's small remarks: said out loud, and shown over his head. He never talks over anybody else
 let barks=newBarks(),remark=null;
-function chat(){const b=remark,busy=spoken&&!spoken.ended&&!spoken.paused;if(b&&(--b.left<=0||G.think||G.over))remark=null;const r=barkStep(barks,G,LV,G.ev,busy||!!remark,Math.random);if(r){remark={s:r.s,left:Math.max(100,DOT_BARKS[r.id].d*60+35)};aloud(DOT_BARKS[r.id])}}
+function chat(){const b=remark,busy=spoken&&!spoken.ended&&!spoken.paused;if(b&&(--b.left<=0||G.think||G.over))remark=null;const r=barkStep(barks,G,LV,G.ev,busy||!!remark,Math.random);if(r){remark={s:r.s,left:Math.max(100,(DOT_BARKS[r.id]?.d||r.s.length*.06)*60+35)};aloud(DOT_BARKS[r.id])}}
 function drawRemark(c){const[x,y]=at(G.cat.x,G.cat.z,G.cat.y),big=Math.max(18,Math.round(14/scale()));c.save();c.font=`700 ${big}px Figtree,sans-serif`;const w=c.measureText(remark.s).width+26,h=big+18,X=mid(x-w/2+20,8,VIEW-w-8),Y=Math.max(TOP+56/scale(),y-128-h),T=mid(x+8,X+18,X+w-18);c.globalAlpha=mid(remark.left/12,0,1);rr(c,X,Y,w,h,12,'#fff8ea',INK,3.5);poly(c,[[T-8,Y+h-2],[T+8,Y+h-2],[T-2,Y+h+13]],'#fff8ea',INK,3.5);c.fillStyle='#fff8ea';c.fillRect(T-7,Y+h-6,14,5);c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(remark.s,X+13,Y+h/2+1);c.restore()}
 const hen=which=>{if(ac&&!mute)cluck(ac,spooky.end,ac.currentTime+.02,which)},squeal=()=>{beep(1900,3100,.09,'sine',.09);beep(3000,2100,.16,'sine',.09,.1)};
 const HITS=['POW!','BOP!','THWAP!','BIFF!','WHAM!'],tell=(m,n=260)=>{if(msg!==m){msg=m;$('tip').textContent=m}msgT=n};
@@ -103,7 +104,7 @@ spin:()=>beep(300,900,.22,'triangle',.06),slam:e=>{shakeT=12;burst(e,12,'#f0cb6a
 bump:()=>beep(700,900,.05,'sine',.05),warn:()=>beep(900,1300,.09,'square',.025),
 ouch:e=>{pop(e,'MROW!','#ff9fb8');shakeT=10;beep(620,170,.24,'sawtooth',.06)},
 dizzy:e=>{beep(900,500,.3,'sine',.05);if(!G.caught.length)tell(`It is dizzy! ${touchy?'Tap the net':'Press L'} to scoop it up.`,600)},
-flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed){G.shooed=1;tell('Bugs just run away. Dot only catches rodents.',360)}},nobug:e=>{pop(e,'No bugs!','#c4ecf2');beep(200,150,.12,'square',.04)},
+flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed&&!FOES[e.s]?.no){G.shooed=1;tell('Bugs just run away. Dot only catches rodents.',360)}},nobug:e=>{pop(e,FOES[e.s]?.no||'No bugs!','#c4ecf2');beep(200,150,.12,'square',.04)},
 early:e=>{pop(e,'Not dizzy yet!','#c4ecf2');beep(200,150,.12,'square',.04)},
 caught:e=>{pop(e,'GOTCHA!','#b5e0a4',1);burst(e,10,'#b5e0a4',{star:1});[520,660,880].forEach((f,i)=>beep(f,f,.1,'square',.05,i*.08));if(G.caught.length===1)tell(G.foes.some(f=>f.st!=='caught')?'Got one!':'Got one! Now head right.',300)},
 woke:e=>{pop(e,'It woke up!','#ffc933');if(!G.caught.length)tell('Too slow! Bop it again, then use the net.',400);beep(300,700,.15,'square',.04)},

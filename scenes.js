@@ -1,9 +1,12 @@
 // How the crawl space and Grandpa's Shop look and sound. Their rules are in levels.js, and the level page (arena.js) draws whoever is in them.
 // wall: the background. back: behind everybody. items: things on the floor, added to the list that is sorted by depth. over: on top of everybody.
+// hero(c,k,t,p,G): draws somebody else in Dot's place, or Dot dressed up. barks, foeBarks, shouts: what is said in this level, see barks.js and spoken.js
 // talks: pages Dot thinks, or that somebody (who) says, with v = the recording in voice-bosses.js, so change both together. hear: extra sounds
 "use strict";
 HATS.thimble=c=>{c.save();c.translate(0,11);thimble(c,18);c.restore()};
 const SCENES={},FLOOR=366;
+// Animals that are neither in SPECIES nor in BUGS, or look different in a fight: FOE_ART[kind]=(c,f,t,walking), standing on 0,0 and facing right
+const FOE_ART={};
 // What Dot thinks about Bessie. arena.js has the pictures
 const THOUGHTS=[['That’s Bessie. This is her coop, and she’s ENORMOUS.','Bessie never looks where she walks. When the floor turns red, get out of the way!','Never fight Bessie. Nobody has ever won.'],
 ['Bessie’s blocking the way. But there’s one thing she can’t resist...','SEEDS! Swipe a sack to spill some.','Stand by the seeds so she comes that way, then jump aside. Three snacks should do it.']];

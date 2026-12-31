@@ -1,8 +1,9 @@
 // The scenes between the levels: who says what, and how it looks. No code that draws. Played by between.js on scene.html?NAME
+// The scenes of the later levels are in tale-*.js, each with its own draw(c,b,i,k,t,talk) and noises
 // k = the recording in voice-between.js. cam = where the camera looks, and how close. dot and pd = how they stand (see between.js)
 "use strict";
 const STORY={
-// After the chicken coop. Epicurus taught in a garden, with his friends. sound = a noise and no recording, d = how long it takes
+// After the chicken coop. Cicero wrote it in a letter to his friend Varro. sound = a noise and no recording, d = how long it takes
 bessie:{n:'Softer than she looks',next:'index.html?home',where:'coop',lines:[
 {k:'h1',who:'Bessie',s:'BAWK! Bawk-bawk-BAWK!',sound:'coming',d:1.5,cam:[640,330,1.45],hen:'cross',them:'basket'},
 {k:'s1',who:'Polkadot',s:'Easy, Bessie. The fighting is over.',cam:[370,310,1.5],hen:'calm',them:'basket',dot:{aF:[-.3,40]}},
@@ -12,7 +13,7 @@ bessie:{n:'Softer than she looks',next:'index.html?home',where:'coop',lines:[
 {k:'s3',who:'Polkadot',s:'Go on. She’s softer than she looks.',cam:[430,330,1.35],hen:'sit',them:'near',dot:{aF:[-.1,44]}},
 {k:'h4',who:'Bessie',s:'Brrrrrrrrr...',sound:'purr',d:2.6,cam:[650,360,1.5],hen:'happy',them:'pet'},
 {k:'s4',who:'Polkadot',s:'She likes it.',cam:[330,310,1.7],hen:'happy',them:'pet',dot:{happy:1,aF:[-.4,34]}},
-{k:'s5',who:'Polkadot',s:'Epicurus said that all you need to be happy is a garden, good friends, and time to think.',cam:[520,320,1.2],hen:'happy',them:'home',dot:{happy:1,aF:[-1,36]}},
+{k:'s5',who:'Polkadot',s:'Cicero said that if you have a garden and a library, you have everything you need.',cam:[520,320,1.2],hen:'happy',them:'home',dot:{happy:1,aF:[-1,36]}},
 {k:'s6',who:'Polkadot',s:'I think he forgot the chicken.',cam:[600,330,1.3],hen:'happy',them:'home',dot:{happy:1,aF:[-.3,34]},hold:2.4}]},
 playdough:{n:'The right mouse for the job',next:'index.html?home',where:'crawl',lines:[
 {k:'p1',who:'Playdough',s:'So... you’re really not going to eat me?',cam:[610,398,2],pd:{at:'behind'}},

@@ -31,6 +31,6 @@ function barkStep(B,G,level,ev,busy,rand){B.t++;const c=G.cat;B.still=c.st==='id
   for(const f of G.foes)if(BARKS[f.k]&&!B.seen[f.k]&&f.st==='come'&&f.x>G.cam+50&&f.x<G.cam+VIEW-50)want.push(f.k);
   for(const e of ev)if(BARKS[e.k]&&(e.k!=='crate'||level==='shop')&&rand()<(OFTEN[e.k]??1))want.push(e.k);
   if(B.still>600)want.push('idle');
-  const k=want.find(k=>FIRST.includes(k))||want[0];if(!k||B.t-B.at<(FIRST.includes(k)?SOON:GAP))return null;
+  const k=want.find(k=>FIRST.includes(k))||want[0];if(!k||B.t-B.at<(k===level||FIRST.includes(k)||!OFTEN[k]&&G.foes.some(f=>f.k===k)?SOON:GAP))return null;
   if(k===level||k==='again')B.hello=1;if(k==='low')B.low=1;if(k==='idle')B.still=-600;B.seen[k]=1;B.at=B.t;
   const L=BARKS[k];let i=Math.floor(rand()*L.length);if(L.length>1&&i===B.last[k])i=(i+1)%L.length;B.last[k]=i;return{id:k+i,s:L[i]}}
