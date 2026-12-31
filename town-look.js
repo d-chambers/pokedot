@@ -1,0 +1,194 @@
+// How Rodent Town looks. LOOK.fit works out where the floor lies on the screen, LOOK.draw paints one moment of it.
+// Held sideways, the grass is on the right. Held upright, the same floor is turned, and the grass is at the bottom.
+"use strict";
+const LOOK=(()=>{
+const T=TOWN.T,{L,D}=TOWN,put=(c,x,y,s,f,dir=1)=>{c.save();c.translate(x,y);c.scale(s*dir,s);f(c);c.restore()},glide=k=>k*k*(3-2*k),part=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+function txt(c,s,x,y,size=16,col=INK,halo,al='center'){c.font=`800 ${size}px Grandstander,Figtree,sans-serif`;c.textAlign=al;c.textBaseline='middle';if(halo){c.strokeStyle=halo;c.lineWidth=size*.28;c.lineJoin='round';c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)}
+const shadow=(c,x,y,r)=>el(c,x,y,r,r*.28,'#2b1d3338',null);
+// ---------- Hats for the night. Whoever has learned the pounce gets cat ears, and in the end a red scarf like Dot's ----------
+HATS.night=c=>{curve(c,'M-14 3C-13-13 4-24 17-15C21-12 26-5 28 4C21 0 18-4 13-3Q14 0 14 4Z','#7fa7d8');for(const[a,b,x,y]of[[-6,-11,-3,3],[4,-16,6,2]])curve(c,`M${a} ${b}L${x} ${y}`,null,'#fff8ea',3);curve(c,'M-15 4Q0-2 15 4',null,INK,8);curve(c,'M-15 4Q0-2 15 4',null,'#fff8ea',4);el(c,28,6,4.4,4.4,'#fff8ea',INK,2.2)};
+HATS.cat=c=>{curve(c,'M-15 4C-13-9 13-9 15 4',null,INK,7);curve(c,'M-15 4C-13-9 13-9 15 4',null,'#3a3145',3.4);for(const k of[-1,1]){poly(c,[[k*4,-4],[k*13,-23],[k*17,0]],'#3a3145',INK,2.8);poly(c,[[k*8,-5],[k*12.5,-16],[k*14.5,-3]],'#8a7390',null)}};
+if(!BUGS.silver)BUGS.silver=(c,t,go)=>{const w=go?wave(t,14,3):0;for(const y of[-9,0,9])curve(c,`M-34-12Q-50 ${-12+y*.6} -62 ${-12+y+w}`,null,INK,3);for(const y of[-6,5])curve(c,`M36-13Q50 ${-14+y*1.4} 60 ${-16+y*2-w}`,null,INK,2.6);for(let i=0;i<4;i++)curve(c,`M${-14+i*13}-6l${i%2?3+w:-3-w} 8`,null,INK,3);curve(c,'M-38-12C-22-28 24-32 40-14C28 0-18 0-38-12Z','#c9d3de');for(const x of[-18,-4,10])curve(c,`M${x}-23Q${x+5}-13 ${x}-3`,null,'#8e9bab',2.4);el(c,29,-16,3,3.4,INK,null)};
+// ---------- Little things ----------
+const THINGS={
+food:c=>{for(const[x,y]of[[-9,-5],[9,-5],[0,-14],[0,-3]])el(c,x,y,8,5.5,'#ffd75e',INK,2.4,.5)},
+book:c=>{rr(c,-10,-26,20,26,3,'#3f7fb0',INK,2.6);curve(c,'M-5-19H5M-5-13H5',null,'#fff8ea',2.6)},
+note:c=>{curve(c,'M0 0V-20L12-24V-5',null,INK,3.4);el(c,-4,0,5,4,'#ffe07a',INK,2.4);el(c,8,-4,5,4,'#ffe07a',INK,2.4)},
+egg:c=>el(c,0,-15,15,18,'#fff4e0',INK,3),
+acorn:c=>{el(c,0,-6,7,8,'#c98d4c',INK,2.6);curve(c,'M-9-9C-8-18 8-18 9-9Z','#7a4a2a',INK,2.6)},
+hoe:c=>{curve(c,'M-4 2L10-34',null,INK,6);curve(c,'M-4 2L10-34',null,'#c98d4c',3);poly(c,[[-10,-2],[4,-2],[0,8],[-12,7]],'#b9c4d0',INK,2.4)}};
+const thing=(c,k,x,y,s=1)=>put(c,x,y,s,THINGS[k]);
+const cap=(c,x,y)=>{el(c,x,y-14,12,15,'#b9c4d0',INK,3);el(c,x,y-14,5.4,7,'#e3eaf0',INK,2.2)};
+const JUNK={
+spring(c,o){const h=o.held?9+wave(o.t,30,1.2):o.wait>0?15+18*(1-Math.min(1,o.wait/7)):36;rr(c,-34,-5,68,8,3,'#8a5232',INK,3);for(const x of[-18,18])for(let i=0;i<3;i++){el(c,x,-6-i*h/3.2,11,4,null,INK,5.4);el(c,x,-6-i*h/3.2,11,4,null,'#cfd8e2',2.4)}curve(c,`M-38 ${-h-2}Q0 ${-h+(o.held?9:3)} 38 ${-h-2}V${-h-14}Q0 ${-h-(o.held?3:12)} -38 ${-h-14}Z`,'#f3d9b1',INK,3.2);for(const x of[-22,0,22])curve(c,`M${x} ${-h-15}v11`,null,'#e58c9a',4)},
+hose:c=>{for(const r of[24,15])el(c,-6,-16,r,r*.7,null,INK,10);for(const r of[24,15])el(c,-6,-16,r,r*.7,null,'#4f9a58',5.4);curve(c,'M12-14C22-16 24-8 34-9',null,INK,12);curve(c,'M12-14C22-16 24-8 34-9',null,'#ffc933',6.4)},
+horn(c,o){const s=o.song>0?wave(o.t,16,.045):0;c.scale(1+s,1-s);rr(c,-26,-20,52,20,4,'#c98d4c',INK,3.4);el(c,0,-21,23,7,'#2b1d33',INK,2.6);el(c,0,-21,7,2.6,'#e0435e',null);curve(c,'M-12-22C-20-46-6-54 8-52L36-74C46-64 46-40 38-32L10-44C2-44-4-38-4-24Z','#ffc933',INK,3.4);el(c,37,-53,8,21,'#e9a020',INK,3.2,.05)},
+caps:c=>{for(let i=0;i<4;i++)cap(c,-33+i*22,4)}};
+// ---------- Where the floor lies. All in real screen pixels ----------
+const V={w:0,h:0,dpr:1,tall:false,z:1,kx:1,ky:1,ox:0,oy:0,band:0,night:0};
+let old={};const keepPics={};
+function fit(w,h,dpr,safe={l:0,r:0,b:0,t:0}){const tall=h>w*1.05;Object.assign(V,{w,h,dpr,tall,safe});
+  if(tall){V.band=Math.max(104,Math.min(170,h*.15))+safe.t;V.side=10;V.grass=Math.max(92,h*.12)+safe.b;V.kx=(h-V.band-V.grass-18)/L;V.ky=(w-V.side*2)/D;V.ox=V.side;V.oy=V.band+18}
+  else{V.band=Math.max(64,Math.min(150,h*.2));V.side=Math.max(24,safe.l+16);V.grass=Math.max(58,w*.066)+safe.r;V.kx=(w-V.side-V.grass)/L;V.ky=(h-V.band-16-safe.b)/D;V.ox=V.side;V.oy=V.band+8}
+  V.z=Math.min(V.kx*(tall?1.2:1.04),V.ky*(tall?1:1.02))*(Math.min(w,h)<480?1.06:1);for(const k in keepPics)delete keepPics[k];old={}}
+const at=(x,y)=>V.tall?[V.ox+y*V.ky,V.oy+x*V.kx]:[V.ox+x*V.kx,V.oy+y*V.ky],from=(X,Y)=>V.tall?[(Y-V.oy)/V.kx,(X-V.ox)/V.ky]:[(X-V.ox)/V.kx,(Y-V.oy)/V.ky];
+// How far a distance on the floor reaches on the screen, sideways and up
+const span=r=>V.tall?[r*V.ky,r*V.kx]:[r*V.kx,r*V.ky];
+// A picture that never changes is drawn once and kept. ax, ay = how far left of and above its foot it reaches
+function pic(c,key,x,y,ax,ay,w,h,f){let p=keepPics[key];if(!p){const q=V.z*V.dpr;p=keepPics[key]=document.createElement('canvas');p.width=Math.ceil(w*q);p.height=Math.ceil(h*q);const g=p.getContext('2d');g.scale(q,q);g.translate(ax,ay);f(g)}c.drawImage(p,x-ax*V.z,y-ay*V.z,w*V.z,h*V.z)}
+// ---------- The coop itself, by day and by night ----------
+const grassLine=c=>{const n=14;let d;if(V.tall){const y=V.oy+L*V.kx+4;d=`M-6 ${V.h+6}V${y}`;for(let x=0;x<=V.w+n;x+=n)d+=`L${x} ${y-(x/n%2?9:3)}L${x+n/2} ${y+6}`;d+=`V${V.h+6}Z`}else{const x=V.ox+L*V.kx+4;d=`M${V.w+6} ${V.band-2}H${x}`;for(let y=V.band;y<=V.h+n;y+=n)d+=`L${x-(y/n%2?9:3)} ${y+n/2}L${x+6} ${y+n}`;d+=`H${V.w+6}Z`}return d};
+const panes=()=>{const n=3,h=V.tall?V.band*.42:V.band*.84,w=h*1.12,o=[];if(V.tall)for(let i=0;i<n;i++)o.push([V.w*(i+.5)/n,V.band-h*.5-10,w,h]);else for(let i=0;i<n;i++)o.push([V.w*.5+(i-(n-1)/2)*(w*1.42),V.band*.48,w,h]);return o};
+function room(c,night){const{w,h,band}=V,wood=night?'#6f4540':'#a5653f',dark=night?'#553230':'#7e4a2f',gap=Math.max(26,48*V.z);c.fillStyle=wood;c.fillRect(0,0,w,band);for(let x=gap;x<w;x+=gap)curve(c,`M${x} 0V${band}`,null,dark,2.4);
+  c.fillStyle=night?'#a77f55':'#dcab62';c.fillRect(0,band,w,h);for(let i=0;i<110;i++){const x=(i*137.5)%w,y=band+12+(i*89.3)%(h-band);curve(c,`M${x} ${y}l${(8+i%9)*V.z} ${(i%3*4-4)*V.z}`,null,night?i%2?'#b78f61':'#8f6841':i%2?'#f0cb86':'#c08f4a',2.6*V.z)}
+  if(!V.tall){c.fillStyle=wood;c.fillRect(0,band,V.side-9,h);curve(c,`M${V.side-9} ${band}V${h}`,null,INK,3);if(V.side>30)curve(c,`M${(V.side-9)/2} ${band}V${h}`,null,dark,2.4)}
+  for(const[x,y,a,b]of panes()){if(!night){c.save();c.globalAlpha=.22;const q=V.tall?70:band*1.1;curve(c,`M${x-a/2} ${band+2}H${x+a/2}L${x+a*.2} ${band+q}H${x-a}Z`,'#fff6c9',null);c.restore()}}
+  curve(c,`M0 ${band}H${w}`,null,INK,3.4);curve(c,grassLine(c),night?'#3f6b45':'#7fb547',INK,3);
+  for(let i=0;i<34;i++){const u=(i*61.8)%100/100,v=(i*37.7)%100/100,x=V.tall?u*w:V.ox+L*V.kx+14+v*(V.grass-12),y=V.tall?V.oy+L*V.kx+16+v*V.grass:band+8+u*(h-band);curve(c,`M${x} ${y}l-3-7m3 7l3-8`,null,night?'#315639':'#5f9a35',2)}
+  if(night){const g=c.createRadialGradient(w*.45,h*.58,60,w*.45,h*.58,Math.max(w,h)*.62);g.addColorStop(0,'#1d153000');g.addColorStop(1,'#1d153088');c.fillStyle=g;c.fillRect(0,band,w,h-band)}}
+// The windows. The moon goes from the first to the last while the night lasts. Now and then somebody looks in
+function windows(c,S,t,o){const P=panes(),night=o.dark,n=S.nights;P.forEach(([x,y,w,h],i)=>{rr(c,x-w/2-6,y-h/2-5,w+12,h+10,5,'#8a5232',INK,3);c.save();c.beginPath();c.rect(x-w/2,y-h/2,w,h);c.clip();const sky=c.createLinearGradient(0,y-h/2,0,y+h/2);sky.addColorStop(0,night>.5?'#1f2760':'#8fd0ee');sky.addColorStop(1,night>.5?'#3a4590':'#dff3ef');c.fillStyle=sky;c.fillRect(x-w/2,y-h/2,w,h);
+    if(night>.5){for(let k=0;k<6;k++)el(c,x-w/2+(k*31+i*17)%72/72*w,y-h/2+4+(k*13+i*7)%36/60*h,1.4,1.4,'#fff8ea',null);const a=P[0][0]-w*.3,b=P.at(-1)[0]+w*.3,m=a+(b-a)*o.clock,my=y-h*.12-Math.sin(o.clock*Math.PI)*h*.14;el(c,m,my,h*.17,h*.17,'#fff1b8',null);el(c,m+h*.08,my-h*.05,h*.145,h*.145,'#27306b',null)}
+    else for(const[a,b,z]of[[0,20,11],[13,16,13],[27,21,10]]){const q=(i*37+t*3)%130-22;el(c,x-w/2+(q+a)*w/86,y-h/2+b*h/58,z*w/86,z*.75*w/86,'#fff',null)}
+    el(c,x-w*.24,y+h*.52,w*.56,h*.28,night>.5?'#31533c':'#7fb547',null);el(c,x+w*.4,y+h*.55,w*.46,h*.24,night>.5?'#284633':'#6aa13c',null);
+    // A black cat who is not Dot. Tap the window, and he is suddenly not there. In the end it is Ivy, and she is only visiting
+    if(S.party&&i===P.length-1)put(c,x,y+h*.62,h/250,c=>{c.translate(0,20);CAST.ivy.draw(c,t)});
+    else if(night>.5&&n>2&&!S.done.includes('garden')&&i===o.eyes)put(c,x,y+h/2,h/58,c=>{curve(c,'M-22 0C-24-20-20-26-19-40L-8-29H8L19-40C20-26 24-20 22 0Z','#171022',null);if(still.matches||t%5.3>.18)for(const k of[-8,8]){el(c,k,-18,4.8,4.2,'#ffd83d',null);el(c,k,-18,1.3,3.6,'#171022',null)}});
+    c.restore();for(const[q,b]of[[INK,6],['#8a5232',3]])curve(c,`M${x} ${y-h/2}V${y+h/2}M${x-w/2} ${y}H${x+w/2}`,null,q,b*Math.min(1,h/56));rr(c,x-w/2,y-h/2,w,h,2,null,INK,2.6);rr(c,x-w/2-9,y+h/2+3,w+18,7,3,'#a9683f',INK,2.6)})
+  for(const[p,x,y,s]of portraits(S))put(c,x,y,s,c=>{curve(c,'M-9-34L0-44L9-34',null,INK,2.4);rr(c,-15,-34,30,34,3,'#ffc933',INK,3);rr(c,-10.5,-29.5,21,25,2,'#cfe6ef',INK,2);c.save();c.beginPath();c.rect(-10,-29,20,24);c.clip();put(c,-5,-3,.42,c=>drawRodent(c,p.k,{}));c.restore()})}
+// Everybody who was carried off has a small portrait on the wall, next to the windows, or between them on an upright phone. [who, x, y, size]
+function portraits(S){if(V.tall)return S.gone.slice(-4).map((p,i)=>[p,V.w*[.29,.375,.625,.71][i],V.band-14,.72]);const s=Math.max(.8,V.band/115),P=panes()[2],x0=P[0]+P[2]/2+30*s,room=V.w-(V.safe.r+168)-x0,n=Math.max(1,Math.min(6,Math.floor(room/(34*s))+1));return S.gone.slice(-n).map((p,i)=>[p,x0+i*34*s,V.band-13*s,s])}
+const portraitAt=(S,X,Y)=>portraits(S).find(([,x,y,s])=>Math.abs(X-x)<Math.max(17*s,18)&&Y>y-46*s&&Y<y+8)?.[0];
+// ---------- Buildings and the people who came with them ----------
+const glow=(c,x,y,r,a)=>{if(a<=0)return;let p=keepPics.glow;if(!p){p=keepPics.glow=document.createElement('canvas');p.width=p.height=128;const g=p.getContext('2d'),q=g.createRadialGradient(64,64,4,64,64,64);q.addColorStop(0,'#ffd97a99');q.addColorStop(1,'#ffd97a00');g.fillStyle=q;g.fillRect(0,0,128,128)}c.globalAlpha=a;c.drawImage(p,x-r,y-r*.72,r*2,r*1.44);c.globalAlpha=1};
+const bart=(c,k,s,x,y,o={})=>pic(c,k+s,x,y,84*s+8,150*s,168*s+16,210*s,c=>{c.scale(s,s);BART[k](c,{t:0,lv:1,...o})});
+const pile=(c,x,y,n)=>{const z=V.z;n=Math.min(n,45);let row=0,i=0,wide=9;while(i<n&&wide>0){for(let q=0;q<wide&&i<n;q++,i++)el(c,x+(q-(wide-1)/2)*10*z+(row%2)*2,y-row*7.4*z,6.6*z,4.7*z,'#ffd75e',INK,1.7*z,.5);row++;wide-=2-(row%2)}};
+function building(c,S,b,x,y,t,o){const z=V.z,night=o.dark,broke=b.hp<=0;if(b.k==='caps'){const n=5,w=T.caps.wall-10;for(let i=0;i<n;i++){const q=(i/(n-1)*2-1)*w*V.ky,[u,v]=V.tall?[x+q,y]:[x,y+q],k=b.hp/T.caps.hp*n;if(i<n-1&&k>i+1)curve(c,V.tall?`M${u} ${v-12*z}h${w*2*V.ky/(n-1)}`:`M${u} ${v-12*z}v${w*2*V.ky/(n-1)}`,null,INK,4.6*z);const bong=b.bong>0?wave(t,40,.18)*b.bong:0;if(k>i)put(c,u,v,z,c=>{c.scale(1+bong,1-bong);cap(c,0,3)});else el(c,u,v,11*z,4*z,'#8a8f98',INK,2)}return}
+  if(!T[b.k].flat&&b.k!=='lamp'&&b.k!=='hen')el(c,x,y+4*z,T[b.k].r*1.16*z,T[b.k].r*.54*z,'#2b1d3322',null);
+  const pop=b.pop>0?1+Math.sin(b.pop*9)*b.pop*.16:1;c.save();c.translate(x,y);c.scale(pop,2-pop);c.translate(-x,-y);if(broke)c.globalAlpha=.55;
+  const sc=(s,f,dx=0,dy=0,dir=1)=>put(c,x+dx*z,y+dy*z,s*z,f,dir),who=(f,s,dx,dy,dir=1)=>{shadow(c,x+dx*z,y+dy*z,70*s*z);sc(s,c=>f(c,'idle',t),dx,dy,dir)};
+  if(b.k==='house'){glow(c,x,y,92*z,night);bart(c,'burrow',.72,x,y+8*z);if(night>.4){el(c,x+13*z,y-9*z,8*z,9*z,'#ffe79a',INK,2*z);curve(c,`M${x+13*z} ${y-17*z}v16`,null,INK,1.6*z)}}
+  else if(b.k==='lamp'){glow(c,x,y-20*z,150*z,night*.95);sc(.95,c=>BART.lamp(c,{t}))}
+  else if(b.k==='flowers')sc(.9,c=>BART.flowers(c,{t}));
+  else if(b.k==='heap'){const n=o.food??S.food;pic(c,'crate',x,y,50,60,100,80,c=>{rr(c,-40,-26,80,38,4,'#b9793f',INK,3.4);curve(c,'M-40-13H40M-40 0H40',null,'#8a5232',2.6);poly(c,[[-46,-27],[46,-27],[40,-36],[-40,-36]],'#d9a563',INK,3)});pile(c,x,y-31*z,n);if(n>45)txt(c,n,x,y-7*z,17*z,'#fff8ea',INK)}
+  else if(b.k==='school'){glow(c,x,y,120*z,night);bart(c,'school',.96,x,y+6*z);sc(.96,c=>{const p=P3(-.04,-.04,80);poly(c,[[p[0],p[1]-42],[p[0]+19,p[1]-36+wave(t,4,2)],[p[0],p[1]-29]],'#ffc933',INK,2)},0,6);const n=Math.min(12,o.books??S.books);for(let i=0;i<n;i++)rr(c,x+(-62+i%6*4)*z,y+(26-i%6*7.4)*z-(i>5?0:0)+(i>5?4:0)*z,(20)*z,7*z,1.6*z,['#3f7fb0','#d9415d','#5f9e45','#8d6bd1'][i%4],INK,1.8*z);who(mayor,.52,66,34)}
+  else if(b.k==='gym'){sc(.62,c=>BART.wheel(c,{t,on:!night||o.busy}),8,4);who((c,st,t)=>CAST.royal.draw(c,t),.3,-34,20)}
+  else if(b.k==='shop'){bart(c,'workshop',.74,x,y+4*z);who(carpenter,.56,46,30,-1)}
+  // Chestnut is still stuck in the feeder, so the feeder is the watchtower
+  else if(b.k==='tower'){curve(c,`M${x} ${y+4*z}V${y-60*z}`,null,INK,15*z);curve(c,`M${x} ${y+4*z}V${y-60*z}`,null,'#a06d40',9*z);curve(c,`M${x-11*z} ${y-8*z}h${22*z}M${x-11*z} ${y-24*z}h${22*z}M${x-11*z} ${y-40*z}h${22*z}`,null,INK,3.4*z);sc(.4,c=>feeder(c,'idle',t),0,-48)}
+  else if(b.k==='perch'){curve(c,`M${x} ${y+4*z}V${y-34*z}`,null,INK,13*z);curve(c,`M${x} ${y+4*z}V${y-34*z}`,null,'#8a5232',7.4*z);rr(c,x-22*z,y-40*z,44*z,8*z,3*z,'#a9683f',INK,2.8*z);sc(.38,c=>owl(c,'idle',t),0,-39);sc(.85,c=>{rr(c,8,-26,24,18,4,'#d9415d',INK,2.8);curve(c,'M12-18H28',null,INK,2.4);curve(c,'M32-24V-36H40V-29H32',null,INK,2.4)},4,4)}
+  else if(b.k==='kitchen'){glow(c,x,y,90*z,night);bart(c,'kitchen',.68,x-6*z,y);if(!still.matches)smoke(c,x-30*z,y-64*z,t);who((c,st,t)=>mouseChef(c,b.whack>0?'hit':'walk',t),.44,38,20,1)}
+  else if(b.k==='pond'){const[a,q]=span(145);if(night>.3){c.save();c.setLineDash([3,12]);el(c,x,y,a,q,null,'#9fdcf044',3);c.restore()}el(c,x,y,62*z,32*z,'#cbb26e',INK,3*z);el(c,x,y-1*z,55*z,27*z,'#5cb8cf',INK,2.4*z);for(let i=0;i<3;i++)curve(c,`M${x+(-40+i*30)*z} ${y+(12-i*9+wave(t,1.5,1.5))*z}q${7*z}-${5*z} ${14*z} 0`,null,'#c4ecf2',2.4*z);sc(.36,c=>capybara(c,'idle',t),-4,8);el(c,x-6*z,y+11*z,44*z,8*z,'#5cb8cfcc',null);for(const[u,v]of[[-46,10],[42,-10]]){el(c,x+u*z,y+v*z,9*z,4.4*z,'#6cb24a',INK,2*z)}}
+  else if(b.k==='den'){sc(1,c=>{rr(c,16,-42,46,36,5,'#4a4450',INK,3.4);rr(c,21,-37,30,26,4,'#7ed8c3',INK,2.4);const g=Math.floor(t*3)%3;rr(c,25+g*6,-20,7,7,1,'#ffc933',null);rr(c,38-g*4,-32,6,6,1,'#e0435e',null);el(c,56,-31,2,2,'#ffc933',null);el(c,56,-23,2,2,'#e0435e',null);curve(c,'M30-42L22-54M46-42L54-54',null,INK,2.8)});who(raccoon,.46,-26,14)}
+  else if(b.k==='goose')who((c,st,t)=>goose(c,b.honk>0?'hit':night>.5?'idle':'walk',b.honk>0?t:t*.6),.42,0,8,1);
+  else if(b.k==='hen'){shadow(c,x,y+16*z,46*z);if(S.egg&&S.phase==='night'){glow(c,x+38*z,y+6*z,46*z,.9);sc(.8,THINGS.egg,38,18+wave(t,5,2))}put(c,x,y+18*z,.62*z*(b.bawk>0?1+b.bawk*.14:1),c=>CAST.bessie.draw(c,t,true),-1)}
+  else if(b.k==='nest'){for(let i=0;i<3;i++)rr(c,x+(-51+i*34)*z,y-34*z,33*z,46*z,5*z,'#7a4a2a',INK,3*z);const w=TOWN.asleep(S);let n=0;for(const e of w)n+=e[1];for(let i=0;i<3;i++){const px=x+(-34.5+i*34)*z;el(c,px,y+4*z,14*z,7*z,'#f1d264',INK,2*z);if(w[i]&&!(o.held&&o.held.fresh&&o.held.k===w[i][0]&&w[i][1]<2)){c.save();c.beginPath();c.rect(px-15.5*z,y-32*z,31*z,38*z);c.clip();put(c,px-7*z,y+4*z,.56*z,c=>drawRodent(c,w[i][0],{t:t+i,sleep:1}));c.restore()}}if(n>3)txt(c,'+'+(n-3),x+36*z,y-42*z,14*z,'#fff8ea',INK)}
+  else if(b.k==='hose'){shadow(c,x,y+2*z,26*z);sc(1,JUNK.hose)}
+  else if(b.k==='horn'){shadow(c,x,y+2*z,30*z);sc(1,c=>JUNK.horn(c,{song:b.song,t}))}
+  else if(b.k==='spring')sc(1.12,c=>JUNK.spring(c,{...b,t:t}),0,6);
+  c.restore();if(broke)for(let i=0;i<3;i++)star(c,x+Math.cos(t*2+i*2.1)*26*z,y-52*z+Math.sin(t*2+i*2.1)*6*z,6*z,'#ffe07a')}
+const wetStrip=(c,b)=>{const p=[];for(const[u,v]of[[0,-22],[60,-31],[150,-27],[245,-31],[256,0],[245,30],[150,26],[60,32],[0,24]])p.push(at(Math.min(L,b.x+u),b.y+v));let d=`M${p[0]}`;for(let i=1;i<=p.length;i++){const a=p[i-1],q=p[i%p.length];d+=`Q${a} ${(a[0]+q[0])/2} ${(a[1]+q[1])/2}`}curve(c,d+'Z','#7cc4e8aa','#cfeefc',2.6*V.z);for(const[u,v]of[[60,-10],[130,12],[195,-6]]){const[a,q]=at(b.x+u,b.y+v);curve(c,`M${a} ${q}h${26*V.z}`,null,'#ffffffbb',2.6*V.z)}};
+// ---------- Rodents, bugs and Dot ----------
+const KSIZE={mouse:.95,muskrat:1.05,beaver:1.05};
+function mate(c,p,o){const k=p.k,Q=SPECIES[k].look,r=Q.h*.76,by=-Q.h-4,hx=Q.w*.66,hy=by-Q.h*.42;c.save();const q=KSIZE[k]||1;c.scale(q,q);const hat=o.hat;drawRodent(c,k,{t:o.t,walk:o.walk,sleep:o.sleep,dizzy:o.dizzy});
+  if(o.scarf){curve(c,`M${hx-r*.95} ${hy+r*.62}Q${hx-r*.1} ${hy+r*1.45} ${hx+r*.72} ${hy+r*.86}`,null,INK,10);curve(c,`M${hx-r*.95} ${hy+r*.62}Q${hx-r*.1} ${hy+r*1.45} ${hx+r*.72} ${hy+r*.86}`,null,'#d9415d',5.6);curve(c,`M${hx-r*.8} ${hy+r*.8}l-14 ${9+wave(o.t,5,2)}l12 3l6-8Z`,'#d9415d',INK,2.4)}
+  if(hat&&!(hat==='night'&&o.dizzy))put(c,hx-r*.05,hy-r*.82,r/18*1.28,HATS[hat]);
+  // Too scared to look
+  if(o.scared)for(const a of[.08,.62])el(c,hx+r*a,hy-r*.08,r*.27,r*.22,Q.b,INK,2.2);
+  c.restore()}
+const HAT={heap:'straw',school:'grad',gym:'band',shop:'cap',kitchen:'chef',den:'bow',tower:'cap',flowers:'straw'};
+// Which way somebody faces is worked out from how they move on the screen, so it is right however the phone is held
+function facing(id,x,y,was){const o=old[id]||(old[id]={x,y,d:was}),dx=x-o.x;if(Math.abs(dx)>.35)o.d=dx>0?1:-1;o.walk=Math.abs(dx)+Math.abs(y-o.y)>.12;o.x=x;o.y=y;return o}
+function rodent(c,S,p,t,o){const night=S.phase==='night';let[x,y]=at(p.x,p.y);const z=V.z*.68,f=facing('p'+p.n,x,y,1),walking=p.st==='walk'||p.st==='back'||(p.st==='stand'&&f.walk);let up=0,rot=0,sq=1;if(p.st==='away')return;if(p.st==='stand'&&night&&!walking&&!p.held)f.d=V.tall?(p.n%2?1:-1):1;if(p.st==='wind'&&p.aim){const q=at(p.aim.x,p.aim.y);f.d=q[0]>=x?1:-1}
+  if(p.st==='go'){up=Math.sin(Math.min(1,p.t/.26)*Math.PI)*(p.k==='beaver'?20:36);rot=-.25+p.t*1.6}if(p.held){up=26;rot=wave(t,7,.12)}
+  if(p.cheer>0){up+=Math.abs(Math.sin(p.cheer*9))*16*Math.min(1,p.cheer*2)}
+  if(p.k==='molerat'&&p.st==='go'){put(c,x,y,z,c=>curve(c,'M-42 4C-36-18-14-14-2-24C12-14 30-18 42 4Z','#9a6a45',INK,3.4));return}
+  shadow(c,x,y,30*z);
+  c.save();c.translate(x,y-up*z);c.rotate(rot*f.d);c.scale(z*f.d,z*(p.st==='down'?.86:1));if(p.st==='wind'){c.translate(wave(t,34,3.4),0);c.scale(1.08,.9)}
+  if(p.held)c.scale(1.18,1.18);
+  const job=!night&&p.st==='work'&&p.go?HAT[p.go.at]:'',hat=night||p.l>=3&&!job?p.l>=3?'cat':'night':job;
+  mate(c,p,{t:t+p.n,walk:walking||p.held,dizzy:p.st==='down'&&p.down>.25,hat:hat||'',scarf:p.l>=TOWN.BEST,scared:p.scared,sleep:o.asleep});
+  if(!night&&p.st==='work'&&p.go?.at==='school')thing(c,'book',38,-2,.8);if(!night&&p.st==='work'&&(p.go?.at==='heap'||p.go?.at==='flowers'))put(c,44,-4+wave(t+p.n,7,5),.9,THINGS.hoe);
+  c.restore();
+  // The one who whistles
+  if(p.k==='guinea'&&p.st==='back'&&p.wait>7)for(const q of[20,32])c.globalAlpha=.8,el(c,x+20*z,y-40*z,q*z,q*z,null,'#fff8ea',2.4*z),c.globalAlpha=1}
+const BSIZE={ant:.62,silver:.56,spider:.66,centi:.62,big:.78,snake:.95};
+function bug(c,S,f,t){const[x,y]=at(f.x,f.y),z=V.z*BSIZE[f.k]*1.08,o=facing('b'+f.id,x,y,V.tall?(f.id%2?1:-1):-1);let up=0,rot=0;if(f.fly){const k=Math.min(1,f.fly.t/f.fly.d);up=Math.sin(k*Math.PI)*70*(f.fly.up||0)*V.z;rot=f.fly.up>.6?k*TAU*(o.d):wave(t,20,.2);if(BUGHEAVY[f.k]){up*=.35;rot=wave(t,18,.12)}}
+  if(f.climb)up+=20*V.z;if(f.has&&!f.reads&&f.has!=='pal'){glow(c,x,y-14*z,54*V.z,1)}shadow(c,x,y+2,32*z);const dance=f.dance&&!o.walk;c.save();c.translate(x,y-up);if(rot){c.translate(0,-16*z);c.rotate(rot);c.translate(0,16*z)}if(dance){c.rotate(wave(t+f.id*.4,9,.24));c.translate(0,-Math.abs(wave(t+f.id*.3,9,7))*z)}c.scale(z*(dance&&Math.floor(t*2+f.id)%2?-o.d:o.d),z);if(f.flash>0)c.filter='brightness(1.7)';BUGS[f.k](c,t+f.id,o.walk&&!f.stun>0);c.filter='none';c.restore();
+  if(f.has==='food')thing(c,'food',x,y-(22*BSIZE[f.k]/.62)*V.z-up+wave(t,12,1.5),.85*V.z);if(f.has==='book')put(c,x+(f.reads?16*o.d:0)*V.z,y-(f.reads?4:20)*V.z-up,.85*V.z,c=>{if(f.reads)c.rotate(.2*o.d);THINGS.book(c)});
+  if(f.plays>0&&S.things.some(n=>n.k==='den'&&Math.hypot(n.x+44-f.x,n.y+26-f.y)<6))put(c,x-13*V.z,y-9*V.z,.42*V.z,gamepad);
+  const tired=f.nerve/TOWN.BUG[f.k].nerve;if(f.stun>.1&&!f.fly||f.st==='flee')for(let i=0;i<3;i++)star(c,x+Math.cos(t*5+i*2.1)*17*V.z,y-(34*BSIZE[f.k]/.6)*V.z+Math.sin(t*5+i*2.1)*5*V.z,5.4*V.z,'#ffe07a');
+  // A bandage instead of a health bar
+  else if(tired<.6&&f.st!=='flee')put(c,x-8*V.z*o.d,y-(24*BSIZE[f.k]/.62)*V.z,.8*V.z,c=>{c.rotate(-.5);rr(c,-9,-4,18,8,3,'#f6d3ad',INK,2);rr(c,-3,-4,6,8,0,'#fff1dd',null)})}
+const BUGHEAVY={centi:1,big:1,snake:1};
+const LEAP={lean:.5,lF:-.3,lB:-.8,aF:[-1.3,42],aB:[-1,40]};
+function cat(c,S,t,o){const d=S.dot,[x,y]=at(d.x,d.y),z=V.z*.8,f=facing('dot',x,y,1);if(S.phase!=='night'){shadow(c,x,y,40*z);put(c,x,y,z*.5,c=>sitCat(c,polkadot({eye:{iris:'#b5e0a4',w:13.5,h:15.5,pupil:.6,pupilH:.76,up:.1,look:.4,lid:t%4.3<.13?.98:o.nap?.98:.2}}),t));return}
+  if(d.st==='leap'){const k=Math.min(1,d.t/TOWN.START),up=Math.sin(k*Math.PI)*95*V.z;c.save();c.globalAlpha=.22;for(const q of[.18,.36]){const kk=Math.max(0,k-q),[u,v]=at(d.x0+(d.tx-d.x0)*kk,d.y0+(d.ty-d.y0)*kk);el(c,u,v-Math.sin(kk*Math.PI)*95*V.z-26*z,(17-q*20)*z,(15-q*18)*z,'#fff8ea',null)}c.restore();shadow(c,x,y,40*z);put(c,x,y-up,z,c=>drawFighter(c,{...LEAP,bob:0,tail:0}),f.d);return}
+  const land=d.st==='land',tired=d.rest>0;shadow(c,x,y,40*z);
+  // The ring around his feet fills up while he gets his breath back
+  const k=1-Math.max(0,d.rest)/TOWN.REST,R=46*z;c.save();c.lineCap='round';c.lineWidth=5*z;c.strokeStyle='#2b1d3355';c.beginPath();c.ellipse(x,y+2*z,R,R*.36,0,0,TAU);c.stroke();c.strokeStyle=tired?'#ffe07a':'#a8ef74';c.beginPath();c.ellipse(x,y+2*z,R,R*.36,0,-Math.PI/2,-Math.PI/2+TAU*k);c.stroke();c.restore();
+  put(c,x,y,z*(land&&d.t<.1?1.1:1),c=>drawFighter(c,land?{lean:.2,bob:0,lF:.5,lB:-.5,aF:[-.1,46],aB:[-.4,34],arc:1,tail:wave(t,6,8)}:tired?{lean:.14,bob:wave(t,7,2.6),lF:.35,lB:-.35,aF:[.5,24],aB:[.4,24],tail:wave(t,2,5)}:{lean:.06,bob:wave(t,3,1.5),lF:.35,lB:-.35,aF:[-.7,27],aB:[-.3,25],tail:wave(t,4,9)}),f.d)}
+// ---------- What the bugs are after, shown by day ----------
+// Where a gang will walk: the same steps it will take at night
+const roads={};function road(S,g){const key=[S.ver,g.k,Math.round(g.y),S.food>0,S.books>0].join();if(roads[g.t+g.k]?.key===key)return roads[g.t+g.k].p;const f={k:g.k,x:L,y:g.y,stun:0},p=[[L+20,g.y]];TOWN.walls(S);let to=null;for(const w of TOWN.BUG[g.k].want){to=w==='pal'?S.nights>1&&S.folk.filter(p=>p.h>=0).map(q=>TOWN.post(S,q)).sort((a,b)=>TOWN.far(a,f)-TOWN.far(b,f))[0]:TOWN.goals[w](S,f);if(to)break}
+  if(to)for(let i=0;i<130;i++){const q=TOWN.steer(S,f,to),d=Math.hypot(q.x-f.x,q.y-f.y)||1;f.x+=(q.x-f.x)/d*Math.min(14,d);f.y+=(q.y-f.y)/d*Math.min(14,d);p.push([f.x,f.y]);if(Math.hypot(to.x-f.x,to.y-f.y)<(T[to.k]?.r||0)+26||q.chew)break}roads[g.t+g.k]={key,p};return p}
+const TINT={food:'#fff0a8',book:'#a9dcff',pal:'#ffb3c8',thing:'#ffc48a'};
+function prints(c,p,col,t,a=.75){let l=0,n=0;const gap=30*V.z;for(let i=1;i<p.length;i++){const[x,y]=at(...p[i-1]),[X,Y]=at(...p[i]),d=Math.hypot(X-x,Y-y)||1,r=Math.atan2(Y-y,X-x);while(l<d){const k=l/d,lit=still.matches?0:Math.max(0,1-Math.abs((n*.09-t*.55)%1+(((n*.09-t*.55)%1)<0?1:0)-.5)*5);c.save();c.globalAlpha=a*(.6+lit*.4);c.translate(x+(X-x)*k,y+(Y-y)*k);c.rotate(r);const s=n%2?1:-1;el(c,0,s*5*V.z,5.6*V.z,3.4*V.z,col,'#5b3a22aa',1.6*V.z);c.restore();l+=gap/2;n++}l-=d}}
+// By day the first gangs wait in the grass, and think about what they want. With Chestnut on watch, all of them do, and you see their way
+function waiting(c,S,t,o){const seen=TOWN.one(S,'tower'),n=seen?99:3,by={};S.plan.forEach((g,i)=>{const key=g.k;(by[key]=by[key]||{k:g.k,n:0,ys:[],g:[]}).n+=g.n;by[key].ys.push(g.y);by[key].g.push(g)});
+  if(seen)for(const k in by)for(const g of by[k].g.slice(0,2))prints(c,road(S,g),TINT[TOWN.BUG[k].want.find(w=>w!=='book'||S.books)||'food'],t);
+  const spots=S.plan.slice(0,n).filter((g,i,a)=>!a.some((q,j)=>j<i&&Math.abs(q.y-g.y)<44)).slice(0,V.tall?5:6);for(const[i,g]of spots.entries()){const[x,y]=at(L+34,g.y);if(V.tall)for(let q=0;q<Math.min(3,g.n);q++)put(c,x+(q-1)*13*V.z,y+(q%2)*8*V.z,BSIZE[g.k]*V.z*.86,c=>BUGS[g.k](c,t*.5+q+i,0),i%2?1:-1);else for(let q=0;q<Math.min(3,g.n);q++)put(c,x+(q%2)*11*V.z,y+(q-1)*12*V.z,BSIZE[g.k]*V.z*.86,c=>BUGS[g.k](c,t*.5+q+i,0),-1);
+    const want=TOWN.BUG[g.k].want.find(w=>w!=='book'||S.books>0),[bx,by1]=V.tall?[x+Math.sin(i)*4,y-44*V.z]:[x-54*V.z,y-14*V.z],s=V.z;if(o.busy)continue;el(c,V.tall?x:x-26*s,V.tall?y-20*s:y-2*s,4*s,3.4*s,'#fffdf6',INK,2*s);rr(c,bx-19*s,by1-17*s,38*s,34*s,14*s,'#fffdf6',INK,2.6*s);if(want==='food'||want==='book')thing(c,want,bx,by1+(want==='food'?9:13)*s,.95*s);else if(want==='pal')put(c,bx-3*s,by1+10*s,.4*s,c=>drawRodent(c,'mouse',{t}));else put(c,bx,by1+9*s,.22*s,c=>BART.burrow(c,{t:0,lv:1}))}}
+// Two yellow eyes in the grass, three seconds before a gang comes
+function eyesIn(c,S,t){const seen=new Set;for(const q of S.queue||[]){if(q.at>S.nt+3)break;const g=S.plan[q.g];if(!g||seen.has(g))continue;seen.add(g);const[x,y]=at(L+30,g.y),k=1-(q.at-S.nt)/3,s=V.z*(1+.35*k),b=still.matches||(t*1.7+g.y)%1>.12;glow(c,x,y,60*V.z,.5+.5*k);for(let i=0;i<Math.min(3,1+g.n/3);i++)for(const d of[-5,5])el(c,x+(d+(i%2)*14-6)*s,y+(i-1)*17*s,3.7*s,b?4.8*s:.8*s,'#ffd83d',INK,2)}}
+// ---------- Things that fly off: puffs, stars, words. o.fx = [{k,x,y,t,d,...}] with x and y on the floor ----------
+const FX={
+puff:(c,f,k,x,y,z)=>{c.globalAlpha=1-k;for(let i=0;i<9;i++){const a=i*TAU/9;el(c,x+Math.cos(a)*(20+k*46)*z*f.s,y+Math.sin(a)*(9+k*20)*z*f.s,10*(1-k*.6)*z*f.s,8*(1-k*.6)*z*f.s,'#fff3d6',INK,2*z)}},
+pow:(c,f,k,x,y,z)=>{const s=(k<.2?.6+k*3:1.2)*z*(1+Math.min(5,f.n)*.1);c.globalAlpha=k>.6?(1-k)/.4:1;star(c,x,y-70*z,44*s,'#ffe07a',INK,4*z);txt(c,f.n>2?f.n+'!':'POW',x,y-69*z,(f.n>2?28:18)*s,INK)},
+word:(c,f,k,x,y,z)=>{c.globalAlpha=k>.7?(1-k)/.3:1;txt(c,f.s,x,y-(46+k*34)*z,(f.z||19)*z,f.col||'#fff8ea',INK)},
+ring:(c,f,k,x,y)=>{const[a,b]=span(f.r*(.3+.7*glide(Math.min(1,k*1.6))));c.globalAlpha=(1-k)*.9;el(c,x,y,a,b,'#fff1b833','#fff1b8',4)},
+ears:(c,f,k,x,y,z)=>{for(let i=0;i<8;i++){const a=i*TAU/8+1,r=(16+k*52)*z;c.globalAlpha=1-k*k;star(c,x+Math.cos(a)*r,y-34*z+Math.sin(a)*r*.7,(8-k*4)*z,i%2?'#ffc933':'#7ed8c3',INK,2)}},
+home:(c,f,k,x,y,z)=>{const[X,Y]=at(f.X,f.Y),q=glide(k);thing(c,f.i,x+(X-x)*q,y+(Y-y)*q-Math.sin(k*Math.PI)*70*z,1.1*z)},
+notes:(c,f,k,x,y,z)=>{c.globalAlpha=1-k;put(c,x+(30+k*60)*z,y-(50+Math.sin(k*9)*12+k*24)*z,.9*z,THINGS.note)},
+tap:(c,f,k,x,y,z)=>{c.globalAlpha=1-k;el(c,x,y,(10+k*22)*z,(10+k*22)*z*.6,null,f.col||'#fff8ea',3)},
+slam:(c,f,k,x,y,z)=>{for(const q of[0,.22]){const r=Math.max(0,k-q)*150*z;c.globalAlpha=Math.max(0,1-k-q);el(c,x,y,r,r*.4,null,'#fff8ea',5*z)}},
+zoom:(c,f,k,x,y,z)=>{c.globalAlpha=1-k;for(let i=0;i<3;i++)curve(c,`M${x-(20+i*9)*z} ${y-(6+i*9)*z}h${-34*z}`,null,'#fff8ea',4*z)}};
+const tag=(c,s,x,y,z,col='#fff8ea')=>{c.font=`800 ${15*z}px Grandstander,Figtree,sans-serif`;const w=c.measureText(s).width+16*z;x=Math.max(w/2+4,Math.min(V.w-w/2-4,x));rr(c,x-w/2,y-11*z,w,22*z,9*z,col,INK,2.6*z);txt(c,s,x,y+1,15*z)};
+const paw=(c,x,y,s,col)=>{el(c,x,y+2*s,5*s,4.2*s,col,null);for(const[a,b]of[[-5,-2],[-1.9,-5],[1.9,-5],[5,-2]])el(c,x+a*s,y+b*s,1.9*s,2.2*s,col,null)};
+const finger=(c,x,y,s=1,down=1)=>put(c,x,y,s,c=>{if(down){el(c,0,0,17,17,'#ffffff44','#fff',2.5)}curve(c,'M-4 44L-14 26C-19 17-10 15-6 21L-5 22V-2C-5-9 5-9 5-2V14C6 10 13 11 13 16C15 13 21 15 20 20C25 20 25 24 24 29L20 44Z','#ffe3c4',INK,3)});
+// ---------- One picture. o: dark 0 to 1, fx, aim (where a finger is held), held, over, named, hint, eyes, clock, food and books as shown ----------
+function draw(c,S,t,o){const{w,h,dpr,z}=V,night=S.phase==='night';c.setTransform(dpr,0,0,dpr,0,0);if(o.shake)c.translate(Math.sin(t*90)*o.shake,Math.cos(t*77)*o.shake);
+  for(const k of['day','night'])if(!keepPics['room'+k]){const p=keepPics['room'+k]=document.createElement('canvas');p.width=w*dpr;p.height=h*dpr;const g=p.getContext('2d');g.scale(dpr,dpr);room(g,k==='night')}
+  if(o.dark<1)c.drawImage(keepPics.roomday,0,0,w,h);if(o.dark>0){c.globalAlpha=o.dark;c.drawImage(keepPics.roomnight,0,0,w,h);c.globalAlpha=1}windows(c,S,t,o);
+  if(S.party){const n=14;for(let i=0;i<=n;i++){const x=w*i/n,y=V.band-6+Math.sin((i%5)/5*Math.PI)*14;poly(c,[[x-7,y],[x+7,y],[x,y+14]],['#ffc933','#7ed8c3','#ff9fb8','#8d6bd1'][i%4],INK,2)}}
+  for(const b of S.things)if(b.k==='hose'&&b.hp>0)wetStrip(c,b);
+  if(!night&&o.dark<.5&&!o.calm)waiting(c,S,t,o);if(night)eyesIn(c,S,t);
+  // The way out for somebody who is being carried
+  const thief=night&&S.foes.find(f=>f.has==='pal');if(thief){const p=[];for(let x=thief.x+30;x<L+20;x+=20)p.push([x,thief.y]);prints(c,p,'#ff8fa6',t*2,.95)}
+  if(o.aim){const[x,y]=at(...o.aim),[a,b]=span(TOWN.LAND),[A,B]=span(TOWN.SEE);c.save();c.setLineDash([7,9]);el(c,x,y,A,B,'#a8ef7418','#a8ef74',2.6);c.restore();el(c,x,y,a,b,'#fff1b833','#fff1b8',3.4)}
+  // A house that is being moved, or that somebody is about to move into
+  if(o.held?.b){const b=o.held.b,[x,y]=at(o.held.x,o.held.y),r=T[b.k].r*1.16;el(c,x,y,(T[b.k].wall?20:r)*z+4,(T[b.k].wall?58:r*.62)*z+4,o.held.bad?'#e0435e66':'#a8ef7488',INK,3)}
+  if(o.held&&(o.held.p||o.held.fresh))for(const b of TOWN.all(S,'house')){const[x,y]=at(b.x,b.y),n=TOWN.living(S,b).length,on=o.over===b;c.save();c.setLineDash([8,8]);c.lineDashOffset=-t*20;el(c,x,y+4*z,58*z,34*z,on?'#a8ef74aa':'#fff8ea44',on?INK:'#fff8ea',3);c.restore();for(let i=0;i<TOWN.BEDS;i++)el(c,x+(i-1)*13*z,y+36*z,4.6*z,4.6*z,i<n?'#ffc933':'#fff8ea',INK,2)}
+  const a=[];const add=(y,f)=>a.push([y,f]);
+  for(const b of S.things){if(o.held?.b===b&&!o.held.fresh)continue;const[x,y]=at(b.x,b.y);add(y+(T[b.k].flat?-60:b.k==='caps'&&!V.tall?30:8)*z,()=>building(c,S,b,x,y,t,o));
+    // Which ones can be pressed right now
+    if(night&&b.k==='spring'&&b.hp>0&&!(b.wait>0)){const n=TOWN.onSpring(S,b).length;if(n||b.held)add(9e3,()=>{if(b.held){const k=Math.min(1,b.held/3);c.lineWidth=5*z;c.strokeStyle=k>.75?'#ff7043':'#ffe07a';c.beginPath();c.ellipse(x,y,56*z,30*z,0,-Math.PI/2,-Math.PI/2+TAU*(1-k));c.stroke()}else{el(c,x,y,(54+wave(t,9,4))*z,(29+wave(t,9,2))*z,null,'#ffe07a',4*z)}})}}
+  // An empty place at the door for whoever was carried off last
+  if(S.gone.length&&!night){const p=S.gone.at(-1),hs=TOWN.all(S,'house').find(b=>TOWN.living(S,b).length<TOWN.BEDS);if(hs){const[x,y]=at(Math.min(L-60,hs.x+44),Math.min(D-14,hs.y+50));add(y,()=>{shadow(c,x,y,15*z);put(c,x,y,.9*z,c=>{for(const q of[-9,9])curve(c,`M${q} 0V-14`,null,INK,4);rr(c,-13,-19,26,7,2,'#d9a563',INK,2.6);curve(c,'M-10-19V-42H10V-19',null,INK,4);rr(c,-11,-43,22,9,3,'#d9a563',INK,2.6);el(c,0,-23,5,3.4,'#fff',INK,1.6)});if(o.named===p)tag(c,TOWN.nameOf(p.n),x,y-52*z,z)})}}
+  for(const p of S.folk){if(o.held?.p===p||p.st==='taken')continue;if(p.h<0&&p.st!=='back'){continue}const[,y]=at(p.x,p.y),h2=TOWN.home(S,p);if(night&&h2&&h2.hp<=0&&p.st==='stand')continue;add(y,()=>rodent(c,S,p,t,o))}
+  for(const f of S.foes||[]){if(f.st==='gone')continue;const[x,y]=at(f.x,f.y);add(y+4,()=>{bug(c,S,f,t);if(f.has==='pal'&&f.pal){put(c,x-4*z,y-24*z*(f.k==='big'?1.7:1),z*.62,c=>{c.rotate(wave(t,14,.14));mate(c,f.pal,{t,walk:1,hat:f.pal.l>=3?'cat':'night',scarf:f.pal.l>=TOWN.BEST})})}})}
+  for(const b of S.balls||[]){const[x,y]=at(b.x,b.y);add(y,()=>{if(b.k==='acorn'){put(c,x,y-30*z,.9*z,c=>{c.rotate(t*18);c.translate(0,6);THINGS.acorn(c)});return}shadow(c,x,y,22*z);const r=b.k==='egg'?0:24;if(b.k==='egg')put(c,x,y,1.05*z,c=>{c.translate(0,-15);c.rotate(b.t*11);c.translate(0,15);THINGS.egg(c)});else{put(c,x,y-r*z,z,c=>{c.rotate(b.t*13*(b.u<0?-1:1));put(c,2,13,.52,c=>mate(c,b.p,{t,walk:1}))});el(c,x,y-r*z,r*z,r*z,'#d8f0ff55',INK,3*z);curve(c,`M${x-13*z} ${y-34*z}q${5*z}-${8*z} ${13*z}-${8*z}`,null,'#fff',4*z)}})}
+  {const[,y]=at(S.dot.x,S.dot.y);add(y+6,()=>cat(c,S,t,o))}
+  a.sort((p,q)=>p[0]-q[0]);for(const q of a)q[1]();
+  if(o.held){const h1=o.held;if(h1.b){const[x,y]=at(h1.x,h1.y);building(c,S,h1.b,x,y-10*z,t,{...o,dark:0})}else{const p=h1.p||h1.fresh,[x,y]=[h1.X,h1.Y-30];shadow(c,x,y+30,24*z);put(c,x,y+8,z*1.1,c=>{c.rotate(wave(t,7,.12));mate(c,p,{t:t*3,walk:1,hat:p.l>=3?'cat':'',scarf:p.l>=TOWN.BEST})},V.tall?1:1);if(h1.p)tag(c,TOWN.nameOf(p.n),x,y-54*z,Math.max(1,z))}}
+  for(const f of o.fx||[]){const k=(t-f.t)/f.d;if(k<0||k>1)continue;const[x,y]=at(f.x,f.y);c.save();FX[f.k](c,f,k,x,y,z);c.restore()}
+  // Names: only whoever was tapped, whoever is new, and whoever is in trouble
+  for(const p of S.folk){const show=o.named===p||p.fresh>0;if(!show||p===o.held?.p||p.st==='taken')continue;const[x,y]=at(p.x,p.y),s=Math.max(.95,z);tag(c,TOWN.nameOf(p.n),x,y-64*z,s,p.fresh>0?'#ffe07a':'#fff8ea');if(o.named===p){const n=Math.max(0,p.l-2);for(let i=0;i<5;i++)paw(c,x+(i-2)*13*s,y-64*z-19*s,s,i<n?'#ffc933':'#2b1d3355')}}
+  if(night){for(const f of S.foes)if(f.grab||f.has==='pal'){const p=f.pal||S.folk.find(p=>TOWN.far(p,f)<30);if(!p)continue;const[x,y]=at(f.x,f.y),q=1+Math.max(0,wave(t,9,.1));tag(c,TOWN.nameOf(p.n)+'!',x,y-78*z,Math.max(1,z)*q,'#ffb3c8')}
+    if(thief){const g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.42,w/2,h/2,Math.max(w,h)*.62);g.addColorStop(0,'#e0435e00');g.addColorStop(1,'#e0435e'+(still.matches?'55':Math.round(70+wave(t,6,26)).toString(16)));c.fillStyle=g;c.fillRect(0,0,w,h)}}
+  if(o.hint){const q=o.hint;if(q.from){const k=glide(part(t%2.4,.3,1.7)),A=q.from,B=q.to;finger(c,A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k,1,k>0&&k<1)}else{const[x,y]=q.at;c.globalAlpha=.9;el(c,x,y,24+wave(t,7,6),(24+wave(t,7,6))*.7,null,'#ffe07a',4);c.globalAlpha=1;finger(c,x+2,y+4+Math.max(0,wave(t,7,7)),1,Math.sin(t*7)<0)}}}
+// Small pictures for the cards and the top bar
+const card=k=>shot('town-'+k,68,54,c=>{const s=k==='house'?.42:1;if(k==='house')put(c,34,40,.44,c=>BART.burrow(c,{t:0,lv:1}));else if(k==='lamp')put(c,34,48,.6,c=>BART.lamp(c,{t:0}));else if(k==='flowers')put(c,34,34,.95,c=>BART.flowers(c,{t:0}));else put(c,k==='hose'?30:33,46,{spring:.76,hose:.86,horn:.62,caps:.68}[k],c=>JUNK[k](c,{t:0,wait:0}))}),
+badge=k=>shot('town-b-'+k,48,40,c=>{if(k==='mouse')put(c,20,35,.62,c=>drawRodent(c,'mouse',{t:0}));else if(k==='dot')put(c,24,52,.34,c=>catHead(c,0,-60,{}));else if(k==='cat')put(c,20,35,.62,c=>mate(c,{k:'mouse'},{t:0,hat:'cat'}));else thing(c,k,24,{food:36,book:39}[k],1.35)}),
+face=k=>shot('town-f-'+k,64,64,c=>{const f={dot:[1,c=>catHead(c,32,38,{s:.5})],mayor:[1,c=>put(c,30,142,1.12,c=>mayor(c,'idle',0))],carpenter:[1,c=>put(c,26,112,.98,c=>carpenter(c,'idle',0))],royal:[1,c=>put(c,32,102,.52,c=>CAST.royal.draw(c,0))],buck:[1,c=>put(c,32,104,.5,c=>CAST.buck.draw(c,0))],chestnut:[1,c=>put(c,32,88,.42,c=>feeder(c,'idle',0))],luna:[1,c=>put(c,32,90,.5,c=>owl(c,'idle',0))],chef:[1,c=>put(c,30,122,.9,c=>mouseChef(c,'walk',0))],arlow:[1,c=>put(c,16,70,.42,c=>capybara(c,'idle',0))],epicurus:[1,c=>put(c,28,112,.86,c=>raccoon(c,'idle',0))],goose:[1,c=>put(c,18,96,.5,c=>goose(c,'idle',0))]}[k];f?.[1](c)});
+return{V,fit,at,from,span,draw,panes,portraitAt,card,badge,face,mate,forget:()=>{old={}}}})();

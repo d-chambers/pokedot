@@ -1,14 +1,26 @@
-// What has been done so far, kept in this browser. seen: the opening was watched or skipped. done: ids of finished missions. rodents: the kinds caught. tools: found in Grandpa's Shop.
+// What has been done so far, kept in this browser. seen: the opening was watched or skipped. done: ids of finished missions. rodents: the kinds caught. town: Rodent Town. tools: found in Grandpa's Shop.
 // n: goes up with every save, so the newest list of rodents wins. g: goes up with every new game, so an older game never mixes into it
 // Some browsers keep a separate store for every local file, or none at all, so links between pages carry it too
 "use strict";
 // game: the one this page was opened in. If a new one is started in another tab, a mission left open here adds nothing to it
 const SAVE='rodent-utopia';let latest=null,game;
-function tidy(text){let s=null;try{s=JSON.parse(text)}catch{}const list=(a,ok)=>Array.isArray(a)?a.filter(ok):[];const num=v=>Number.isFinite(v)?v:0;return{g:num(s?.g),n:num(s?.n),seen:!!s?.seen,done:list(s?.done,k=>typeof k==='string'),rodents:list(s?.rodents,k=>SPECIES[k]).slice(0,40),tools:[...new Set(list(s?.tools,k=>typeof k==='string'))]}}
+// Rodent Town. folk: everybody who has a name, as [kind, number of the name, how much they have learned, which of the things is their house, or -1]. things: [what, x, y]. gone: who was carried off, [kind, name]
+// Null until somebody has been there. Anything odd in it is left out, so a broken town never breaks the game
+function tidyTown(t){if(!t||typeof t!=='object'||!Array.isArray(t.folk)||!Array.isArray(t.things))return null;const n=(v,b=9999)=>Number.isFinite(v)?Math.max(0,Math.min(b,Math.round(v))):0,words=a=>[...new Set((Array.isArray(a)?a:[]).filter(k=>typeof k==='string'))],rows=(a,ok)=>(Array.isArray(a)?a:[]).filter(r=>Array.isArray(r)&&ok(r)),kind=r=>Object.hasOwn(SPECIES,r[0]);
+  return{r:n(t.r,1e9),nights:n(t.nights),tries:n(t.tries),food:n(t.food),books:n(t.books,99),stolen:n(t.stolen,99),best:n(t.best),safe:n(t.safe),seen:words(t.seen),told:words(t.told),things:rows(t.things,r=>typeof r[0]==='string').slice(0,90).map(r=>[r[0],n(r[1],1000),n(r[2],420)]),folk:rows(t.folk,kind).slice(0,60).map(r=>[r[0],n(r[1]),n(r[2],7),Number.isInteger(r[3])?r[3]:-1]),gone:rows(t.gone,kind).slice(0,99).map(r=>[r[0],n(r[1])])}}
+// At most this many rodents. When it gets too full, the newest and the rare ones stay, and so does everybody who has a name in the town
+const CROWD=120;
+function crowd(caught,s){const a=[...caught,...s.rodents],named={};for(const[k]of s.town?.folk||[])named[k]=(named[k]||0)+1;while(a.length>CROWD){const n={};for(const k of a)n[k]=(n[k]||0)+1;const spare=k=>n[k]-(named[k]||0);a.splice(a.lastIndexOf(Object.keys(n).sort((x,y)=>spare(y)-spare(x))[0]),1)}return a}
+function tidy(text){let s=null;try{s=JSON.parse(text)}catch{}const list=(a,ok)=>Array.isArray(a)?a.filter(ok):[];const num=v=>Number.isFinite(v)?v:0;return{g:num(s?.g),n:num(s?.n),seen:!!s?.seen,done:list(s?.done,k=>typeof k==='string'),rodents:list(s?.rodents,k=>Object.hasOwn(SPECIES,k)).slice(0,CROWD),town:tidyTown(s?.town),tools:[...new Set(list(s?.tools,k=>typeof k==='string'))]}}
 function carried(){try{return tidy(decodeURIComponent(location.hash.split('#save=')[1]||''))}catch{return tidy('')}}
-function kept(){let s;try{s=tidy(localStorage.getItem(SAVE))}catch{s=tidy('')}for(const o of[carried(),latest])if(o?.g>s.g)s=o;else if(o?.g===s.g)s={g:s.g,n:Math.max(s.n,o.n),seen:s.seen||o.seen,done:[...new Set([...s.done,...o.done])],rodents:o.n>s.n?o.rodents:s.rodents,tools:[...new Set([...s.tools,...o.tools])]};return s}
+function kept(){let s;try{s=tidy(localStorage.getItem(SAVE))}catch{s=tidy('')}for(const o of[carried(),latest])if(o?.g>s.g)s=o;else if(o?.g===s.g)s={g:s.g,n:Math.max(s.n,o.n),seen:s.seen||o.seen,done:[...new Set([...s.done,...o.done])],rodents:o.n>s.n?o.rodents:s.rodents,town:o.n>s.n?o.town:s.town,tools:[...new Set([...s.tools,...o.tools])]};return s}
 // A mission is won: remember it, and bring the rodents home
-function won(id,caught,tools=[]){const s=kept();store({...s,seen:true,done:[...new Set([...s.done,id])],rodents:[...caught,...s.rodents].slice(0,40),tools:[...new Set([...s.tools,...tools])]})}
+function won(id,caught,tools=[]){const s=kept();store({...s,seen:true,done:[...new Set([...s.done,id])],rodents:crowd(caught,s),tools:[...new Set([...s.tools,...tools])]})}
+// The town, after every night and every change. lost: the kinds that were carried off for good, who also leave the list of rodents
+// Only the newest town may be written: false if it went on in another tab, or if another game was started, and then nothing is changed
+let townAt=0;
+function openTown(){const s=kept();townAt=s.town?.r||0;return s}
+function keepTown(town,lost=[]){if(DEV)return true;const s=kept();if(s.g!==game||(s.town?.r||0)!==townAt)return false;const rodents=[...s.rodents];for(const k of lost){const i=rodents.lastIndexOf(k);if(i>=0)rodents.splice(i,1)}store({...s,town:{...town,r:++townAt},rodents});return true}
 // A tool is kept as soon as it is found, even if the level is lost later
 const keepTool=k=>{const s=kept();if(!s.tools.includes(k))store({...s,tools:[...s.tools,k]})};
 // Opened from the Dev page: nothing is saved, and the way home leads back there

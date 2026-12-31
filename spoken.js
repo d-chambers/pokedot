@@ -36,11 +36,14 @@ const BARK_WHEN={again:'After a nap',caught:'Catching somebody',flee:'A bug runs
 const ALL_LINES=(()=>{const L=[],add=(who,s,at,v)=>L.push({who,s,at,v});
 for(const[who,s,i]of INTRO_SCRIPT)if(i!==undefined)add(SPEAKER_OF[who],s,'The opening',SPOKEN[i]);
 for(const k in ELLIE_SAYS)add('ellie',QUEST_GIVERS[2][k]||QUEST_GIVERS[2].missions.find(m=>m.id===k)?.say||giverSays(QUEST_GIVERS[2],['royal']),'The signpost',ELLIE_SAYS[k]);
+for(const k in GRANDMA_SAYS)add('grandma',QUEST_GIVERS[3][k]||QUEST_GIVERS[3].missions.find(m=>m.id===k)?.say||QUEST_GIVERS[3].done,'The signpost',GRANDMA_SAYS[k]);
+for(const k in LUNA_SAYS)add('luna',QUEST_GIVERS.find(g=>g.letter&&g.missions[0].id===k).hello,'Bringing a letter',LUNA_SAYS[k]);
 for(const k in GRANDPA)add('grandpa',QUEST_GIVERS[1][k]||QUEST_GIVERS[1].missions.find(m=>m.id===k)?.say||giverSays(QUEST_GIVERS[1],['crawl','shop']),'The signpost',GRANDPA[k]);
 for(const k in STAGES){const name=SCENES[k]?.n||'The chicken coop',talks=SCENES[k]?.talks||THOUGHTS.map(a=>a.map(s=>({s})));talks.forEach((talk,n)=>talk.forEach((p,i)=>add(p.who?SPEAKER_OF[p.who]:'polkadot',p.s,name,p.v?BOSS_SAYS[p.v]:DOT_THINKS[k+n+i])))}
 for(const k in SHOUTS)add(...SHOUTS[k],'In the fight',BOSS_SAYS[k]);
 for(const k in STORY)for(const l of STORY[k].lines)if(!l.sound)add(SPEAKER_OF[l.who],l.s,'Scene: '+STORY[k].n,TOLD[l.k]);
 const BARK_WHO={};for(const k in SCENES)if(SCENES[k].barkWho)for(const b of[k,...Object.keys(SCENES[k].foeBarks||{})])BARK_WHO[b]=SCENES[k].barkWho;
 for(const k in BARKS)BARKS[k].forEach((s,i)=>add(BARK_WHO[k]||'polkadot',s,STAGES[k]?'Starting a level':BARK_WHEN[k]||'Meeting a new animal',DOT_BARKS[k+i]));
+for(const k in TOWN_SAYS)add(SPEAKER_OF[TOWN_SAYS[k][0]],TOWN_SAYS[k][1],'Rodent Town',VOICE_TOWN[k]);
 for(const k in MAYOR_SAYS)add('playdough',MAYOR_WORDS[k],'City mock-up 8',MAYOR_SAYS[k]);
 return L})();

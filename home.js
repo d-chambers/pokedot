@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),cv=$('stage'),cx=cv.getContext('2d'),W=960
 // The Dev page shows every level, scene, character and voice. Set this to false when the game is finished
 const SHOW_DEV=true;
 // Set this to true once town.html is there. Until then, Rodent Utopia shows the inside of the coop
-const TOWN=false;
+const TOWN=true;
 // What is on screen: title, sure, coop, utopia, fork, carrier (the start of the last mission) or map (every place again).
 // giver: who is at the fork. MISSIONS: what is on the signs. n: how many missions are finished
 let giver,MISSIONS,n=0;const isDone=m=>S.done.includes(m.id);
