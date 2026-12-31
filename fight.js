@@ -12,11 +12,12 @@ rat:{hp:46,speed:1.8,dmg:15,windup:40,lunge:7.6,rest:60,size:1.4,h:64},
 // dig = tunnels along where nothing can touch it, then pops up under Dot. roll = how long it keeps rolling, starting from gap away
 molerat:{hp:34,speed:2.5,dmg:12,windup:46,lunge:0,rest:120,size:1.25,h:50,dig:1},
 hamster:{hp:34,speed:2,dmg:12,windup:48,lunge:9,rest:80,size:1.25,h:54,roll:58,gap:260},
+// The large spider is twice as wide and high as the spider. wide = how much further from its middle it can be hit, and stops to attack
 // Bugs can be fought but not caught. When beaten they run away. More of them attack at once
 ant:{hp:12,speed:2.7,dmg:8,windup:24,lunge:5.4,rest:32,size:1.35,h:40,bug:1},
 spider:{hp:26,speed:2.1,dmg:14,windup:32,lunge:8.4,rest:48,size:1.4,h:42,bug:1},
 centi:{hp:40,speed:2.2,dmg:16,windup:44,lunge:7.4,rest:80,size:1.05,h:48,roll:46,gap:240,bug:1},
-big:{hp:58,speed:1.5,dmg:22,windup:48,lunge:7,rest:76,size:1.15,h:86,bug:1},
+big:{hp:58,speed:1.5,dmg:22,windup:48,lunge:7,rest:76,size:1.49,h:86,bug:1,wide:26},
 snake:{hp:70,speed:1.6,dmg:22,windup:50,lunge:9.6,rest:84,size:1.15,h:84,bug:1}};
 const out=f=>f.st==='caught'||f.st==='flee';
 const under=f=>!!FOES[f.k].dig&&(f.st==='come'||f.st==='wind');
@@ -56,7 +57,7 @@ function strike(G,c,m){
   if(G.love<LOVE)for(const s of G.sacks){const dx=(s.x-c.x)*c.face;if(s.st==='full'&&s.y<=0&&dx>=(m.both?-m.reach:-30)&&dx<=m.reach&&Math.abs(s.z-c.z)<=m.z+6&&c.y<80){s.st='spilt';say(G,'spill',{x:s.x,z:s.z,y:20})}}
   for(const b of G.crates){const dx=(b.x-c.x)*c.face;if(!b.gone&&dx>=(m.both?-m.reach:-30)&&dx<=m.reach&&Math.abs(b.z-c.z)<=m.z+6&&c.y<80){b.gone=1;say(G,'crate',{x:b.x,z:b.z,y:30});if(b.item==='milk')G.bowls.push({x:b.x,z:b.z});else if(b.item){G.tools.push(b.item);say(G,'tool',{x:b.x,z:b.z,y:60,item:b.item})}}}
   if(G.boss)G.L.boss.strike(G,c,m);
-  for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id))continue;const dx=(f.x-c.x)*c.face;if(dx<(m.both?-m.reach:-18)||dx>m.reach||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90)continue;c.hit.push(f.id);
+  for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id))continue;const dx=(f.x-c.x)*c.face;if(dx<(m.both?-m.reach:-18)||dx>m.reach+(FOES[f.k].wide||0)||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90)continue;c.hit.push(f.id);
     if(f.st==='dizzy'){f.vx=c.face*2.5;f.shake=8;say(G,'bump',{x:f.x,z:f.z,y:30});continue}
     harm(G,f,m.dmg,(m.both&&dx<0?-1:1)*c.face*m.push,m.down)}}
 function harm(G,f,dmg,push,down){
@@ -105,7 +106,7 @@ function foeStep(G,f){const F=FOES[f.k],c=G.cat;f.f++;if(f.shake>0)f.shake--;if(
     // The practice mouse comes close, then waits to be bopped
     if(f.lazy){if(Math.abs(dx)>130)f.vx=f.face*F.speed;else f.vx*=.8;f.x+=f.vx;return}
     // Those who are not attacking keep their distance and shuffle about
-    const gap=ready?F.dig?0:F.gap||92:(F.gap||165)+Math.sin(f.off*3)*35;
+    const gap=ready?F.dig?0:F.gap||92+(F.wide||0):(F.gap||165+(F.wide||0))+Math.sin(f.off*3)*35;
     // With no room on that side of Polkadot, come round to the other
     const to=c.x+side*gap;if(to<G.cam+34||to>G.cam+VIEW-34)side=-side;walk(c.x+side*gap,mid(ready?c.z:c.z+Math.sin(G.t*.013+f.off)*60,6,DEPTH-6),F.speed*(ready?1:.75));
     if(ready&&Math.abs(Math.abs(dx)-gap)<(F.roll?70:26)&&Math.abs(dz)<12){f.st='wind';f.f=0;f.vx=0;say(G,'warn',{x:f.x,z:f.z,y:F.h})}}

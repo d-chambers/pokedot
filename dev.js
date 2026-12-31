@@ -14,7 +14,7 @@ for(const id in CAST)if(id!=='polkadot')addPerson(id,'The main cast',CAST[id].n,
 for(const b of BOSSES)for(const[row,draw,k,poses,left=0]of b.rows){const id=row?slug(row):b.n.startsWith('Playdough')?'playdough':slug(b.n),n=row?'Possum: '+row.toLowerCase():id==='playdough'?'Playdough':b.n;
   addPerson(id,'Bosses',n,b.at.replace(/^\d+\. /,''),b.d,b.bg,poses.map(([st,words])=>[words,(c,t)=>{c.save();c.scale(k*1.4,k*1.4);if(st==='hit')c.translate(-left,0);draw(c,st,t);c.restore()}]))}
 for(const id in SPECIES){const s=SPECIES[id],k=Math.min(2.1,76/s.look.w),r=o=>scaled(k,(c,t)=>drawRodent(c,id,{t,...o}));addPerson('rodent-'+id,'Rodents',s.n,'Can be caught','',"#d6e6b8",[['Stand',r({})],['Walk',r({walk:1})],['Dizzy',r({dizzy:1})],['Asleep',r({sleep:1})],['On guard',r({guard:1})],['Thimble helmet',r({hat:'thimble'})]])}
-const BUG_NAMES={ant:['Ant',2.6],spider:['Spider',2.2],centi:['Centipede',1.45],big:['Large spider',1.25],snake:['Snake',1.05]};
+const BUG_NAMES={ant:['Ant',2.6],spider:['Spider',1.22],centi:['Centipede',1.45],big:['Large spider',1.3],snake:['Snake',1.05]};
 for(const id in BUGS){const[n,k]=BUG_NAMES[id]||[id,1.5],b=(go,curl)=>scaled(k,(c,t)=>BUGS[id](c,t,go,curl));addPerson('bug-'+id,'Bugs',n,'Can be fought, never caught','','#cfd8e6',[['Stand',b(0)],['Walk',b(1)],...id==='centi'?[['Rolled up',b(0,1)]]:[]])}
 const linesOf=id=>ALL_LINES.filter(l=>l.who===id);
 // ---------- Pictures. Only those on the screen are drawn ----------

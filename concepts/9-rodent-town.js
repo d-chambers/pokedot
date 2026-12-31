@@ -18,7 +18,7 @@ cart:{n:'scrap cart',w:88,h:36,hp:99,seats:3},basket:{n:'food cart',w:88,h:36,hp
 nest:{n:'Nest boxes',w:112,h:50,hp:99},betsy:{n:'Betsy',w:104,h:50,hp:99,fixed:1},
 guard:{n:'Guard',cost:0,w:34,h:22,hp:1}};
 // wants = what it goes for first, and then what else if there is none of that
-const KIND={ant:{n:'Ants',hp:4,v:62,s:.6,bite:1,wants:['food','books']},silver:{n:'Silverfish',hp:3,v:80,s:.6,bite:1,wants:['books','food']},centi:{n:'Centipedes',hp:12,v:46,s:.42,bite:1,wants:['walls','food','books']},spider:{n:'Spiders',hp:7,v:50,s:.55,bite:1,climbs:1,wants:['mice','food']},big:{n:'Giant spiders',hp:20,v:34,s:.46,bite:3,climbs:1,wants:['mice','food']}};
+const KIND={ant:{n:'Ants',hp:4,v:62,s:.6,bite:1,wants:['food','books']},silver:{n:'Silverfish',hp:3,v:80,s:.6,bite:1,wants:['books','food']},centi:{n:'Centipedes',hp:12,v:46,s:.42,bite:1,wants:['walls','food','books']},spider:{n:'Spiders',hp:7,v:50,s:.55,bite:1,climbs:1,wants:['mice','food']},big:{n:'Giant spiders',hp:20,v:34,s:.585,bite:3,climbs:1,wants:['mice','food']}};
 const row=(t,k,h,n,gap=1.2)=>Array.from({length:n},(_,i)=>[t+i*gap,k,h]);
 const WAVES=[[...row(0,'ant',0,5)],[...row(0,'ant',2,5),...row(5,'silver',1,3)],[...row(0,'ant',1,6),...row(4,'spider',2,2,3),...row(9,'silver',3,3)],[...row(0,'centi',0,2,4),...row(3,'ant',3,7),...row(8,'spider',1,2,3),...row(12,'silver',2,4)],[...row(0,'ant',0,6),...row(4,'silver',2,4),...row(8,'big',3,1),...row(11,'centi',1,2,5),...row(16,'spider',2,2,3),...row(20,'ant',3,6)]].map(n=>n.sort((a,b)=>a[0]-b[0]));
 const TOUGH=[1,1,1.1,1.1,1.15],PAWS=[3,2,2,1,0],HOME=[{mice:3,scrap:6,food:5,book:'plato'},{mice:3,scrap:7,food:5},{mice:3,scrap:7,food:6},{mice:3,scrap:9,food:6}];

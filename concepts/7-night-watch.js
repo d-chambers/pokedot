@@ -6,7 +6,7 @@ const block=(x,y,w,h)=>Array.from({length:w*h},(_,i)=>cell(x+i%w,y+Math.floor(i/
 const LIB=block(6,2,3,2),HEN=block(2,5,2,2),NEST=block(11,0,2,2),HOLES=[cell(0,1),cell(0,5),cell(14,1),cell(14,5)],SOLID=new Set([...HEN,...NEST]),TAKEN=new Set([...LIB,...SOLID,...HOLES]);
 // lv = the library level that unlocks it, mouse = how many rodents it needs, solid = in the way
 const DEF={guard:{n:'Guard',cost:0,mouse:1,hp:8,solid:1,lv:1},wall:{n:'Hubcaps',cost:1,hp:9,solid:1,lv:1},cans:{n:'Cans',cost:2,hp:1,lv:1},spring:{n:'Spring',cost:3,hp:1,lv:2},hose:{n:'Hose',cost:4,hp:5,solid:1,lv:2},scare:{n:'Scarecrow',cost:4,hp:7,solid:1,lv:3}};
-const KINDS={ant:{hp:4,v:62,s:.6,bite:1},spider:{hp:7,v:50,s:.55,bite:1,climbs:1},centi:{hp:13,v:44,s:.42,bite:1,legs:1},big:{hp:22,v:32,s:.46,bite:3},snake:{hp:36,v:29,s:.46,bite:4}};
+const KINDS={ant:{hp:4,v:62,s:.6,bite:1},spider:{hp:7,v:50,s:.55,bite:1,climbs:1},centi:{hp:13,v:44,s:.42,bite:1,legs:1},big:{hp:22,v:32,s:.585,bite:3},snake:{hp:36,v:29,s:.46,bite:4}};
 const LEVEL=[0,8,14],TRIPS={crawl:{n:'The crawl space',mice:2,scrap:5,s:'Two rodents and some scrap'},shop:{n:'Grandpa’s Shop',mice:1,scrap:9,s:'One rodent and lots of scrap'},pantry:{n:'The pantry',mice:3,scrap:1,s:'Three rodents, hardly any scrap'}};
 // When, what, and through which hole
 const row=(t,k,h,n,gap=1.1)=>Array.from({length:n},(_,i)=>[t+i*gap,k,h]);
