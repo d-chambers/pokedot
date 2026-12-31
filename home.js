@@ -1,6 +1,8 @@
 // The front page (New Game or Load), then the main screen: the coop, and the fork in the road where Dot picks his next mission.
 "use strict";
 const $=i=>document.getElementById(i),cv=$('stage'),cx=cv.getContext('2d'),W=960,H=540;
+// The Dev page shows every level, scene, character and voice. Set this to false when the game is finished
+const SHOW_DEV=true;
 let giver,MISSIONS;const isDone=m=>S.done.includes(m.id);
 // index.html is the front page, and index.html?home goes straight to the coop. A refresh leads to the front page again
 let S=kept(),at=location.search==='?home'?'coop':'title',look=0,walk=null,ink=1;
@@ -9,7 +11,7 @@ if(location.search)try{history.replaceState(null,'',location.pathname+location.h
 let voice=null;const hush=()=>{voice?.a.pause();voice=null};
 function speak(k){hush();const v=giver.who==='grandpa'&&GRANDPA[k];if(mute||!v)return 0;const a=new Audio('data:audio/mpeg;base64,'+v.mp3),me=voice={a,v};a.onended=()=>{if(voice===me)voice=null};a.play().catch(()=>{if(voice===me)voice=null});return v.d}
 const btn=(a,label,cls='')=>`<button class="${cls}" data-a="${a}">${label}</button>`;
-function show(focus){const c=$('choices');document.body.dataset.at=at;$('note').hidden=true;$('opening').hidden=at!=='coop';giver=giverNow(S.done);MISSIONS=giver.missions.map((m,i)=>({...m,side:i?1:-1}));
+function show(focus){const c=$('choices');document.body.dataset.at=at;$('note').hidden=true;$('opening').hidden=at!=='coop';$('dev').hidden=!SHOW_DEV||at!=='title';giver=giverNow(S.done);MISSIONS=giver.missions.map((m,i)=>({...m,side:i?1:-1}));
   $('line').hidden=at!=='fork';if(at==='fork'){$('who').textContent=CAST[giver.who].n;$('words').textContent=giverSays(giver,S.done)}
   const home=S.done.includes('coop'),next=MISSIONS.find(m=>!isDone(m));
   if(at==='title'){c.innerHTML=btn('new','New Game','big')+btn('load','Load','big');c.lastElementChild.disabled=!started(S)}

@@ -91,7 +91,7 @@ for(const i of['stage','line'])$(i).addEventListener('click',()=>{if(on&&perform
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(on&&!running())unlock();if(e.target.closest?.('button,a')&&(e.code==='Space'||e.code==='Enter'))return;if(['Escape','KeyP','Space'].includes(e.code)){e.preventDefault();on?halt():startNow()}else if(e.code==='ArrowRight'&&on)onward()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)halt()});
 // Coming back with the browser's Back button: the scene waits at its start
-addEventListener('pageshow',e=>{if(e.persisted){on=false;T=0;now=-1;$('line').hidden=true;show()}});
+addEventListener('pageshow',e=>{if(e.persisted){effects?.disconnect();effects=null;on=false;T=0;now=-1;$('line').hidden=true;show()}});
 const size=()=>{ink=fitStage(cv)};new ResizeObserver(size).observe(cv);
 // The sound's own clock leads while it runs, so that slow phones keep the words and pictures together
 let heard=0,stuck=0;function passed(byScreen){if(!running())return byScreen;const d=ac.currentTime-heard;heard=ac.currentTime;stuck=d>0?0:stuck+byScreen;return stuck>.5?byScreen:Math.min(2,Math.max(0,d))}

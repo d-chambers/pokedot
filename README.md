@@ -11,3 +11,5 @@ It works on a computer or a phone (held sideways for the fights), and saves by i
 The voices are computer voices made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) and, for some of the bosses, [Kokoro](https://github.com/hexgrad/kokoro) (both Apache 2.0). A few are copied from recordings that people made for this game.
 
 The scenes between the levels are written in `story.js` and drawn by `between.js`. Each one has its own link: `scene.html?playdough`, `scene.html?carpenter` and `scene.html?buck`. The last one is not in the game yet, because its level is not built.
+
+While the game is unfinished, the front page has a Dev button. It opens `dev.html`, where every level, scene, character, animation and recording can be tried. Nothing done from there changes a saved game. To hide the button, set `SHOW_DEV` to `false` in `home.js`.

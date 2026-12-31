@@ -4,26 +4,6 @@
 const $=i=>document.getElementById(i);
 const cv=$('stage'),cx=cv.getContext('2d');let G=null,mode='title',ink=1,shakeT=0,pops=[],bits=[],msg='',msgT=0;
 
-// ---------- Polkadot on his hind legs ----------
-// Arm angles: 0 points ahead, negative is up. Leg angles: 0 is straight down, positive is ahead
-function poseOf(c,t){const q=(a,b)=>mid((c.f-a)/(b-a),0,1),w=Math.sin(c.f*.34),b={lean:0,bob:wave(t,5,1.4),aF:[-.75,27],aB:[-.35,25],lF:.32,lB:-.32,tail:wave(t,3,6)};
-  switch(c.st){
-  case'walk':if(c.run){const r=Math.sin(c.f*.55);return{...b,lean:.42,bob:Math.abs(r)*6,lF:r*1.15,lB:-r*1.15,aF:[.6-r*1.1,27],aB:[.6+r*1.1,27],tail:18}}return{...b,lean:.12,bob:Math.abs(Math.sin(c.f*.34))*3,lF:w*.75,lB:-w*.75,aF:[.5-w*.7,25],aB:[.5+w*.7,25]};
-  case'swipe1':return{...b,lean:.22,aF:[-.1,c.f<4?14:44],aB:[.3,22],lF:.6,lB:-.55,arc:c.f>=4&&c.f<10?1:0};
-  case'swipe2':return{...b,lean:.32,aB:[-.05,c.f<4?14:48],aF:[.5,22],lF:.5,lB:-.65,arc:c.f>=4&&c.f<10?1:0};
-  case'swipe3':{const k=q(5,11);return{...b,lean:.3-.45*k,bob:k*9,aF:[1.1-2.4*k,45],aB:[1.2-2.2*k,38],lF:.7,lB:-.4,arc:c.f>=6&&c.f<15?2:0}}
-  case'slide':return{...b,lean:-.95,lF:1.5,lB:.9,aF:[-2.2,28],aB:[-2.6,28],arc:c.f<22?4:0,tail:8,bob:-12};
-  case'leap':return c.vy>0?{...b,lean:.5,lF:-.3,lB:-.8,aF:[-1.3,42],aB:[-1,40],tail:14}:{...b,lean:.2,lF:1,lB:.5,aF:[-.2,40],aB:[-2.6,34],tail:-20};
-  case'spin':return{...b,lean:.1,bob:8,lF:.5,lB:-.5,aF:[0,44],aB:[Math.PI,44],arc:c.f<22?5:0,flip:Math.floor(c.f/4)%2,tail:-10};
-  case'jump':return{...b,lean:.08,lF:.9,lB:.35,aF:[-1.3,27],aB:[-1.7,27],tail:-18};
-  case'air':return{...b,lean:.35,lF:1.1,lB:.5,aF:[.45,46],aB:[-1.9,24],arc:c.f<14?3:0,tail:-14};
-  case'pounce':return{...b,lean:1.15*Math.min(1,c.f/5)*(1-q(25,30)),lF:-.5,lB:-.9,aF:[-1.35,44],aB:[-1.05,42],arc:c.f>5&&c.f<24?4:0,tail:10};
-  case'net':{const k=q(6,14);return{...b,lean:-.18+.45*k,lF:.65,lB:-.5,net:-2.3+2.75*k*k,aF:[-1.5+1.7*k,32],aB:[-1.5+1.7*k,38]}}
-  case'hurt':return{...b,lean:-.35,hurt:1,aF:[-1.1,30],aB:[-2,28],lF:.6,lB:.1};
-  case'down':return{...b,lean:-1.5*Math.min(1,c.f/16),hurt:1,aF:[-1,26],aB:[-2,26],lF:.3,lB:-.1,bob:-9*Math.min(1,c.f/16)};
-  case'win':return{...b,happy:1,bob:Math.abs(wave(t,6,9)),aF:[-1.1,34],aB:[-2.05,34]}}
-  return b}
-
 // ---------- The coop ----------
 function wall(c,cam){
   c.fillStyle='#8a5638';c.fillRect(0,0,VIEW,FLOOR-8);
@@ -57,8 +37,6 @@ function loveHeart(c,x,y,s,full){c.save();c.translate(x,y);c.scale(s,s);curve(c,
 const seeds=(c,x,y,s=1)=>{for(let i=0;i<22;i++)el(c,x+Math.cos(i*2.4)*Math.sqrt(i)*11*s,y+Math.sin(i*2.4)*Math.sqrt(i)*3.6*s,5*s,3.4*s,i%3?'#f1d264':'#d9a93c',INK,1.6)};
 function seedSack(c,x,y,s=1){c.save();c.translate(x,y);c.scale(s,s);curve(c,'M-40 0C-54-30-40-66-26-74H26C40-66 54-30 40 0Z','#f0d8a4');curve(c,'M-28-74l-7-15l18 5l17-7l16 7l18-5l-6 15Z','#cfae74');c.fillStyle='#7d4a2d';c.font='800 18px Grandstander,sans-serif';c.textAlign='center';c.fillText('SEED',0,-28);c.restore()}
 function drawSack(s,t){const[x,y]=at(s.x,s.z,s.y);shadow(s.x,s.z,46,s.y);if(s.st==='spilt'){seeds(cx,x,y-3);return}seedSack(cx,x,y);if(!s.y&&!G.over&&G.love<LOVE){const b=y-122+wave(t,4,5);poly(cx,[[x-13,b],[x+13,b],[x,b+17]],'#ffc933',INK,3.5)}}
-const THOUGHTS=[['That’s Betsy. This is her coop, and she’s ENORMOUS.','Betsy never looks where she walks. When the floor turns red, get out of the way!','Never fight Betsy. Nobody has ever won.'],
-['Betsy’s blocking the way. But there’s one thing she can’t resist...','SEEDS! Swipe a sack to spill some.','Stand by the seeds so she comes that way, then jump aside. Three snacks should do it.']];
 function thoughtArt(c,n,page,t){const hen=(x,y,s,dir=1)=>{c.save();c.translate(x,y);c.scale(s*dir,s);CAST.betsy.draw(c,t,true);c.restore()},dot=(x,y,s,o={},dir=1)=>{c.save();c.translate(x,y);c.scale(s*dir,s);drawFighter(c,{lean:0,bob:wave(t,3,1.5),lF:.35,lB:-.35,aF:[-.7,27],aB:[-.3,25],tail:wave(t,3,6),...o});c.restore()},lane=(x,y,w)=>rr(c,x,y,w,34,6,'#e0435e88',null);
   const step=Math.abs(wave(t,6,9));
   if(!n&&!page){hen(50,96,1.12);dot(-150,96,.42,{},1)}
@@ -169,7 +147,9 @@ speakers();function setMute(){flipSound();if(mute)hush();if(speaker)speaker.gain
 function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);size();const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];
   // After a win the way home comes first, through the scene that follows this level if there is one. At the start there is only Play
   const won=mode==='won',home=$('home');home.hidden=mode==='title';home.textContent=won&&scene.after?'Go on':'Home';home.setAttribute('href',won&&scene.after?'scene.html?'+scene.after:'index.html?home');home.classList.toggle('main',won);$('go').classList.toggle('main',!won);if(won)$('go').before(home);else $('go').after(home);(won?home:$('go')).focus({preventScroll:true})}
-function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:0,tools:LV==='shop'?kept().tools:[]},LV);delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
+// From the Dev page a level can start at its last fight, and uses only the tools found this time
+const BOSS_FIRST=DEV&&new URLSearchParams(location.search).has('boss');
+function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:BOSS_FIRST?STAGES[LV].waves.length-1:0,tools:LV!=='shop'?[]:!DEV?kept().tools:mode==='lost'?G.tools:[]},LV);delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
 function pause(){if(mode==='play'&&!G.over){mode='pause';spoken?.pause();ac?.suspend();letGo();show()}else if(mode==='pause')begin()}
 $('go').onclick=()=>{goFull();begin()};$('mute').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
 let lastHud='';function hud(){const n=G.caught.length,k=G.cat.hp+'|'+n;if(k===lastHud)return;lastHud=k;$('hp').style.width=G.cat.hp+'%';$('hpbar').setAttribute('aria-valuenow',G.cat.hp);$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}

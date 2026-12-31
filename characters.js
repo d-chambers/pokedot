@@ -168,7 +168,7 @@ doll:['Caught by Poppy',(c,t)=>sitCat(c,polkadot({eye:{iris:'#b5e0a4',w:13,h:14,
   top:(c,hy)=>{for(const k of[-1,1])curve(c,`M${k*46} ${hy-6}Q${k*47} ${hy+34} ${k*8} ${hy+43}`,null,INK,8),curve(c,`M${k*46} ${hy-6}Q${k*47} ${hy+34} ${k*8} ${hy+43}`,null,'#e0435e',4);c.save();c.translate(0,hy-24);c.scale(1.75,1.35);bonnet(c,true);c.restore();c.save();c.translate(0,hy+45);c.scale(1.2,1.2);HATS.bow(c);c.restore()}}),t)],
 crawl:['In the dungeon',(c,t)=>{c.save();c.scale(1.7,1.7);drawCat(c,{t,walk:true});c.restore()}]};
 
-// ---------- Polkadot on his hind legs, for fights and heroic moments. arena.js has his poses ----------
+// ---------- Polkadot on his hind legs, for fights and heroic moments. His poses are below ----------
 function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',limb=(x0,y0,x1,y1,w,bend)=>{const mx=(x0+x1)/2+(y1-y0)*bend,my=(y0+y1)/2-(x1-x0)*bend;rope(c,`M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}`,fur,w)};
   const leg=(x,a)=>{const fx=x+Math.sin(a)*32,fy=-31+Math.cos(a)*27;limb(x,-33,fx,fy,12,a>0?-.18:.12);el(c,fx+4,fy,10,6,dot)};
   c.save();c.translate(0,-(p.bob||0));if(Math.abs(p.lean)>.6){c.translate(0,-44);c.rotate(p.lean*.92);c.translate(0,44)}
@@ -188,3 +188,23 @@ function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',limb=(x0,y0,x1,y1,w,
   if(p.arc){const s=(d)=>{curve(c,d,null,'#ffffffe6',7);curve(c,d,null,'#ffe07a',3)};
     if(p.arc===1){s('M52-104Q92-78 66-46');s('M42-98Q76-76 55-52')}if(p.arc===2){s('M34-20Q110-50 62-132');s('M30-34Q88-60 50-120')}if(p.arc===3){s('M30-86Q92-62 62-14');s('M26-74Q74-56 52-20')}if(p.arc===5){el(c,0,-48,84,24,null,'#ffffffe6',7);el(c,0,-48,84,24,null,'#ffe07a',3)}if(p.arc===4)for(const y of[-4,12,28])curve(c,`M-46 ${y}H-80`,null,'#ffffffb0',4)}
   c.restore()}
+
+// ---------- Polkadot on his hind legs ----------
+// Arm angles: 0 points ahead, negative is up. Leg angles: 0 is straight down, positive is ahead
+function poseOf(c,t){const q=(a,b)=>Math.max(0,Math.min(1,(c.f-a)/(b-a))),w=Math.sin(c.f*.34),b={lean:0,bob:wave(t,5,1.4),aF:[-.75,27],aB:[-.35,25],lF:.32,lB:-.32,tail:wave(t,3,6)};
+  switch(c.st){
+  case'walk':if(c.run){const r=Math.sin(c.f*.55);return{...b,lean:.42,bob:Math.abs(r)*6,lF:r*1.15,lB:-r*1.15,aF:[.6-r*1.1,27],aB:[.6+r*1.1,27],tail:18}}return{...b,lean:.12,bob:Math.abs(Math.sin(c.f*.34))*3,lF:w*.75,lB:-w*.75,aF:[.5-w*.7,25],aB:[.5+w*.7,25]};
+  case'swipe1':return{...b,lean:.22,aF:[-.1,c.f<4?14:44],aB:[.3,22],lF:.6,lB:-.55,arc:c.f>=4&&c.f<10?1:0};
+  case'swipe2':return{...b,lean:.32,aB:[-.05,c.f<4?14:48],aF:[.5,22],lF:.5,lB:-.65,arc:c.f>=4&&c.f<10?1:0};
+  case'swipe3':{const k=q(5,11);return{...b,lean:.3-.45*k,bob:k*9,aF:[1.1-2.4*k,45],aB:[1.2-2.2*k,38],lF:.7,lB:-.4,arc:c.f>=6&&c.f<15?2:0}}
+  case'slide':return{...b,lean:-.95,lF:1.5,lB:.9,aF:[-2.2,28],aB:[-2.6,28],arc:c.f<22?4:0,tail:8,bob:-12};
+  case'leap':return c.vy>0?{...b,lean:.5,lF:-.3,lB:-.8,aF:[-1.3,42],aB:[-1,40],tail:14}:{...b,lean:.2,lF:1,lB:.5,aF:[-.2,40],aB:[-2.6,34],tail:-20};
+  case'spin':return{...b,lean:.1,bob:8,lF:.5,lB:-.5,aF:[0,44],aB:[Math.PI,44],arc:c.f<22?5:0,flip:Math.floor(c.f/4)%2,tail:-10};
+  case'jump':return{...b,lean:.08,lF:.9,lB:.35,aF:[-1.3,27],aB:[-1.7,27],tail:-18};
+  case'air':return{...b,lean:.35,lF:1.1,lB:.5,aF:[.45,46],aB:[-1.9,24],arc:c.f<14?3:0,tail:-14};
+  case'pounce':return{...b,lean:1.15*Math.min(1,c.f/5)*(1-q(25,30)),lF:-.5,lB:-.9,aF:[-1.35,44],aB:[-1.05,42],arc:c.f>5&&c.f<24?4:0,tail:10};
+  case'net':{const k=q(6,14);return{...b,lean:-.18+.45*k,lF:.65,lB:-.5,net:-2.3+2.75*k*k,aF:[-1.5+1.7*k,32],aB:[-1.5+1.7*k,38]}}
+  case'hurt':return{...b,lean:-.35,hurt:1,aF:[-1.1,30],aB:[-2,28],lF:.6,lB:.1};
+  case'down':return{...b,lean:-1.5*Math.min(1,c.f/16),hurt:1,aF:[-1,26],aB:[-2,26],lF:.3,lB:-.1,bob:-9*Math.min(1,c.f/16)};
+  case'win':return{...b,happy:1,bob:Math.abs(wave(t,6,9)),aF:[-1.1,34],aB:[-2.05,34]}}
+  return b}
