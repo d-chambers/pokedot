@@ -5,12 +5,18 @@ const LEVEL=5400;
 // How much of the level can be seen from left to right, and how deep the floor is. A wide screen shows more of it, and a phone has a deeper floor
 let VIEW=960,DEPTH=130;const setView=(w,deep=130)=>{VIEW=w;DEPTH=deep};
 // The screen changes size in the middle of a fight: the picture moves, but nobody in it does. On a deeper or shallower floor they all keep their places next to each other
-function resizeFight(G,w,deep=130){const wide=VIEW,h=G.hen,k=deep/DEPTH;setView(w,deep);if(k!==1)for(const o of[G.cat,...G.foes,h,G.boss,G.boss?.paw])if(o?.z!==undefined)o.z*=k;if(w===wide)return;G.cam=mid(mid(G.cam+(wide-w)/2,G.cat.x+60-w,G.cat.x-60),0,G.L.length-w);if(h&&h.f>=100)h.go=(h.dir||-1)<0?G.cam+w+190-h.x:h.x-G.cam+190}
+function resizeFight(G,w,deep=130){const wide=VIEW,h=G.hen,k=deep/DEPTH;setView(w,deep);if(k!==1)for(const o of[G.cat,...G.foes,h,G.boss,G.boss?.paw,...G.boss?.bells||[]])if(o?.z!==undefined)o.z*=k;if(w===wide)return;G.cam=camIn(G.L,G.room,mid(G.cam+(wide-w)/2,G.cat.x+60-w,G.cat.x-60));if(h&&h.f>=100)h.go=(h.dir||-1)<0?G.cam+w+190-h.x:h.x-G.cam+190}
+// A level can be cut into rooms, with holes that lead from one to another. The others are one long room
+const roomOf=(L,x)=>L.rooms?L.rooms.findIndex(([a,b])=>x>=a&&x<=b):0,roomEnds=(L,room)=>L.rooms?.[room]||[0,L.length];
+// Where the picture may start, so that it stays in the room. A room smaller than the picture sits in the middle of it
+const camIn=(L,room,x)=>{const[a,b]=roomEnds(L,room);return b-a<VIEW?(a+b-VIEW)/2:mid(x,a,b-VIEW)};
 const FOES={
 mouse:{hp:20,speed:2.3,dmg:8,windup:28,lunge:5.6,rest:46,size:1.15,h:52},
 rat:{hp:46,speed:1.8,dmg:15,windup:40,lunge:7.6,rest:60,size:1.4,h:64},
 // dig = tunnels along where nothing can touch it, then pops up under Dot. roll = how long it keeps rolling, starting from gap away
 molerat:{hp:34,speed:2.5,dmg:12,windup:46,lunge:0,rest:120,size:1.25,h:50,dig:1},
+gerbil:{hp:24,speed:3,dmg:9,windup:26,lunge:8.4,rest:40,size:1.2,h:52},
+guinea:{hp:58,speed:1.4,dmg:16,windup:46,lunge:6.8,rest:74,size:1.4,h:54},
 hamster:{hp:34,speed:2,dmg:12,windup:48,lunge:9,rest:80,size:1.25,h:54,roll:58,gap:260},
 // The large spider is twice as wide and high as the spider. wide = how much further from its middle it can be hit, and stops to attack
 // Bugs can be fought but not caught. When beaten they run away. More of them attack at once
@@ -34,7 +40,7 @@ slide:{dur:30,on:3,off:22,reach:84,z:32,dmg:9,push:6,down:1},
 leap:{dur:200,on:999,off:0,reach:135,z:62,dmg:18,push:7,down:1,both:1},
 net:{dur:28,on:10,off:17,reach:116,z:40}};
 // more = groups that rush in when only one rodent is left. hen = Bessie walks through. think = Dot stops to think first.
-// boss = Bessie has to be won over with seeds, and ants and mice keep turning up until then
+// helpers = how many times a boss gets help. boss = Bessie has to be won over with seeds, and ants and mice keep turning up until then
 const WAVES=[
 {x:480,foes:[['mouse',1]],lazy:1},
 {x:1150,foes:[['ant',1],['mouse',-1],['ant',1]],more:[[['ant',-1],['mouse',1]]]},
@@ -49,9 +55,10 @@ const STAGES={coop:{waves:WAVES,length:LEVEL,pages:[3,3],bowls:[[2230,80],[3730,
 const DIZZY=480,HP=100;
 const mid=(v,a,b)=>Math.max(a,Math.min(b,v));
 // from = {wave,tools}: start again at that fight, with an empty net but any tools already found. mark = the fight to go back to, and how many were caught when it began
-function newFight(rand=Math.random,from,id='coop'){const L=STAGES[id],w=from?.wave||0,x0=w?L.waves[w-1].x:150,tools=[...from?.tools||[]];return{L,tools,boss:null,crates:(L.crates||[]).filter(b=>b[0]>x0&&!tools.includes(b[2])).map(([x,z,item])=>({x,z,item})),steam:(L.steam||[]).map(([x,z,o])=>({x,z,o,hit:[]})),rand,think:null,thought:[],more:0,sacks:[],love:0,mark:{wave:w,had:0},t:0,cam:mid(x0-VIEW*.42,0,L.length-VIEW),wave:w,locked:false,over:'',ended:0,stop:0,caught:[],foes:[],hen:null,henIn:0,bowls:L.bowls.filter(b=>b[0]>x0).map(([x,z])=>({x,z})),next:1,ev:[],
+function newFight(rand=Math.random,from,id='coop'){const L=STAGES[id],w=from?.wave||0,room=roomOf(L,L.waves[w].x),x0=w&&roomOf(L,L.waves[w-1].x)===room?L.waves[w-1].x:roomEnds(L,room)[0]+150,tools=[...from?.tools||[]];return{L,tools,boss:null,crates:(L.crates||[]).filter(b=>b[0]>x0&&!tools.includes(b[2])).map(([x,z,item])=>({x,z,item})),steam:(L.steam||[]).map(([x,z,o])=>({x,z,o,hit:[]})),rand,think:null,thought:[],more:0,sacks:[],love:0,mark:{wave:w,had:0},t:0,room,door:null,been:[],naps:(L.naps||[]).map(([x,z,k])=>({x,z,k})),cam:camIn(L,room,x0-VIEW*.42),wave:w,locked:false,over:'',ended:0,stop:0,caught:[],foes:[],hen:null,henIn:0,bowls:L.bowls.filter(b=>b[0]>x0).map(([x,z])=>({x,z})),next:1,ev:[],
   cat:{x:x0,z:70,y:0,vx:0,vy:0,vz:0,face:1,hp:HP,st:'idle',f:0,safe:0,combo:0,comboT:0,rest:0,hit:[],queue:[],run:0,tap:0,tapT:0,was:0}}}
-function spawn(G,k,side,lazy,i,hat){const F=FOES[k];G.foes.push({id:G.next++,k,x:side>0?G.cam+VIEW+50+i*46:G.cam-50-i*46,z:20+G.rand()*(DEPTH-40),y:0,vx:0,vy:0,face:-side,hp:F.hp,st:'come',f:0,cool:50+G.rand()*70,lazy,hat,off:G.rand()*7,shake:0})}
+// hat: 1 = a thimble helmet, 2 = goes to Royal's gym, so it is bigger and can take more
+function spawn(G,k,side,lazy,i,hat){const F=FOES[k],fit=hat===2;if(fit)hat=0;const hp=fit?Math.round(F.hp*1.4):F.hp;G.foes.push({id:G.next++,k,x:side>0?G.cam+VIEW+50+i*46:G.cam-50-i*46,z:20+G.rand()*(DEPTH-40),y:0,vx:0,vy:0,face:-side,fit,hp,top:hp,st:'come',f:0,cool:50+G.rand()*70,lazy,hat,off:G.rand()*7,shake:0})}
 const say=(G,k,o={})=>G.ev.push({k,...o});
 function strike(G,c,m){
   if(G.love<LOVE)for(const s of G.sacks){const dx=(s.x-c.x)*c.face;if(s.st==='full'&&s.y<=0&&dx>=(m.both?-m.reach:-30)&&dx<=m.reach&&Math.abs(s.z-c.z)<=m.z+6&&c.y<80){s.st='spilt';say(G,'spill',{x:s.x,z:s.z,y:20})}}
@@ -80,7 +87,7 @@ function catStep(G,I){const c=G.cat;c.f++;if(c.safe>0)c.safe--;if(c.rest>0)c.res
   if(c.st==='down'){c.vx*=.92}
   else if(c.st==='hurt'){c.vx*=.88;if(c.f>18&&c.y<=0)start(c,'idle')}
   else if(m){if(c.f>=m.on&&c.f<=m.off&&c.st!=='net')strike(G,c,m);
-    if(c.st==='net'&&c.f>=m.on&&c.f<=m.off)for(const f of G.foes){const dx=(f.x-c.x)*c.face;if(c.hit.includes(f.id)||out(f)||under(f)||dx<-22||dx>m.reach||Math.abs(f.z-c.z)>m.z)continue;c.hit.push(f.id);if(f.st==='dizzy'){f.st='caught';f.f=0;G.stop=4;G.caught.push(f.k);say(G,'caught',{x:f.x,z:f.z,y:40,s:f.k})}else{f.shake=8;say(G,FOES[f.k].bug?'nobug':'early',{x:f.x,z:f.z,y:50})}}
+    if(c.st==='net'&&c.f>=m.on&&c.f<=m.off)for(const f of G.foes){const dx=(f.x-c.x)*c.face;if(c.hit.includes(f.id)||out(f)||under(f)||dx<-22||dx>m.reach||Math.abs(f.z-c.z)>m.z)continue;c.hit.push(f.id);if(f.st==='dizzy'||f.st==='nap'){f.st='caught';f.f=0;G.stop=4;G.caught.push(f.k);say(G,'caught',{x:f.x,z:f.z,y:40,s:f.k})}else{f.shake=8;say(G,FOES[f.k].bug?'nobug':'early',{x:f.x,z:f.z,y:50})}}
     if(c.st==='pounce'){c.vx=c.f<22?c.face*8.4:c.vx*.8}else if(c.st==='slide')c.vx*=.965;else if(c.st==='leap')c.vx=c.face*8.6;else if(c.st!=='air')c.vx*=.8;
     if(c.f>=m.dur){if(c.st==='pounce')c.rest=24;start(c,c.y>0?'jump':'idle')}}
   else{if(mx)c.face=mx;const air=c.y>0;c.vx=mx*(c.run?6:air?3.7:3.5);c.vz=mz*(air?1.4:2.4);
@@ -96,7 +103,7 @@ function catStep(G,I){const c=G.cat;c.f++;if(c.safe>0)c.safe--;if(c.rest>0)c.res
   if(MOVES[c.st]&&c.st!=='air'||c.st==='hurt'||c.st==='down')c.vz=0;
   const slow=gluey(G,c);if(slow){if(!c.glued)say(G,'glue',{x:c.x,z:c.z,y:50});c.run=0}c.glued=slow;
   c.x+=c.vx*(slow?.45:1);c.z=mid(c.z+(c.vz||0)*(slow?.45:1),0,DEPTH);if(c.y>0||c.vy>0){c.y+=c.vy;c.vy-=.56;if(c.y<=0){c.y=0;c.vy=0;if(c.st==='leap'){c.hit=[];strike(G,c,MOVES.leap);start(c,'idle');c.vx=0;c.rest=24;say(G,'slam',{x:c.x,z:c.z,y:0})}else{if(c.st==='jump'||c.st==='air')start(c,'idle');say(G,'land')}}}
-  c.x=mid(c.x,G.cam+44,G.cam+VIEW-44);
+  {const[a,b]=roomEnds(G.L,G.room);c.x=mid(c.x,Math.max(G.cam,a)+44,Math.min(G.cam+VIEW,b)-44)}
   for(const b of G.bowls)if(!b.gone&&c.hp<HP&&c.st!=='down'&&Math.abs(b.x-c.x)<34&&Math.abs(b.z-c.z)<24*DEPTH/130&&c.y<20){const n=Math.min(40,HP-c.hp);b.gone=1;c.hp+=n;say(G,'milk',{n,x:c.x,z:c.z,y:110})}}
 // Rodents go dizzy, and bugs run for it
 function beaten(G,f){const bug=FOES[f.k].bug;f.st=bug?'flee':'dizzy';f.f=0;say(G,bug?'flee':'dizzy',{x:f.x,z:f.z,y:FOES[f.k].h})}
@@ -135,6 +142,19 @@ function henStep(G){const h=G.hen;if(!h){if(--G.henIn<=0){G.hen={x:0,z:mid(G.cat
   if(h.go>VIEW+450){G.hen=null;G.henIn=G.L.waves[G.wave]?.boss?170:420}}
 // Sacks of seed drop from the rafters, and a new one follows when one has been eaten
 function sackStep(G){const W=G.L.waves[G.wave];for(const s of G.sacks){s.f++;if(s.y>0){s.y=Math.max(0,s.y-9);if(!s.y)say(G,'thud')}if(s.st==='gone'&&s.f>90&&G.love<LOVE){s.st='full';s.f=0;s.y=420;s.x=W.x+[-230,0,230][Math.floor(G.rand()*3)]+G.rand()*60-30;s.z=36+G.rand()*60}}}
+// ---------- Holes that lead to another room ----------
+const doorsIn=G=>(G.L.doors||[]).filter(d=>roomOf(G.L,d.x)===G.room);
+// They open when there is nobody left to fight in this room, and nobody who has been woken up
+const awake=f=>!['nap','dizzy','caught','flee'].includes(f.st);
+const doorsOpen=G=>!G.locked&&!G.over&&!!G.L.doors&&roomOf(G.L,G.L.waves[G.wave]?.x)!==G.room&&!G.foes.some(awake);
+const HOLE=46,DARK=18;
+function doorStep(G,I){const c=G.cat;if(!I.up)c.fresh=1;if(!doorsOpen(G)||c.y>0||['down','hurt'].includes(c.st))return;
+  for(const d of doorsIn(G)){if(Math.abs(d.x-c.x)>HOLE||(d.floor?Math.abs(d.z*DEPTH/130-c.z)>24:c.z>10||!I.up||!c.fresh))continue;G.door={d,f:0};say(G,'hole');return}}
+// The screen goes dark, and Dot is somewhere else
+function passStep(G){const{d}=G.door,c=G.cat;if(++G.door.f===DARK){if(!G.been.includes(d.x))G.been.push(d.x);Object.assign(c,{x:d.to,z:d.on?DEPTH/2:4,vx:0,vy:0,y:d.floor?260:0,run:0,combo:0,queue:[],fresh:0});start(c,d.floor?'jump':'idle');G.room=roomOf(G.L,d.to);G.cam=camIn(G.L,G.room,c.x-VIEW*.42);
+    // Whoever is asleep in here was asleep the last time, too
+    G.foes=G.naps.filter(n=>!n.f?.gone&&n.f?.st!=='caught'&&roomOf(G.L,n.x)===G.room).map(n=>n.f={id:G.next++,k:n.k,x:n.x,z:n.z*DEPTH/130,y:0,vx:0,vy:0,face:-1,hp:FOES[n.k].hp,top:FOES[n.k].hp,st:'nap',f:0,cool:60,off:n.x,shake:0});say(G,'room',{n:G.room,d})}
+  if(G.door.f>=DARK*2)G.door=null}
 const ponder=(G,n)=>{G.think={n,page:0,f:0};say(G,'think',{n,page:0})};
 // Pipes hiss, and then steam bursts out. It hurts everybody
 const HISS=190,BURST=235,PUFF=290,steamAt=(G,s)=>{const f=(G.t+s.o)%PUFF;return f<HISS?0:f<BURST?1:2};
@@ -142,13 +162,13 @@ function steamStep(G){for(const s of G.steam){const k=steamAt(G,s);if(k<2){s.hit
   for(const f of G.foes)if(!s.hit.includes(f.id)&&!under(f)&&!['caught','dizzy','fall','flee'].includes(f.st)&&Math.abs(f.x-s.x)<38&&Math.abs(f.z-s.z)<24){s.hit.push(f.id);harm(G,f,8,Math.sign(f.x-s.x||1)*5,1)}}}
 // Dot stops to think. A press turns the page, and so does waiting
 function thinkStep(G,I){const k=G.think;k.f++;if(k.f>25&&(I.presses?I.presses.length:I.swipe||I.pounce||I.jump||I.net)||k.f>THINK_TIME){k.f=0;if(++k.page>=G.L.pages[k.n]){G.think=null;G.cat.queue=[];say(G,'thought')}else say(G,'think',{n:k.n,page:k.page})}}
-function stepFight(G,I={}){G.t++;if(G.think){thinkStep(G,I);return}if(G.stop>0){G.stop--;if(!G.over){remember(G.cat,I);if(!['down','hurt'].includes(G.cat.st))steer(G.cat,pushX(I))}return}
+function stepFight(G,I={}){G.t++;if(G.think){thinkStep(G,I);return}if(G.door){passStep(G);return}if(G.stop>0){G.stop--;if(!G.over){remember(G.cat,I);if(!['down','hurt'].includes(G.cat.st))steer(G.cat,pushX(I))}return}
   catStep(G,G.over?{}:I);for(const f of G.foes)foeStep(G,f);G.foes=G.foes.filter(f=>!f.gone);
-  const W=G.L.waves[G.wave];sackStep(G);steamStep(G);if(G.boss)G.L.boss.step(G);
-  if(!G.locked){const to=mid(G.cat.x-VIEW*.42,G.cam,G.L.length-VIEW);G.cam+=(to-G.cam)*.12;if(W&&G.cat.x>=W.x-VIEW*.08){G.locked=true;W.foes.forEach(([k,s,hat],i)=>spawn(G,k,s,W.lazy,i,hat));if(W.boss&&G.L.boss)G.boss=G.L.boss.make(G);G.more=0;G.henIn=W.hen?200:W.boss===1?120:1e9;if(W.boss===1)G.sacks=[[250,40],[690,88]].map(([x,z])=>({x:W.x-480+x,z,y:420,st:'full',f:0}));say(G,'wave',{n:G.wave});if(W.think!==undefined&&!G.thought.includes(W.think)){G.thought.push(W.think);ponder(G,W.think)}}}
-  else{const to=mid(W.x-VIEW/2,0,G.L.length-VIEW);G.cam+=(to-G.cam)*.06;const left=G.foes.filter(f=>!out(f)).length,group=W.boss?G.love<LOVE&&left<1&&G.t%240===0&&G.more<6?[[G.more%2?'mouse':'spider',1],['ant',-1]]:null:left<=1&&W.more?.[G.more];
+  doorStep(G,I);const W=G.L.waves[G.wave];sackStep(G);steamStep(G);if(G.boss)G.L.boss.step(G);
+  if(!G.locked){const here=G.L.rooms,to=camIn(G.L,G.room,here?G.cat.x-VIEW*.42:Math.max(G.cam,G.cat.x-VIEW*.42));G.cam+=(to-G.cam)*.12;if(here&&doorsOpen(G)&&G.t%105===0)say(G,'thump');if(W&&roomOf(G.L,W.x)===G.room&&G.cat.x>=W.x-VIEW*.08){G.locked=true;W.foes.forEach(([k,s,hat],i)=>spawn(G,k,s,W.lazy,i,hat));if(W.boss&&G.L.boss)G.boss=G.L.boss.make(G);G.more=0;G.henIn=W.hen?200:W.boss===1?120:1e9;if(W.boss===1)G.sacks=[[250,40],[690,88]].map(([x,z])=>({x:W.x-480+x,z,y:420,st:'full',f:0}));say(G,'wave',{n:G.wave});if(W.think!==undefined&&!G.thought.includes(W.think)){G.thought.push(W.think);ponder(G,W.think)}}}
+  else{const to=camIn(G.L,G.room,W.x-VIEW/2);G.cam+=(to-G.cam)*.06;const left=G.foes.filter(f=>!out(f)).length,group=W.boss?G.love<LOVE&&left<1&&G.t%240===0&&G.more<(W.helpers??6)?[[G.more%2?'mouse':'spider',1],['ant',-1]]:null:left<=1&&W.more?.[G.more];
     if(group&&!G.over){G.more++;group.forEach(([k,s,hat],i)=>spawn(G,k,s,0,i,hat));say(G,'rush')}
-    if(!G.over&&!G.foes.length&&(!W.boss||G.love>=LOVE&&(!G.boss||G.boss.st==='end'&&!G.think))){G.wave++;G.mark={wave:G.wave,had:G.caught.length};G.locked=false;G.henIn=1e9;if(G.wave>=G.L.waves.length){G.over='won';say(G,'won')}else say(G,'go')}}
+    if(!G.over&&!G.foes.length&&(!W.boss||G.love>=LOVE&&(!G.boss||G.boss.st==='end'&&!G.think))){G.wave++;G.mark={wave:G.wave,had:G.caught.length};G.locked=false;G.henIn=1e9;if(G.wave>=G.L.waves.length){G.over='won';say(G,'won')}else say(G,doorsOpen(G)?'fork':'go',{n:G.room})}}
   // Bessie finishes her walk even when the last rodent is caught
   if(G.hen||G.locked&&(W.hen||W.boss===1))henStep(G);
   if(G.over)G.ended++}

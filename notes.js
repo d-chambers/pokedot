@@ -7,7 +7,8 @@ const NEW_NAMES={Betsy:'Bessie','The Mouse Queen':'The mouse chef'};
 // Always read before writing: another tab, or a page that the Back button brought back, may hold older notes
 function readNotes(){let t;try{t=localStorage.getItem(NOTES_AT)}catch{return}let o=null;
   // Notes and scripts about somebody who has got a new name move along
-  try{o=JSON.parse(t,(k,v)=>k==='who'&&NEW_NAMES[v]||v);const n=o?.notes;for(const[a,b]of[['betsy','bessie'],['the-mouse-queen','the-mouse-chef']]){const was='character:'+a,is='character:'+b;if(n?.[was]){n[is]=n[is]?.text?{...n[is],text:n[was].text+'\n'+n[is].text}:n[was];delete n[was]}}}catch{}if(!notesLost)jotted={notes:own(o?.notes,x=>typeof x.text==='string'),scripts:own(o?.scripts,x=>isLines(x.lines)&&isLines(x.was))}}
+  try{o=JSON.parse(t,(k,v)=>k==='who'&&NEW_NAMES[v]||v);const n=o?.notes;for(const[a,b]of[['betsy','bessie'],['the-mouse-queen','the-mouse-chef']]){const was='character:'+a,is='character:'+b;if(n?.[was]){n[is]=n[is]?.text?{...n[is],text:n[was].text+'\n'+n[is].text}:n[was];delete n[was]}}}catch{}// Royal's scene has been made, so it has a name of its own now
+  if(!notesLost){for(const key of['notes','scripts']){const q=o?.[key],[was,is]=key==='notes'?['scene:after-royal','scene:royal']:['after-royal','royal'];if(q?.[was]&&!q[is]){q[is]=q[was];delete q[was]}}jotted={notes:own(o?.notes,x=>typeof x.text==='string'),scripts:own(o?.scripts,x=>isLines(x.lines)&&isLines(x.was))}}}
 // notesLost: this browser refused to keep them, so they only live on this page
 let notesLost=false;const keepAll=()=>{try{localStorage.setItem(NOTES_AT,JSON.stringify(jotted));notesLost=false}catch{notesLost=true}};
 readNotes();const keepNote=(id,text)=>{readNotes();if(text.trim())jotted.notes[id]={text,commit:COMMIT};else delete jotted.notes[id];keepAll()};

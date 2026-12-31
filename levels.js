@@ -1,5 +1,5 @@
-// The crawl space and Grandpa's Shop: their fights, hazards and bosses. Only rules, like fight.js, so they also run in Node.
-// A foe is [kind, side it comes from, 1 if it wears a thimble helmet]. crates: [x, z, what is inside]. G.love counts how far Dot has got with a boss.
+// The crawl space, Grandpa's Shop and Royal's tunnels: their fights, hazards and bosses. Only rules, like fight.js, so they also run in Node.
+// A foe is [kind, side it comes from, 1 if it wears a thimble helmet, or 2 if it goes to Royal's gym]. crates: [x, z, what is inside]. G.love counts how far Dot has got with a boss.
 "use strict";
 const rush=(G,group)=>{group.forEach(([k,s,hat],i)=>spawn(G,k,s,0,i,hat));say(G,'rush')};
 // Once their boss gives up, so do the others
@@ -71,3 +71,53 @@ waves:[
 {x:4100,foes:[['rat',1,1],['rat',-1,1]],more:[[['hamster',1],['ant',-1],['spider',1]],[['big',1],['ant',-1]]]},
 {x:4900,foes:[['mouse',1]],boss:'carpenter',think:1}],
 rushes:[[['mouse',1],['ant',-1]],[['spider',1],['rat',-1,1]]]};
+
+// ---------- Royal ----------
+// It is a workout to him. Set 1: he throws dumbbells. Set 2: he charges. After each set he has to rest, and hits count as reps. Then he lifts a barbell that is too heavy, and Dot has to help him with it
+const REPS=4,FLY=46,SPOT=120;
+const bump=(G,x,z,rx,rz,dmg,high)=>{const c=G.cat;if(Math.abs(c.x-x)<rx&&Math.abs(c.z-z)<rz&&c.y<high)return wound(G,dmg,x)};
+const ROYAL_RULES={
+make:G=>({k:'royal',st:'walk',f:0,x:G.L.waves[G.wave].x+300,z:64,face:-1,vx:0,wait:70,reps:0,left:3,bells:[],hit:0,shake:0,lift:0}),
+strike(G,c,m){const b=G.boss;if(!inReach(b,c,m)||['hurt','end','water'].includes(b.st)||c.hit.includes('boss'))return;c.hit.push('boss');
+  if(b.pin){b.lift+=9;say(G,'tug',{x:b.x,z:b.z,y:70});return}
+  b.shake=8;if(b.st!=='stuck'){say(G,'block',{x:b.x,z:b.z,y:120});return}
+  b.reps++;G.stop=4;b.x+=c.face*5;say(G,'hit',{x:b.x,z:b.z,y:60,big:b.reps===REPS});say(G,'rep',{x:b.x,z:b.z,y:140,n:b.reps});
+  if(b.reps===REPS){b.reps=0;b.hit=0;b.st='hurt';b.f=0;b.vx=c.face*6;G.love++;say(G,'set',{n:G.love})}},
+step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;if(b.shake>0)b.shake--;const dx=c.x-b.x,dz=c.z-b.z,L=G.cam+80,R=G.cam+VIEW-80,set=st=>{b.st=st;b.f=0},to=(x,z,s)=>{const ax=x-b.x,az=z-b.z,d=Math.hypot(ax,az);if(d>s){b.x+=ax/d*s;b.z+=az/d*s;return}return true},W=G.L.waves[G.wave];
+  for(const q of b.bells){q.f++;if(q.roll){q.x+=q.roll;if(bump(G,q.x,q.z,38,20,7,34))q.gone=1;if(q.x<G.cam-80||q.x>G.cam+VIEW+80)q.gone=1}else if(q.f===FLY){say(G,'clang',{x:q.tx,z:q.z,y:0});if(bump(G,q.tx,q.z,56,24,8,50))b.hit=1}else if(q.f>FLY+40)q.gone=1}
+  b.bells=b.bells.filter(q=>!q.gone);if(b.st==='end')return;
+  if(b.st==='hurt'){b.vx*=.9;b.x+=b.vx;if(b.f>56){if(G.love===1){set('walk');b.wait=50;b.left=2;rush(G,G.L.rushes[0])}else{set('water');G.bowls.push({x:W.x-150,z:78});say(G,'water')}}}
+  else if(b.st==='water'){b.face=Math.sign(dx)||1;if(b.f>250){set('lift');rush(G,G.L.rushes[1]);say(G,'heavy')}}
+  // The barbell. A plate rolls off every time he pushes it up, and then he is stuck under it
+  else if(b.st==='lift'){if(b.up===undefined){if(to(W.x,DEPTH*.45,3)){b.up=0;b.f=0}}else{b.face=1;if(b.f%80===40){b.up++;const s=Math.sign(dx)||1;b.bells.push({roll:s*5.4,x:b.x+s*60,z:c.z,f:0});say(G,'plate')}if(b.up>=4&&b.f%80===79){b.pin=1;set('stuck');say(G,'pinned',{x:b.x,z:b.z,y:120})}}}
+  else if(b.pin){b.lift=Math.max(0,b.lift+(Math.abs(dx)<96&&Math.abs(dz)<24&&c.y<=0?.8:-.15));if(b.lift>=SPOT){G.love=LOVE;b.pin=0;set('end');b.bells=[];giveUp(G)}}
+  else if(b.st==='stuck'){if(b.f>(b.hit?110:175)){set('walk');b.hit=0;b.wait=40;b.left=G.love?2:3;say(G,'free')}}
+  // Set 1: keeps his distance and throws
+  else if(b.st==='walk'&&!G.love){b.face=Math.sign(dx)||1;let s=dx>0?-1:1;if(c.x+s*300<L||c.x+s*300>R)s=-s;to(mid(c.x+s*320,L,R),64/130*DEPTH,2.6);if(b.f>b.wait&&Math.abs(dx)>170)set('wind')}
+  // Set 2: goes to the far side, lines up, and charges
+  else if(b.st==='walk'){const x=dx>0?L:R,there=to(x,mid(c.z,8,DEPTH-8),4.6);b.face=there?Math.sign(dx)||1:Math.sign(x-b.x)||1;if(there&&b.f>b.wait){set('wind');say(G,'warn',{x:b.x,z:b.z,y:120})}}
+  else if(b.st==='wind'){b.face=Math.sign(dx)||1;if(b.f>=(G.love?48:b.quick?24:42)){if(G.love)set('charge');else{set('hit');b.left--;b.bells.push({x:b.x+b.face*30,z0:b.z,tx:mid(c.x+c.vx*18,G.cam+40,G.cam+VIEW-40),z:c.z,f:0});say(G,'throw')}}}
+  else if(b.st==='hit'){if(b.f>16){b.quick=b.left>0;set(b.quick?'wind':'stuck');if(!b.quick)say(G,'puff',{x:b.x,z:b.z,y:130})}}
+  else if(b.st==='charge'){b.x+=b.face*11.5;if(bump(G,b.x,b.z,54,24,11,56))b.hit=1;for(const f of G.foes)if(!under(f)&&!['caught','dizzy','fall','flee'].includes(f.st)&&Math.abs(f.x-b.x)<54&&Math.abs(f.z-b.z)<24)harm(G,f,10,b.face*6,1);
+    if(b.face<0?b.x<=L:b.x>=R){say(G,'wham',{x:b.x,z:b.z,y:40});if(--b.left>0){set('walk');b.wait=30}else{set('stuck');say(G,'puff',{x:b.x,z:b.z,y:130})}}}
+  b.x=mid(b.x,G.cam+60,G.cam+VIEW-60);b.z=mid(b.z,8,DEPTH-8)}};
+
+// rooms: from where to where. doors: holes in the back wall at x, or in the floor. to = where Dot comes out, on = it leads on, n = what the sign says. naps: rodents who are fast asleep
+STAGES.royal={length:18000,pages:[3,4,2],outro:2,boss:ROYAL_RULES,
+rooms:[[0,2000],[2400,4500],[4900,7100],[7500,9500],[9900,11900],[13000,14000],[15000,16000],[17000,18000]],
+doors:[{x:1700,z:70,floor:1,to:2560,on:1},
+{x:3960,to:13500,n:'SNACKS'},{x:4260,to:5020,on:1,n:'LEG DAY'},{x:13500,to:3960},
+{x:6240,to:15500,n:'NAP ROOM'},{x:6530,to:3720,n:'SHORTCUT'},{x:6820,to:7620,on:1,n:'STAIRS'},{x:15500,to:6240},
+{x:8860,to:17500,n:'WINNERS'},{x:9180,to:10020,on:1,n:'NOT THE GYM'},{x:17500,to:8860}],
+naps:[[15240,56,'hamster'],[15760,84,'guinea']],
+bowls:[[3420,90],[5960,36],[8560,90],[13250,70],[10220,100],[11500,30]],
+crates:[[1180,100,'milk'],[3000,30,''],[5300,100,'milk'],[7900,34,'milk'],[13760,40,'milk'],[17240,60,'milk'],[17780,90,'']],
+waves:[
+{x:760,foes:[['mouse',1],['ant',1]],more:[[['gerbil',1]]]},
+{x:3000,foes:[['gerbil',1],['mouse',-1]],more:[[['ant',1],['ant',-1]]],think:0},
+{x:3700,foes:[['guinea',1]],more:[[['spider',-1],['gerbil',1]]]},
+{x:5500,foes:[['molerat',1],['ant',-1]],more:[[['mouse',1,2],['spider',1]]]},
+{x:6300,foes:[['hamster',1,2]],more:[[['centi',-1],['ant',1]]]},
+{x:8300,foes:[['rat',1,2],['gerbil',-1,2]],more:[[['guinea',1,2],['ant',-1]],[['spider',1],['molerat',-1]]]},
+{x:10900,foes:[['mouse',1,2]],boss:'royal',think:1,helpers:3}],
+rushes:[[['gerbil',1,2]],[['ant',1],['ant',-1]]]};

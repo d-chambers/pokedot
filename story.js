@@ -35,6 +35,19 @@ carpenter:{n:'Somebody with a chisel',next:'index.html?home',where:'shop',lines:
 {k:'c7',who:'Carpenter',s:'And the first thing I’m building is a chair, just for you. Have a seat!',cam:[540,320,1.1],rat:{point:1}},
 {k:'e6',who:'Polkadot',s:'Thank you. I think I’ll stand.',cam:[470,330,1.2],rat:{},dot:{aF:[.7,28]},crash:1.75,hold:1.6},
 {k:'e7',who:'Polkadot',s:'And take that with you. Grandpa’s thumb can’t take any more chiseling.',cam:[560,350,1.35],rat:{},dot:{aF:[-.4,42]},crash:-1,hold:2.2}]},
+// After Royal's Rabbit House. Plato was a wrestler, or so they say
+royal:{n:'Nobody skips leg day',next:'index.html?home',where:'gym',lines:[
+{k:'r1',who:'Royal',s:'Bro. BRO. Nobody has ever beaten me.',cam:[640,300,1.35],roy:{}},
+{k:'g1',who:'Polkadot',s:'Nobody?',cam:[350,300,1.7],roy:{},dot:{aF:[-.3,32]}},
+{k:'r2',who:'Royal',s:'Nobody! And you’re a bit... flabby.',cam:[480,320,1.2],roy:{st:'wind'}},
+{k:'g2',who:'Polkadot',s:'I prefer “philosophical”.',cam:[340,300,1.8],roy:{},dot:{aF:[-.8,30]}},
+{k:'r3',who:'Royal',s:'What’s your secret? How do you train?',cam:[640,300,1.35],roy:{st:'puff'}},
+{k:'g3',who:'Polkadot',s:'I nap.',cam:[340,305,1.85],roy:{st:'puff'},dot:{happy:1}},
+{k:'r4',who:'Royal',s:'Rest day. EVERY day. Bro, that’s genius!',cam:[640,290,1.35],roy:{st:'press'}},
+{k:'g4',who:'Polkadot',s:'They say Plato was a wrestler, you know.',cam:[450,310,1.2],roy:{},dot:{aF:[-1.1,38]}},
+{k:'r5',who:'Royal',s:'Plato LIFTS?',cam:[665,300,1.6],roy:{st:'hit'}},
+{k:'g5',who:'Polkadot',s:'I’m building a city for rodents. They could use somebody to train them.',cam:[520,280,1],roy:{dir:1},dot:{aF:[-.2,44]}},
+{k:'r6',who:'Royal',s:'I’m in, bro. But nobody skips leg day.',cam:[600,295,1.25],roy:{st:'press'},hold:2.2}]},
 // After Ted's Place. The two possums are only called by what they are
 buck:{n:'One cat’s junk',next:'index.html?home',where:'junk',lines:[
 {k:'b1',who:'Cousin Buck',s:'You did it, cousin! You whupped ’em both!',cam:[400,350,1.4],buck:1},

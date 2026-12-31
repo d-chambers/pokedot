@@ -21,15 +21,15 @@ function wall(c,cam){
 const at=(x,z,y=0)=>[x-G.cam,FLOOR+z-y],near=z=>.92+z/130*.16;
 function shadow(x,z,w,y=0){const[X,Y]=at(x,z);el(cx,X,Y,w*(1-Math.min(.5,y/200)),w*.26,'#2b1d3340',null)}
 const alarm=(x,y)=>{cx.fillStyle='#ffc933';cx.strokeStyle=INK;cx.lineWidth=6;cx.font='800 40px Grandstander,sans-serif';cx.textAlign='center';cx.strokeText('!',x,y);cx.fillText('!',x,y)};
-function drawFoe(f,t){const F=FOES[f.k],[x,y]=at(f.x,f.z,f.y),k=F.size*near(f.z),sh=f.shake>0&&!still.matches?Math.sin(f.f*2.4)*3:0;cx.save();cx.translate(x+sh,y);
+function drawFoe(f,t){const F=FOES[f.k],[x,y]=at(f.x,f.z,f.y),k=F.size*near(f.z)*(f.fit?1.12:1),sh=f.shake>0&&!still.matches?Math.sin(f.f*2.4)*3:0;cx.save();cx.translate(x+sh,y);
   // A tunneling mole rat is only a moving hill
   if(under(f)){mound(cx,sh,0,k,f.st==='wind'?Math.sin(f.f*1.9)*4:0);cx.restore();if(f.st==='wind')alarm(x,y-54);return}
   if(f.st==='caught'){const s=1-f.f/26;cx.translate(0,-f.f*1.5);cx.scale(Math.max(.05,s),Math.max(.05,s))}
   cx.scale(k*f.face,k);if(f.st==='wind'){const q=Math.min(1,f.f/F.windup);cx.scale(1+q*.14,1-q*.24);cx.translate(-q*7,0)}if(f.st==='lunge'){cx.scale(1.18,.92);cx.rotate(-.1)}if(f.st==='fall'&&f.y>0)cx.rotate(-.5);if(f.st==='dizzy')cx.rotate(wave(t,5,.09));
   if(F.roll&&!F.bug&&f.st==='lunge'&&!still.matches){cx.translate(0,-24);cx.rotate(f.f*.42);cx.translate(0,24)}
-  if(F.bug){if(f.st==='flee')cx.globalAlpha=Math.min(1,(46-f.f)/16);BUGS[f.k](cx,t+f.off,f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee',f.st==='wind')}else drawRodent(cx,f.k,{t:t+f.off,hat:f.hat?'thimble':'',walk:f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge',dizzy:f.st==='dizzy'||f.st==='hurt'||f.st==='fall'||f.st==='caught'});cx.restore();
+  if(F.bug){if(f.st==='flee')cx.globalAlpha=Math.min(1,(46-f.f)/16);BUGS[f.k](cx,t+f.off,f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee',f.st==='wind')}else drawRodent(cx,f.k,{t:t+f.off,hat:f.hat?'thimble':f.fit?'band':'',sleep:f.st==='nap',walk:f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge',dizzy:f.st==='dizzy'||f.st==='hurt'||f.st==='fall'||f.st==='caught'});cx.restore();
   if(f.st==='wind')alarm(x,y-F.h*k-16-(f.hat?22:0));
-  if(f.st!=='dizzy'&&!out(f)&&f.hp<F.hp){const w=46;rr(cx,x-w/2,y-F.h*k-14,w,9,4,'#fff8ea',INK,2.5);rr(cx,x-w/2+1.5,y-F.h*k-12.5,Math.max(1,(w-3)*f.hp/F.hp),6,3,'#e0435e',null)}
+  if(f.st!=='dizzy'&&!out(f)&&f.hp<f.top){const w=46;rr(cx,x-w/2,y-F.h*k-14,w,9,4,'#fff8ea',INK,2.5);rr(cx,x-w/2+1.5,y-F.h*k-12.5,Math.max(1,(w-3)*f.hp/f.top),6,3,'#e0435e',null)}
   // How long it stays dizzy
   if(f.st==='dizzy'){const q=1-f.f/DIZZY;if(q>.3||f.f%16<10)drawIcon(cx,'basket',x,y-F.h*k-34,.72);cx.beginPath();cx.arc(x,y-F.h*k-36,20,-Math.PI/2,-Math.PI/2+TAU*q);cx.strokeStyle=q<.3?'#e0435e':'#ffc933';cx.lineWidth=4;cx.stroke()}}
 // ---------- Seeds for Bessie, and what Dot knows about Bessie ----------
@@ -72,10 +72,12 @@ function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,-TOP*ink);c.save();if(s
   for(const b of bits){c.globalAlpha=mid(b.life/18,0,1);b.star?star(c,b.x-G.cam,b.y,b.r,b.col,INK,1.5):el(c,b.x-G.cam,b.y,b.r,b.r*.7,b.col,null);c.globalAlpha=1}
   for(const p of pops){const s=Math.min(1,p.age/5)*(p.big?1.25:1);c.save();c.translate(p.x-G.cam,p.y-p.age*.7);c.rotate(p.a);c.scale(s,s);c.globalAlpha=mid((44-p.age)/12,0,1);c.font='800 32px Grandstander,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=8;c.strokeText(p.m,0,0);c.fillStyle=p.col;c.fillText(p.m,0,0);c.restore()}
   c.restore();
+  // Through a hole
+  if(G.door){c.fillStyle=`rgba(21,15,36,${Math.min(1,1.25-Math.abs(G.door.f-DARK)/DARK)})`;c.fillRect(0,TOP,VIEW,EDGE-TOP)}
   if(G.L.waves[G.wave]?.boss&&G.locked||G.love>=LOVE)for(let i=0;i<LOVE;i++){const f=LV==='coop'?loveHeart:(c,x,y,s,full)=>star(c,x,y,17*s,full?'#ffc933':'#fff8ea55',INK,4);small()?f(c,VIEW/2-62+i*62,496,1.7,i<G.love):f(c,Math.max(572,VIEW*.6)+i*42,TOP+38,1.15,i<G.love)}
   if(G.think){drawThink(c,t);return}
   if(remark&&mode==='play')drawRemark(c);
-  if(!G.locked&&!G.over&&G.wave>0&&mode==='play'&&Math.floor(t*2.4)%2){c.save();c.translate(VIEW-92,250);poly(c,[[-46,-17],[8,-17],[8,-38],[56,0],[8,38],[8,17],[-46,17]],'#ffc933',INK,5);c.fillStyle=INK;c.font='800 26px Grandstander,sans-serif';c.textAlign='center';c.fillText('GO',-10,9);c.restore()}}
+  if(!G.locked&&!G.over&&G.wave>0&&!doorsOpen(G)&&mode==='play'&&Math.floor(t*2.4)%2){c.save();c.translate(VIEW-92,250);poly(c,[[-46,-17],[8,-17],[8,-38],[56,0],[8,38],[8,17],[-46,17]],'#ffc933',INK,5);c.fillStyle=INK;c.font='800 26px Grandstander,sans-serif';c.textAlign='center';c.fillText('GO',-10,9);c.restore()}}
 
 // ---------- Sound ----------
 // All sound goes through the speaker, so turning it off silences what has already started. Pausing freezes the whole sound clock

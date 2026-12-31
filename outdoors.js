@@ -13,6 +13,10 @@ function drawCoop(c,x,y,o={}){c.save();c.translate(x,y);rr(c,-118,-150,236,140,4
   if(o.studio){c.save();c.translate(0,-184);c.rotate(-.05);rr(c,-78,-20,156,36,5,'#fff8ea',INK,4);c.fillStyle='#e0435e';c.font='800 19px Grandstander,sans-serif';c.textAlign='center';c.fillText('ART STUDIO',0,-1);c.fillStyle=INK;c.font='800 11px Grandstander,sans-serif';c.fillText('opening soon!',0,11);c.restore()}
   // Somebody small is watching from the doorway
   if(o.eyes)for(const[a,b]of[[-12,-52],[8,-34]])if(((o.t||0)+a)%2.3>.15)for(const d of[-4,4])el(c,a+d,b,2.6,3,'#ffe79a',null);c.restore()}
+// Royal's pen: wire, a small house, a heating lamp and a hole. It stands on y=0, about 260 wide
+function rabbitPen(c,t){rr(c,-136,-14,272,24,4,'#b9bcc2',INK,4);rr(c,-104,-84,92,74,4,'#c98d4c',INK,4);poly(c,[[-116,-82],[-98,-110],[-18,-110],[0,-82]],'#a5533f',INK,4);curve(c,'M-84-10V-38A26 26 0 0 1-32-38V-10Z','#3a2a2c',INK,3.5);
+  curve(c,'M52-10L30-86H74L96-10Z','#ff8a3d44',null);curve(c,'M52-128V-100',null,INK,4);curve(c,'M28-82Q30-102 52-102T76-82Z','#e0435e',INK,3.5);el(c,56,-4,34,8,'#1d1420',INK,3.5);const up=Math.max(0,wave(t,.9,1));for(const k of[-7,7])el(c,56+k,-8-up*13,4.6,13*up+.5,'#7d6152',INK,2.6);
+  c.strokeStyle='#8b98a6bb';c.lineWidth=2;c.beginPath();for(let x=-136;x<136;x+=16){c.moveTo(x,-128);c.lineTo(Math.min(136,x+124),-128+Math.min(124,136-x));c.moveTo(-x,-128);c.lineTo(Math.max(-136,-x-124),-128+Math.min(124,136-x))}c.stroke();curve(c,'M-136-128H136',null,INK,6);for(const x of[-136,0,136])rr(c,x-5,-138,10,146,4,'#a9b6c2',INK,3.5)}
 // Millie's place, drawn after a real house: white boards, a dark green roof, a red door on the porch, and big spruces beside it.
 // It stands on y=0, about 250 wide. The hatch to the crawl space is under the gable, and somebody in there is blinking
 function spruce(c,x,h){rr(c,x-6,-16,12,18,2,'#6b4a35',INK,3.5);for(let i=0;i<4;i++){const y=-12-i*h*.21,w=h*(.3-i*.055),d=h*.34;curve(c,`M${x} ${y-d}L${x+w} ${y}Q${x+w*.6} ${y+7} ${x+w*.34} ${y}Q${x} ${y+9} ${x-w*.34} ${y}Q${x-w*.6} ${y+7} ${x-w} ${y}Z`,i%2?'#3f6b46':'#356040',INK,4)}}

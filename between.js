@@ -63,7 +63,12 @@ function junkScene(c,b,i,k,t,talk){yard(c,t);c.save();c.translate(0,-UP);const w
   const one=(who,x,y,now,before,name,z)=>{const up=now==='up'?before==='up'?1:smooth(part(k,.05,.45)):0,mine=b.who===name?talk:0;el(c,x,y+3,58,10,'#2b1d3344',null);if(up<.5)pageAt(c,x,y-mine*2,z,c=>{c.scale(-1,1);possumBoss(who)(c,'end',t);if(now==='peek'&&k>.15){el(c,59,-23,6.5,7,'#fff',INK,2.6);el(c,60,-23,3,4,INK,null)}});else pageAt(c,x,y-mine*4+(1-up)*30,z,c=>{c.scale(-1,1);possumBoss(who)(c,'idle',t)})};
   one('muscle',846,474,b.pal,was.pal,'The other possum',1.02);one('leader',650,484,b.lead,was.lead,'Possum',1.12);c.restore();
   const g=c.createRadialGradient(520,280,300,520,280,820);g.addColorStop(0,'#3a1f4400');g.addColorStop(1,'#3a1f4488');c.fillStyle=g;flood(c)}
-const BACKDROPS={crawl:crawlScene,shop:shopScene,junk:junkScene};
+// ---------- Royal's gym ----------
+function gymScene(c,b,i,k,t,talk){c.save();c.translate(-SIDE,0);royalWall(c,10420-SIDE,GYM,[],t);c.restore();c.save();c.translate(0,-UP);
+  // His class. They have all been hiding from leg day
+  for(const[x,y,s,z,o]of[[836,418,'gerbil',1.15,0],[914,436,'guinea',1.35,.9],[800,456,'mouse',1.2,1.8]]){const up=Math.max(0,wave(t*1.1+o,3,14));el(c,x,y+3,38*z,7,'#2b1d3344',null);pageAt(c,x,y,z,c=>{c.scale(-1,1);drawRodent(c,s,{t:t+o,hat:'band'});at0(c,20,-64-up,0,.62,c=>{rr(c,-24,-3,48,6,2,'#c98a52');for(const q of[-26,26])el(c,q,0,12,11,'#b98a4f')})})}
+  standing(c,b,t,talk,[300,440]);el(c,650,443,56,10,'#2b1d3344',null);const R=b.roy||{};pageAt(c,650,440-(b.who==='Royal'?talk*4:0),1.42,c=>{c.scale(R.dir||-1,1);upright(c,R.st==='press'?{...ROYAL,arm:44}:ROYAL,R.st==='wind'&&k>b.d*.75?'idle':R.st||'idle',t)});c.restore()}
+const BACKDROPS={gym:gymScene,crawl:crawlScene,shop:shopScene,junk:junkScene};
 function draw(t){const i=Math.max(0,BEATS.findLastIndex(b=>t>=b.t)),b=BEATS[i],k=t-b.t,was=BEATS[Math.max(0,i-1)].cam,m=smooth(part(k,-.1,.6)),[x,y,z]=b.cam.map((v,n)=>blend(was[n],v,m)),drift=1+Math.max(0,k)*.006,Z=z*drift,talk=(+b.mouth[Math.floor(k*20)]||0)/9;
   wholeStage(cx,ink);setView(960+SIDE*2);cx.save();const w=480/Z,X=Math.max(w,Math.min(960-w,x)),h=270/Z,Y=Math.max(h,Math.min(540-h,y));cx.translate(480,270);cx.scale(Z,Z);cx.translate(-X,-Y);BACKDROPS[TALE.where](cx,b,i,Math.max(0,k),t,still.matches?0:talk);cx.restore();
   const dark=Math.max(1-part(t,0,FADE),part(t,END-FADE,END));if(dark>0){cx.fillStyle=`rgba(21,15,36,${dark})`;flood(cx)}}

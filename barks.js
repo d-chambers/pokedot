@@ -5,6 +5,7 @@ const BARKS={
 coop:['Mmm. It smells like feathers in here.','Knock knock. Anybody need a job?'],
 crawl:['Nobody ever dusts down here.','Good thing I can see in the dark.'],
 shop:['Sawdust. I love sawdust. It’s like sand, but fancier.','Nobody touch the saw.'],
+royal:['One concrete slab, and a hole. Very minimalist.','Something down there smells like carrots.'],
 again:['Where was I?','That nap was exactly what I needed.'],
 caught:['Off to school with you!','You’ll thank me later.','Welcome to Utopia!','You look like a baker to me.','Mind your tail.','Don’t worry, there’s cheese.'],
 flee:['And stay out!','Go on, tell your friends.','Bugs. No manners at all.','Yuck. I am not eating that.'],
@@ -19,10 +20,10 @@ crate:['Sorry, Grandpa!','I meant to do that.'],
 tool:['Grandpa’s been looking for this!','This will come in handy.'],
 glue:['Eww. Sticky paws.','Who left glue on the floor?'],
 idle:['I’m not napping. I’m thinking.','I could nap right here.','Any time now.','Is it dinner yet?'],
-hamster:['Look at those cheeks!'],spider:['Eight legs, and not one shoe.'],centi:['Imagine buying socks for that.'],big:['That’s not a spider. That’s a dog!'],snake:['That is one very long worm.']
+hamster:['Look at those cheeks!'],gerbil:['That one is mostly legs.'],guinea:['Hello, potato.'],spider:['Eight legs, and not one shoe.'],centi:['Imagine buying socks for that.'],big:['That’s not a spider. That’s a dog!'],snake:['That is one very long worm.']
 };
 // How often a list is used when its moment comes. The rest are always used. Lists in FIRST matter more, so they wait less
-const OFTEN={caught:.65,flee:.4,ouch:.6,rush:.6,go:.7,crate:.4},FIRST=['coop','crawl','shop','again','low','tool','hamster','spider','centi','big','snake'],GAP=460,SOON=170,WORN=30;
+const OFTEN={caught:.65,flee:.4,ouch:.6,rush:.6,go:.7,crate:.4},FIRST=['coop','crawl','shop','royal','again','low','tool','hamster','gerbil','guinea','spider','centi','big','snake'],GAP=460,SOON=170,WORN=30;
 const newBarks=()=>({t:0,at:-999,still:0,hello:0,low:0,seen:{},last:{}});
 // ev = what just happened, busy = somebody else is talking. Gives {id,s} or null
 function barkStep(B,G,level,ev,busy,rand){B.t++;const c=G.cat;B.still=c.st==='idle'&&Math.abs(c.vx)<.2&&!G.think?B.still+1:0;if(c.hp>50)B.low=0;if(B.t<=60||G.think||G.over||c.hp<=0||busy)return null;

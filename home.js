@@ -25,7 +25,7 @@ function go(a){if(walk){if(a==='skip')walk.t=-1e9;return}if(a==='mute'){flipSoun
 $('choices').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)go(b.dataset.a)});
 // The signs and the places are the buttons here: left, top, right and bottom of each, and which mission it is. Grandpa stands in front of his shop, and is not a door
 const DOORS=[[20,100,478,350,0],[478,136,950,250,1],[772,250,950,350,1]];
-function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*(W+SIDE*2)-SIDE,y=(e.clientY-r.top)/r.height*H;return{x,door:DOORS.find(([a,b,c,d])=>x>a&&x<c&&y>b&&y<d)}}
+function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*(W+SIDE*2)-SIDE,y=(e.clientY-r.top)/r.height*H;return{x,door:DOORS.find(([a,b,c,d,i])=>MISSIONS[i]&&x>a&&x<c&&y>b&&y<d)}}
 cv.addEventListener('click',e=>{if(walk){walk.t=-1e9;return}const{x,door}=doorAt(e);if(at==='fork'){if(door)go('go'+door[4])}else if(at==='coop'&&x>580)go('utopia')});
 // The way under the mouse lights up, and so does the one a keyboard has reached: its button is there, but out of sight
 const light=m=>{if(!walk)look=m?m.side:0};
@@ -47,16 +47,16 @@ function utopiaScreen(c,t){c.fillStyle='#a8663f';flood(c,0,360);for(let x=-FAR+2
   for(let i=0;i<64;i++){const x=i*211%1600-FAR,y=374+i*67%160;curve(c,`M${x} ${y}l${14+i%3*6} ${i%2?-5:5}`,null,'#f3cf80',3)}
   S.rodents.slice(0,12).forEach((k,i)=>{const p=t*.4+i*1.9,go=still.matches?0:Math.sin(p),row=i%3,x=130+(i*197)%720+go*46,y=404+row*22,z=(k==='mouse'?.8:1)*(.85+row*.1);c.save();c.translate(x,y);el(c,0,1,32*z,6*z,'#2b1d3333',null);c.scale(z*(Math.cos(p)>0?1:-1),z);drawRodent(c,k,{t:t+i,walk:!still.matches&&Math.abs(go)<.9,hat:['straw','cap','chef','lamp','bow'][i%5]});c.restore()});
   // The bosses who joined
-  for(const[id,x,y,z,f]of[['crawl',250,512,1.05,tinyMouse],['shop',760,516,1.05,carpenter]])if(S.done.includes(id)){c.save();c.translate(x,y);el(c,0,1,34*z*(id==='crawl'?.5:1),6*z,'#2b1d3333',null);c.scale(id==='shop'?-z:z,z);f(c,'idle',t);c.restore()}}
+  for(const[id,x,y,z,f]of[['crawl',250,512,1.05,tinyMouse],['shop',760,516,1.05,carpenter],['royal',500,520,1.05,(c,st,t)=>CAST.royal.draw(c,t)]])if(S.done.includes(id)){c.save();c.translate(x,y);el(c,0,1,34*z*(id==='crawl'?.5:1),6*z,'#2b1d3333',null);c.scale(id==='shop'?-z:z,z);f(c,'idle',t);c.restore()}}
 function sign(c,x,y,side,m,hot,done,t){const z=hot?1.32:1.25+(walk?0:wave(t,2.4,.025));c.save();c.translate(x,y);c.scale(z,z);const p=[[0,-22],[176,-22],[204,0],[176,22],[0,22]].map(([a,b])=>[a*side,b]);poly(c,p,hot?'#ffc933':'#e6b87a',INK,5);c.fillStyle=INK;c.font='800 21px Grandstander,sans-serif';c.textAlign='center';c.fillText(m,92*side,7);if(done){el(c,176*side,-22,13,13,'#4f9a52',INK,3);curve(c,`M${176*side-6}-22l4 5 8-9`,null,'#fff',3.5)}c.restore()}
 // One road that splits in two. The chosen branch lights up
 const branch=side=>`M480 452C480 400 ${480+side*120} 410 ${480+side*200} 376Q${480+side*250} 360 ${480+side*(side<0?258:326)} 340`,road=(c,p,w,k)=>{c.save();c.lineCap='round';curve(c,p,null,k,w);c.restore()};
 function forkScreen(c,t){sky(c,'#6fb6dd','#fbe9c0');for(const[x,y,s]of[[180,70,.9],[620,50,.7],[850,96,1]])cloud(c,x+wave(t,.12,14),y,s);curve(c,'M-320 296Q-160 372 0 330Q200 270 480 318T960 300Q1120 286 1280 318V540H-320Z','#7fae48',INK,4);
-  curve(c,'M-320 404Q-160 446 0 420Q240 372 480 402T960 396Q1120 390 1280 410V540H-320Z','#93c353',null);const ways=['M480 570V452',branch(-1),branch(1)];for(const p of ways)road(c,p,58,INK);for(const p of ways)road(c,p,49,'#e8cf9c');if(look)road(c,branch(look),49,'#ffe9a8');
-  // Left: Millie's place, with the hatch to the crawl space. Right: Grandpa's Shop
-  c.save();c.translate(142,344);c.scale(1.16,1.16);millieHouse(c,t);c.restore();
+  curve(c,'M-320 404Q-160 446 0 420Q240 372 480 402T960 396Q1120 390 1280 410V540H-320Z','#93c353',null);const two=MISSIONS.length>1,ways=['M480 570V452',branch(-1),...two?[branch(1)]:[]];for(const p of ways)road(c,p,58,INK);for(const p of ways)road(c,p,49,'#e8cf9c');if(look)road(c,branch(look),49,'#ffe9a8');
+  // Left: Millie's place, with the hatch to the crawl space, or Royal's pen. Right: Grandpa's Shop
+  c.save();c.translate(142,344);if(two){c.scale(1.16,1.16);millieHouse(c,t)}else rabbitPen(c,t);c.restore();
   c.save();c.translate(808,342);rr(c,-104,-128,208,128,3,'#b98459',INK,5);for(let x=-78;x<104;x+=26)curve(c,`M${x}-126V-2`,null,'#96653f',3);poly(c,[[-126,-122],[0,-204],[126,-122]],'#7a4a3a',INK,5);rr(c,-40,-86,80,86,3,'#7c5236',INK,4);curve(c,'M0-86V0M-38-80L-2-6M38-80L2-6',null,INK,3);c.save();c.translate(0,-150);c.rotate(still.matches?0:t*.5);const q=[];for(let i=0;i<28;i++){const a=i*TAU/28;q.push([Math.cos(a)*(i%2?20:26),Math.sin(a)*(i%2?20:26)])}poly(c,q,'#dfe7ee',INK,3);el(c,0,0,5,5,'#7d8a97',INK,2);c.restore();rr(c,54,-96,32,30,3,'#ffdf94',INK,3.5);if((t*.8%1)<2)smoke(c,-70,-178,t);c.restore();
-  rr(c,472,116,16,260,4,'#8b5a37',INK,4);sign(c,480,160,-1,MISSIONS[0].n,look===-1,isDone(MISSIONS[0]),t);sign(c,480,216,1,MISSIONS[1].n,look===1,isDone(MISSIONS[1]),t+1.3);
+  rr(c,472,116,16,260,4,'#8b5a37',INK,4);sign(c,480,160,-1,MISSIONS[0].n,look===-1,isDone(MISSIONS[0]),t);if(two)sign(c,480,216,1,MISSIONS[1].n,look===1,isDone(MISSIONS[1]),t+1.3);
   for(const[x,y,k]of[[60,470,'#ff9fb8'],[250,500,'#fff'],[880,480,'#ffc933'],[720,512,'#fff'],[340,440,'#b48cf0']])flower(c,x,y,k,2);
   // Whoever gives the missions waits by the signpost
   c.save();c.translate(690,452);el(c,0,0,46,9,'#2b1d3340',null);if(voice&&!still.matches)c.translate(0,-(+voice.v.mouth[Math.floor(voice.a.currentTime*20)]||0)*.55);c.scale(.94,.94);CAST[giver.who].draw(c,t);c.restore();
