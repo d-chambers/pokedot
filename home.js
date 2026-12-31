@@ -7,16 +7,16 @@ let giver,MISSIONS;const isDone=m=>S.done.includes(m.id);
 // index.html is the front page, and index.html?home goes straight to the coop. A refresh leads to the front page again
 let S=kept(),at=location.search==='?home'?'coop':'title',look=0,walk=null,ink=1;
 if(location.search)try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
-// Grandpa talks out loud. Without sound, the words are on the screen anyway
+// Grandpa and Ellie talk out loud. Without sound, the words are on the screen anyway
 let voice=null;const hush=()=>{voice?.a.pause();voice=null};
-function speak(k){hush();const v=giver.who==='grandpa'&&GRANDPA[k];if(mute||!v)return 0;const a=new Audio('data:audio/mpeg;base64,'+v.mp3),me=voice={a,v};a.onended=()=>{if(voice===me)voice=null};a.play().catch(()=>{if(voice===me)voice=null});return v.d}
+function speak(k){hush();const v={grandpa:GRANDPA,ellie:ELLIE_SAYS}[giver.who]?.[k];if(mute||!v)return 0;const a=new Audio('data:audio/mpeg;base64,'+v.mp3),me=voice={a,v};a.onended=()=>{if(voice===me)voice=null};a.play().catch(()=>{if(voice===me)voice=null});return v.d}
 const btn=(a,label,cls='')=>`<button class="${cls}" data-a="${a}">${label}</button>`;
 function show(focus){const c=$('choices');document.body.dataset.at=at;$('note').hidden=true;$('opening').hidden=at!=='coop';$('dev').hidden=!SHOW_DEV||at!=='title';giver=giverNow(S.done);MISSIONS=giver.missions.map((m,i)=>({...m,side:i?1:-1}));
-  $('line').hidden=at!=='fork';if(at==='fork'){$('who').textContent=CAST[giver.who].n;$('words').textContent=giverSays(giver,S.done)}
+  $('line').hidden=at!=='fork';if(at==='fork'){$('who').textContent=giverName(giver);$('words').textContent=giverSays(giver,S.done)}
   const home=S.done.includes('coop'),next=MISSIONS.find(m=>!isDone(m));
   if(at==='title'){c.innerHTML=btn('new','New Game','big')+btn('load','Load','big');c.lastElementChild.disabled=!started(S)}
   else if(at==='sure'){c.innerHTML=btn('title','Keep my game','big')+btn('over','Start over');$('note').textContent='A new game erases the one you have saved. Start over?';$('note').hidden=false}
-  else if(at==='coop')c.innerHTML=(home?btn('utopia','Rodent Utopia<small>Visit your rodents</small>','big path'):'')+btn('quest',`Quest<small>${home?next?CAST[giver.who].n+' needs your help':'Pick a mission':'Clear out the chicken coop'}</small>`,'big path');
+  else if(at==='coop')c.innerHTML=(home?btn('utopia','Rodent Utopia<small>Visit your rodents</small>','big path'):'')+btn('quest',`Quest<small>${home?next?giverName(giver)+(giver.with?' need':' needs')+' your help':'Pick a mission':'Clear out the chicken coop'}</small>`,'big path');
   else if(at==='utopia'){c.innerHTML=btn('back','Home','corner');const n=S.rodents.length;$('note').textContent=`${n===1?'1 rodent lives':n+' rodents live'} here so far. Next we build them a city!`;$('note').hidden=false}
   else if(at==='fork')c.innerHTML=MISSIONS.map((m,i)=>btn('go'+i,`${m.n}. ${isDone(m)?'Done! Play it again':m.d}`,'sr')).join('')+btn('back','Home','corner')+btn('mute','','corner right sound');
   else c.innerHTML=btn('fork','Pick another path','big')+btn('back','Home');
@@ -56,7 +56,7 @@ function forkScreen(c,t){sky(c,'#6fb6dd','#fbe9c0');for(const[x,y,s]of[[180,70,.
   rr(c,472,116,16,260,4,'#8b5a37',INK,4);sign(c,480,160,-1,MISSIONS[0].n,look===-1,isDone(MISSIONS[0]),t);if(two)sign(c,480,216,1,MISSIONS[1].n,look===1,isDone(MISSIONS[1]),t+1.3);
   for(const[x,y,k]of[[60,470,'#ff9fb8'],[250,500,'#fff'],[880,480,'#ffc933'],[720,512,'#fff'],[340,440,'#b48cf0']])flower(c,x,y,k,2);
   // Whoever gives the missions waits by the signpost
-  c.save();c.translate(690,452);el(c,0,0,46,9,'#2b1d3340',null);if(voice&&!still.matches)c.translate(0,-(+voice.v.mouth[Math.floor(voice.a.currentTime*20)]||0)*.55);c.scale(.94,.94);CAST[giver.who].draw(c,t);c.restore();
+  if(giver.with){c.save();c.translate(826,460);el(c,0,0,38,8,'#2b1d3340',null);c.scale(.94,.94);CAST[giver.with].draw(c,t+1.3);c.restore()}c.save();c.translate(690,452);el(c,0,0,46,9,'#2b1d3340',null);if(voice&&!still.matches)c.translate(0,-(+voice.v.mouth[Math.floor(voice.a.currentTime*20)]||0)*.55);c.scale(.94,.94);CAST[giver.who].draw(c,t,!!giver.with);c.restore();
   const k=walk?Math.min(1,(t-walk.t)/walk.d):0,side=look||1,u=still.matches?0:k*k*(3-2*k),px=480+(walk?walk.m.side*u*(side<0?258:326):0),py=446-u*100,z=1.05-u*.65;if(k<1||at==='fork'){c.save();c.translate(px,py);el(c,0,2,44*z,8*z,'#2b1d3340',null);c.scale(z*side,z);const w=walk?wave(t,11):0;drawFighter(c,walk?{lean:.1,bob:Math.abs(w)*3,lF:w*.7,lB:-w*.7,aF:[.4-w*.5,25],aB:[.5+w*.6,25],tail:wave(t,3,6)}:{lean:0,bob:wave(t,2.4,1.2),lF:.3,lB:-.3,aF:look?[-.15,34]:[.9,24],aB:[1.2,24],tail:wave(t,3,6)});c.restore()}
   if(walk&&k===1){const m=walk.m;walk=null;hush();if(m.page)location.href=passOn(m.page);else{at='arrived';show(true);$('note').textContent=m.soon;$('note').hidden=false}}}
 let clock=0;function size(){ink=fitStage(cv)}new ResizeObserver(size).observe(cv);
