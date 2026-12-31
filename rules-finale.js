@@ -102,7 +102,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0},friends=
   else if(b.st==='back'){if(home()){b.wait=44;set('guard')}}
   // The battle of wits
   else if(b.st==='stroll'){b.y=0;if(home()&&b.f>400){set('ask');b.face=-1;say(G,'ask',{q:b.q})}}
-  else if(b.st==='ask'){b.on=b.f>70&&c.y<=0?atThought(G,b):-1;/* After a right answer he may still stand there, so that spot has to wait until he moves, or has had time to read */if(b.stay>=0){if(b.on===b.stay&&b.f<330)b.on=-1;else if(b.f>70)b.stay=-1}b.hold=b.on>=0&&Math.abs(c.vx)<.5&&!MOVES[c.st]?b.hold+1:Math.max(0,b.hold-3);if(b.hold>=HOLD)pick(G,b,b.on)}
+  else if(b.st==='ask'){b.on=b.f>70&&c.y<=0?atThought(G,b):-1;/* After a right answer he may still stand there, so that spot has to wait until he moves (or swipes) */if(b.stay>=0){if(b.on===b.stay)b.on=-1;else if(b.f>70)b.stay=-1}b.hold=b.on>=0&&Math.abs(c.vx)<.5&&!MOVES[c.st]?b.hold+1:Math.max(0,b.hold-3);if(b.hold>=HOLD)pick(G,b,b.on)}
   else if(b.st==='told'){if(b.f===130)say(G,'reply',{q:b.q,i:b.at});
     if(b.at){if(b.f===170)drop(G);if(b.f>=250){b.out.push(b.at);set('ask');b.f=60;say(G,'ask',{q:b.q})}}
     else{if(b.f===250)say(G,'cheer',{q:b.q});if(b.f>=370){b.out=[];b.order=shuffled(G);b.stay=b.spot;if(++b.q<3){set('ask');say(G,'ask',{q:b.q})}else{G.love=2;b.wait=60;set('pull');say(G,'pull')}}}}
@@ -138,5 +138,5 @@ hint(G){const c=G.cat,b=G.boss,v=G.vac,o=G.falls.find(o=>o.f<FALL+1&&near(c,o.x,
   if(!b||b.st==='end')return I;
   if(['wind','leap'].includes(b.st)&&near(c,b.tx,b.tz,130,46))return{...I,avoid:{x:b.tx,z:b.tz,side:1}};
   if(!G.love){const l=latchOf(b);return away(b)?atLatch(G,b,60)?{...I,hit:{x:l.x,z:l.z}}:{...I,go:l}:{...I,go:{x:b.X-250,z:DEPTH*.8}}}
-  if(b.st==='ask')return{go:{x:thoughtX(b,b.order.indexOf(0)),z:DEPTH*.6}};if(b.st==='pull')return{...I,hit:{x:b.X+90,z:ropeZ()}};if(b.st==='shaky')return{go:{x:b.X+44,z:DEPTH*.34}};return I}};
+  if(b.st==='ask'){const i=b.order.indexOf(0),x=thoughtX(b,i);return b.stay===i&&b.f>80?{hit:{x:c.x+c.face*20,z:c.z}}:{go:{x,z:DEPTH*.6}}}if(b.st==='pull')return{...I,hit:{x:b.X+90,z:ropeZ()}};if(b.st==='shaky')return{go:{x:b.X+44,z:DEPTH*.34}};return I}};
 })();

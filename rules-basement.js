@@ -74,7 +74,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0};b.f++;fo
     if(b.f>b.wait&&!b.duck){if(Math.abs(dx)>460){b.x+=b.face*s;return}set('wind');b.x1=b.x;b.z1=b.z;b.tx=mid(c.x,left,right);b.tz=mid(c.z,16,DEPTH-10);if(G.train&&Math.abs(b.tz-laneZ())<34)b.tz=laneZ()+(b.tz<laneZ()&&laneZ()>50?-40:40);b.face=Math.sign(b.tx-b.x)||b.face;say(G,'crouch',{x:b.x,z:b.z,y:170})}}
   else if(b.st==='wind'){if(b.f>=CROUCH-G.love*2)set('hop')}
   else if(b.st==='hop'){const k=b.f/JUMP;b.x=b.x1+(b.tx-b.x1)*k;b.z=b.z1+(b.tz-b.z1)*k;b.y=Math.sin(k*Math.PI)*78;if(b.f>=JUMP){b.y=0;b.x=b.tx;b.z=b.tz;sitDown(G,set)}}
-  else if(b.st==='sit'){if(b.f>(b.again?44:[104,64,84][G.love])){if(b.again===1){b.again=2;b.f=0;b.st='walk';b.wait=6}else{b.again=0;set('walk');b.wait=[84,34,70][G.love]}}}
+  else if(b.st==='sit'){if(b.f>(b.again?44:[104,64,84][G.love])){if(b.again===1){b.again=2;b.f=0;b.st='walk';b.wait=6}else{b.again=0;set('walk');b.wait=[84,34,120][G.love]}}}
   // One big hop, and he is in the tub
   else if(b.st==='bath'){b.face=1;const k=mid((b.f-30)/60,0,1);b.x=b.fx+(b.tub-b.fx)*k;b.z=b.z0+(tubZ-b.z0)*k;b.y=k>0&&k<1?Math.sin(k*Math.PI)*88:0;if(b.f===90)say(G,'splash',{x:b.tub,z:20,y:40});if(b.f>=90)b.in=1;if(b.f>150){set('end');giveUp(G)}}
   if(!['bath','end'].includes(b.st)){b.x=mid(b.x,left,right);b.z=mid(b.z,10,DEPTH-6)}}};

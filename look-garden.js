@@ -145,9 +145,12 @@ const RINGS=(c,x,y,t)=>{for(let i=0;i<3;i++){const a=still.matches?i/3:(t*2.4+i/
 function princeOnFoot(c,b,t){const st=b.st;if(st==='rest'){c.translate(0,wave(t,11,1.6));c.rotate(.05);princeFight(c,'idle',t);drops(c,t,58,-128);return}
   if(st==='scold'){c.rotate(wave(t,9,.03));princeFight(c,'hit',t);return}
   princeFight(c,{hurt:'hurt',ouch:'hurt',wind:'wind',leap:'hit',prowl:b.moving?'walk':'idle',alone:'idle'}[st]||'idle',t)}
+const glowAt=(c,x,y,r,col)=>{const g=c.createRadialGradient(x,y,8,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
 function drawPrince(b,t){const[x,y]=at(b.x,b.z),n=near(b.z),sh=b.shake>0&&!still.matches?Math.sin(b.f*2.4)*3:0;
   if(b.st==='taken'||b.st==='end'){shadow(b.x,b.z,62);at0(cx,x,y,0,1.5*n,c=>{c.scale(b.face,1);princeFight(c,'end',t)});return}
   if(b.st==='throne'){shadow(b.x,b.z,78);at0(cx,x,y,0,n*1.08,c=>onThrone(c,b,t));const top=y-(Math.ceil(b.blocks/4)*40+150)*n;if(b.swat&&b.swat<50)alarm(x,top);else if(!b.point&&!b.lanes.length&&!b.swat&&Math.abs(G.cat.x-b.x)>150){const m=y-64+wave(t,4,5);for(const s of[-1])poly(cx,[[x+s*104-9,m-14],[x+s*104+15,m],[x+s*104-9,m+14]],'#ffc933',INK,3.5)}return}
+  // Two black cats on a dark floor: a pale light goes with this one, so that nobody mixes them up
+  cx.save();cx.globalAlpha=.6;glowAt(cx,x,y-74*n,150*n,'#e6d4ffcc');cx.restore();
   const hop=b.st==='leap'?Math.sin(Math.min(1,b.f/26)*Math.PI)*46:b.y;shadow(b.x,b.z,62,hop);at0(cx,x+sh,y-hop,0,1.32*n,c=>{c.scale(b.face,1);princeOnFoot(c,b,t)});const top=y-168*n;
   if(b.st==='wind')alarm(x,top);if(b.st==='scold')RINGS(cx,x+b.face*104,y-118*n,b.face>0?t:-t);
   if(b.st==='alone')say(cx,'?',x+44,top-6+wave(t,3,4),44,'#ffe07a');
@@ -225,7 +228,7 @@ hear:{
  pounced:()=>beep(260,620,.2,'sawtooth',.035),prow:e=>{pop(e,'REOW!','#ff9fb8',1);beep(760,240,.26,'sawtooth',.05)},yeow:e=>{bossSay('prbite');pop(e,'CHOMP!','#b5e0a4',1);tell('The plant got him! Good plant.',200)},
  leave:e=>{pop(e,'BYE!','#d9e36b');beep(500,1200,.18,'triangle',.05)},alone:()=>{bossSay('pralone');tell('...Nobody is left.',130)},newkitty:()=>{bossSay('popnew');tell('That wasn’t for Dot!',170);[784,988,880].forEach((f,i)=>beep(f,f,.12,'sine',.06,i*.13))},
  crowned:e=>{bossSay('popgot');pop(e,'GOTCHA!','#ff9fb8',1);for(let i=0;i<4;i++)burst(e,4,'#ff9fb8',{star:1});[660,784,988,1175,1319].forEach((f,i)=>beep(f,f,.14,'sine',.07,i*.1))},
- fork:e=>{tell(['The greenhouse door is open. Stand in front of it and push up.','A cat flap! How civilized. Push up to go in.','“Keep out.” That must be the place.'][e.n]||'',600);[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12))},hole:()=>beep(320,90,.4,'sine',.09),
+ fork:e=>{tell(['The greenhouse door is open. Stand in front of it and push up.','A cat flap! How civilized. Push up to go in.','“Keep out.” That must be the place.'][e.n]||'',1e9);[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12))},hole:()=>beep(320,90,.4,'sine',.09),
  room:e=>tell(['','It’s warm in here, and something is chewing.','Poppy’s playroom! Tread softly.','A throne room, made of toys.'][e.n]||'',300),
  roll:()=>beep(160,420,.5,'sawtooth',.035)},
 barks:['Everything here is so tidy. It makes my whiskers itch.','Even the ants walk in straight lines here.'],

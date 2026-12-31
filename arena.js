@@ -104,11 +104,11 @@ hit:e=>{burst(e,e.big?8:4,'#ffe07a',{star:1});if(e.big||Math.random()<.35)pop(e,
 spin:()=>beep(300,900,.22,'triangle',.06),slam:e=>{shakeT=12;burst(e,12,'#f0cb6a');beep(120,35,.22,'triangle',.16)},
 bump:()=>beep(700,900,.05,'sine',.05),warn:()=>beep(900,1300,.09,'square',.025),
 ouch:e=>{pop(e,'MROW!','#ff9fb8');shakeT=10;beep(620,170,.24,'sawtooth',.06)},
-dizzy:e=>{beep(900,500,.3,'sine',.05);if(!G.caught.length)tell(`It is dizzy! ${touchy?'Tap the net':'Press L'} to scoop it up.`,600)},
-flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed&&!FOES[e.s]?.no&&['coop','crawl'].includes(LV)){G.shooed=1;tell('Bugs just run away. Dot only catches rodents.',360)}},nobug:e=>{pop(e,FOES[e.s]?.no||'No bugs!','#c4ecf2');beep(200,150,.12,'square',.04)},
+dizzy:e=>{beep(900,500,.3,'sine',.05);if(!G.caught.length&&!G.boss)tell(`It is dizzy! ${touchy?'Tap the net':'Press L'} to scoop it up.`,600)},
+flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed&&!G.boss&&!FOES[e.s]?.no&&['coop','crawl'].includes(LV)){G.shooed=1;tell('Bugs just run away. Dot only catches rodents.',360)}},nobug:e=>{pop(e,FOES[e.s]?.no||'No bugs!','#c4ecf2');beep(200,150,.12,'square',.04)},
 early:e=>{pop(e,'Not dizzy yet!','#c4ecf2');beep(200,150,.12,'square',.04)},
 caught:e=>{pop(e,'GOTCHA!','#b5e0a4',1);burst(e,10,'#b5e0a4',{star:1});[520,660,880].forEach((f,i)=>beep(f,f,.1,'square',.05,i*.08));if(G.caught.length===1)tell(G.boss||G.foes.some(f=>f.st!=='caught')?'Got one!':'Got one! Now head right.',300)},
-woke:e=>{pop(e,'It woke up!','#ffc933');if(!G.caught.length)tell('Too slow! Bop it again, then use the net.',400);beep(300,700,.15,'square',.04)},
+woke:e=>{pop(e,'It woke up!','#ffc933');if(!G.caught.length&&!G.boss)tell('Too slow! Bop it again, then use the net.',400);beep(300,700,.15,'square',.04)},
 milk:e=>{pop(e,'+'+e.n,'#b5e0a4');beep(440,880,.25,'sine',.07)},
 wave:e=>tell(scene.tips(touchy)[e.n],520),
 go:()=>[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12)),think:e=>{letGo();document.body.dataset.think=1;const p=scene.talks[e.n][e.page];aloud(p.v?BOSS_SAYS[p.v]:DOT_THINKS[LV+e.n+e.page]);tell((p.who?`${p.who}: “${p.s}”`:p.s)+(touchy?' (Tap)':' (Press Space)'),1e9);},
@@ -156,7 +156,9 @@ function show(){document.body.dataset.mode=mode;document.body.classList.toggle('
   const won=mode==='won',home=$('home');home.hidden=mode==='title';home.textContent=won&&scene.after?'Go on':'Home';home.setAttribute('href',won&&scene.after?'scene.html?'+scene.after:'index.html?home');home.classList.toggle('main',won);$('go').classList.toggle('main',!won);if(won)$('go').before(home);else $('go').after(home);(won?home:$('go')).focus({preventScroll:true})}
 // From the Dev page a level can start at its last fight, and uses only the tools found this time
 const BOSS_FIRST=DEV&&new URLSearchParams(location.search).has('boss');
-function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:BOSS_FIRST?STAGES[LV].waves.length-1:0,tools:LV!=='shop'?[]:!DEV?kept().tools:mode==='lost'?G.tools:[]},LV);delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
+let skipped=false;
+// After a nap, Dot does not think the same thoughts again
+function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';const known=mode==='lost'?G.thought:[];skipped=known.length>0;G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:BOSS_FIRST?STAGES[LV].waves.length-1:0,tools:LV!=='shop'?[]:!DEV?kept().tools:mode==='lost'?G.tools:[]},LV);G.thought=[...known];delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
 function pause(){if(mode==='play'&&!G.over){mode='pause';spoken?.pause();ac?.suspend();letGo();show()}else if(mode==='pause')begin()}
 $('go').onclick=()=>{goFull();begin()};$('mute').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
 let lastHud='';function hud(){const n=G.caught.length,k=G.cat.hp+'|'+n;if(k===lastHud)return;lastHud=k;$('hp').style.width=G.cat.hp+'%';$('hpbar').setAttribute('aria-valuenow',G.cat.hp);$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
@@ -165,7 +167,7 @@ const sideways=matchMedia('(orientation:landscape)');function size(){const r=cv.
   const w=Math.min(1920,Math.round(r.width*Math.min(devicePixelRatio||1,2))),h=Math.round(w*rows/VIEW);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ink=w/VIEW}
 new ResizeObserver(size).observe(cv);
 function advance(){G.cat.thumb=touchy;stepFight(G,{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);chat();G.ev.length=0;
-  if(shakeT>0)shakeT--;if(msgT>0&&--msgT===0)tell('',0);for(const p of pops)p.age++;pops=pops.filter(p=>p.age<44);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.life--}bits=bits.filter(b=>b.life>0);
+  if(skipped&&G.boss){skipped=false;if(!G.think)tell(scene.goal(G),360)}if(shakeT>0)shakeT--;if(msgT>0&&--msgT===0)tell('',0);for(const p of pops)p.age++;pops=pops.filter(p=>p.age<44);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.life--}bits=bits.filter(b=>b.life>0);
   if(G.over==='won'&&!G.saved){G.saved=true;won(LV,G.caught,G.tools)}if(G.over&&G.ended>(G.over==='won'?130:95)){mode=G.over;show()}}
 // Playdough's music stops dead whenever he is caught
 const tune=()=>{const b=G?.boss;if(b?.k!=='playdough'||mode==='title')return'';if(b.st==='end')return'mouse';return b.st==='lurk'&&!G.over?'shadow':''};

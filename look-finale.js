@@ -170,6 +170,8 @@ function bossItems(G,t,add){const b=G.boss,X=b.X-G.cam,l=L.latchOf(b),[lx,ly]=at
 // Three thoughts hang in the air. Stand under one, or swipe at it
 function thoughts(G,b,t,add){const w=Math.min(250,L.gapOf()-10),y=FLOOR-108;for(let i=0;i<3;i++){const n=b.order[i],x=L.thoughtX(b,i)-G.cam,gone=b.out.includes(n),mine=b.st==='told'&&b.spot===i,on=b.st==='ask'&&b.on===i;if(gone||b.st==='told'&&!mine||b.st==='ask'&&b.f<50)continue;if(mine&&b.f>120)continue;const k=mine?0:mid((b.f-50-i*8)/12,0,1);if(!k&&!mine)continue;
     add(-.5,()=>{const[,py]=at(0,DEPTH*.55);el(cx,x,py,w*.36,24,on?'#fff3c488':'#fff8ea2e',on?'#ffc933':'#fff8ea88',4);if(on)ring(cx,x,py,w*.36,24,b.hold/L.HOLD,'#ffc933')});
+    // Nobody has moved for a while, so arrows show where to stand
+    if(b.st==='ask'&&b.f>420&&b.on<0)add(290,()=>arrowAt(cx,x,at(0,DEPTH*.55)[1]-40,t+i*.3));
     if(!mine)add(300,()=>{const q=card(cx,SAYS['finA'+b.q+n][1],x,y-26+wave(t+i,2,4)-(on?8:0),w,{fill:on?'#fff3b0':'#fffdf6',alpha:k,lw:on?6:4});for(const[a,r]of[[16,8],[34,5]])el(cx,x,q.Y+a,r,r*.85,'#fffdf6',INK,3.5)})}}
 
 // ---------- Sounds, and what they say about it ----------
@@ -189,7 +191,7 @@ spring:()=>beep(200,700,.2,'sawtooth',.05),pounced:e=>{shakeT=13;burst(e,14,'#d6
 pry:e=>{burst(e,2,'#ffe07a',{star:1});beep(500+Math.random()*200,300,.06,'square',.035)},nothing:e=>{pop(e,'...','#c9b594');if(every(600,'nothing'))speak('finThat');beep(260,220,.08,'square',.04)},
 clip:e=>{pop(e,'CLICK!','#b5e0a4',1);burst(e,14,'#ffe07a',{star:1});[700,1000,1400].forEach((f,i)=>beep(f,f,.09,'square',.05,i*.07));later=[];speak(['','finClip1','finClip2','finSit'][e.n]);if(e.n===3){tell('',0);soon('finStand',230)}},
 ask:e=>{later=[];tell('',0);speak('finQ'+e.q);line.left=1e9},answer:e=>{speak(`finA${e.q}${e.i}`);beep(500,760,.12,'triangle',.07)},reply:e=>{speak(`finR${e.q}${e.i}`);if(!e.i){[523,659,784].forEach((f,i)=>beep(f,f,.18,'sine',.06,i*.1))}else beep(260,190,.25,'triangle',.06)},cheer:e=>speak('finC'+e.q),
-pull:()=>{speak('finNo');soon('finPull',150);tell(`Pull! Swipe, or ${touchy?'tap the megaphone':'press L'}.`,420)},shaky:()=>{speak('finShaking');tell('Go and stand beside her. No swiping.',1e9);beep(400,200,.5,'sine',.05)},dont:e=>{speak('finDont');beep(300,200,.3,'sine',.06)},
+pull:()=>{speak('finNo');soon('finPull',250);later.push([G.t+250,()=>tell(`Pull! Swipe, or ${touchy?'tap the megaphone':'press L'}.`,420)])},shaky:()=>{speak('finShaking');later=[[G.t+230,()=>tell('Go and stand beside her. No swiping.',1e9)]];tell('',0);beep(400,200,.5,'sine',.05)},dont:e=>{speak('finDont');beep(300,200,.3,'sine',.06)},
 opens:()=>{tell('',0);speak('finFine');[392,494,587,784].forEach((f,i)=>beep(f,f,.3,'sine',.06,.6+i*.16))}};
 
 SCENES.finale={after:'ending',n:'The last battle',blurb:'Dot is shut in the cat carrier. This time you are Playdough, and somebody has to get him out.',alt:'Playdough, a tiny mouse, in a huge apartment at night',wall,crate:'#d9a874',
@@ -214,7 +216,7 @@ items(G,t,add){G.pals.forEach((p,i)=>{const q=palLook(G,p,i,t),[x,y]=at(p.x,p.z,
   const v=G.vac;if(!['dock','off','warn'].includes(v.st)&&(v.st!=='friend'||G.pals.some(p=>p.k==='epicurus')))add(v.z-.2,()=>{const[x,y]=at(v.x,v.z);shadow(v.x,v.z,74);cx.save();cx.translate(x,y);cx.scale((v.st==='friend'?.8:1.05)*(v.dir||1),v.st==='friend'?.8:1.05);vacuum(cx,t,v.st);cx.restore()});
   if(G.boss)bossItems(G,t,add)},
 over(c,G,t){const k=G.cat,[x,y]=at(k.x,k.z,k.y),s=G.boss?.18:.3+sofaAt(G.cam)*.28,g=c.createRadialGradient(x,y-50,210,x,y-50,VIEW*.72);g.addColorStop(0,'#10133a00');g.addColorStop(1,`rgba(16,19,58,${s})`);c.fillStyle=g;c.fillRect(-20,TOP-20,VIEW+40,EDGE-TOP+40);
-  if(later.length&&later[0][0]<=G.t)speak(later.shift()[1]);if(!line||G.think||G.over)return;const old=G.t-line.at;if(old>line.left||old<0){line=null;return}
+  if(later.length&&later[0][0]<=G.t){const next=later.shift()[1];typeof next==='string'?speak(next):next()}if(!line||G.think||G.over)return;const old=G.t-line.at;if(old>line.left||old<0){line=null;return}
   const m=mouthOf(G,line.who),ask=G.boss?.st==='ask',a=mid(Math.min(old/6,(line.left-old)/12),0,1);card(c,line.s,ask?m[0]+200:m[0],m[1]-(ask?20:0),Math.max(230,(ask?270:250)/scale()),{fit:1,to:m,alpha:a})},
 shouts:SAYS,hear,barkWho:'playdough',
 barks:['Everything is so big.','Be brave. Be brave. Be brave.'],

@@ -122,7 +122,7 @@ function bathItems(c,G,t,add){const b=G.boss;if(!b)return;const cam=G.cam,love=G
   if(b.in&&b.st!=='walk')return;
   // Where he is going to land
   if(['wind','hop'].includes(b.st)){const q=Math.min(1,((b.st==='hop'?R.CROUCH:0)+b.f)/(R.CROUCH+R.JUMP));add(-1,()=>{const x=b.tx-cam,y=FLOOR+b.tz;el(c,x,y,R.SEAT[0]+8,R.SEAT[1],'#e0435e44','#e0435e',4);el(c,x,y,(R.SEAT[0]+8)*q,R.SEAT[1]*q,'#1d121855',null)})}
-  add(b.z,()=>{shadow(b.x,b.z,112,b.y);const x=b.x-cam,y=FLOOR+b.z-b.y,k=SIZE*near(b.z);c.save();c.translate(x,y);arlowAt(c,b,t,k);c.restore();
+  add(b.z,()=>{shadow(b.x,b.z,112,b.y);const x=b.x-cam,y=FLOOR+b.z-b.y,k=SIZE*near(b.z);c.save();c.translate(x,y);if(G.cat.z<b.z&&Math.abs(G.cat.x-b.x)<120*k)c.globalAlpha=.55;arlowAt(c,b,t,k);c.restore();
     if(b.st==='wind')alarm(x+b.face*90*k,y-206*k);if(b.st==='sit'&&b.f>30&&!b.itch){c.fillStyle='#fff8ea';c.strokeStyle=INK;c.lineWidth=5;c.font='800 24px Grandstander,sans-serif';c.textAlign='center';const s='♪';c.strokeText(s,x+b.face*150*k,y-150*k-b.f*.5);c.fillText(s,x+b.face*150*k,y-150*k-b.f*.5)}})}
 
 // ---------- The pages where Dot thinks, and where Arlow talks ----------
@@ -156,7 +156,7 @@ hear:{
 toot:()=>{[0,.17].forEach((w,i)=>{for(const f of[620,784])beep(f,f*.98,i?.34:.12,'triangle',.05,w)});tell(G.boss&&G.love===2?'Here it comes! Step on from the side, and ride to the tub.':'The train! Step off the rails.',160)},
 chuff:()=>beep(170,70,.06,'sawtooth',.018),
 trainhit:()=>{shakeT=9},
-aboard:e=>{pop(e,'ALL ABOARD!','#b5e0a4',1);[523,659,784].forEach((f,i)=>beep(f,f,.08,'square',.035,i*.07));if(!G.rode){G.rode=1;tell('Dot is riding the train! Step off, or jump.',300)}},
+aboard:e=>{pop(e,'ALL ABOARD!','#b5e0a4',1);[523,659,784].forEach((f,i)=>beep(f,f,.08,'square',.035,i*.07));if(!G.rode&&!G.boss){G.rode=1;tell('Dot is riding the train! Step off, or jump.',300)}},
 bowled:e=>{pop(e,'CHOO!','#ffc933',1);shakeT=8},
 nudge:e=>{pop(e,'Bonk.','#dfe7ee');beep(240,150,.12,'square',.05);tell('Arlow is sitting on the rails. He has not noticed.',220)},
 alight:e=>{pop(e,'Hop!','#c4ecf2');beep(300,620,.12,'square',.03)},

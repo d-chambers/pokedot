@@ -124,7 +124,9 @@ const RIM=BIN.d-BIN.h,boxOf=(x,z,f)=>{const[X,Y]=at(x,z);cx.save();cx.translate(
 function popper(c,f,t){const who=FOES[f.k].who,rise=Math.min(1,f.f/9)*Math.min(1,(130-f.f)/8);c.save();c.translate(0,18+(1-rise)*56);c.scale(1.4*f.face,1.4);who==='spider'?BUGS.spider(c,t+f.off,false):drawRodent(c,who,{t:t+f.off});c.restore();if(f.f>12&&f.f<44){const q=Math.min(1,(f.f-12)/14);at0(c,0,-74-q*14+wave(t,12,3),t*3,1.15*q,c=>junkArt(c,Math.floor(f.off)%4))}}
 const epi=(c,st,t,dir,k=1.28)=>{c.save();c.scale(k*dir,k);raccoon(c,st,t);c.restore()};
 const epiIn=(b,st,t)=>c=>{c.save();c.translate(0,46+(1-b.up)*150);epi(c,st,t,b.face);c.restore()};
-const hearts=(c,G,x,y)=>{for(let i=0;i<LOVE;i++){const lost=LOVE-1-i<G.love;sprite(c,HEART,x-30+i*30,y,3.6,lost?GHOST:null)}};
+const hearts=(c,G,x,y)=>{for(let i=0;i<LOVE;i++){const lost=LOVE-1-i<G.love;sprite(c,HEART,x-30+i*30,y,3.6,lost?GHOST:null)}
+  // How many more hits this heart takes
+  const b=G.boss,of=b.need||1;if(of>1&&G.love<LOVE)for(let i=0;i<of;i++)el(c,x+(i-(of-1)/2)*18,y-24,6.5,6.5,i<b.hits?'#ffc933':'#fff8eacc',INK,3)};
 function drawBins(G,t,add){const b=G.boss;G.park.bins.forEach((q,i)=>{if(q.x<G.cam-130||q.x>G.cam+VIEW+130)return;const f=q.who,mine=b&&b.bin===q,fake=b&&b.fake===q,word=STAGES.park.bins[i][1]?'TREASURE':SAYS[i%SAYS.length];
     add(-.5,()=>boxOf(q.x,0,c=>dumpster2(c,{lift:q.lift,sag:q.sag,shake:q.shake,col:PAINTS[i%4],say:word,fixed:word==='TRASH',t,glow:mine?'#7fe0e8cc':null,inside:f?c=>f.mode==='up'&&popper(c,f,t):mine?epiIn(b,b.st==='up'&&(b.f>24&&b.f<46||b.hits&&b.f>62&&b.f<82)?'wind':'idle',t):fake?c=>{c.save();c.translate(0,Math.max(0,60-b.f*8));cutout(c);c.restore()}:null})));
     // A blue light shines out of the one he is really in

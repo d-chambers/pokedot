@@ -102,7 +102,7 @@ knockOff(G,b){EPICURUS.struck(G,b,b.x,0);b.blocks=b.blocks.filter(q=>q.f>=DROP);
 crash(G,b){if(b.hits===1&&!b.dead){b.from=b.x;b.x=G.cat.x<G.cam+VIEW/2?G.cam+VIEW*.8:G.cam+VIEW*.2;b.dead=1;G.stop=PAUSE;goInto(b,'paused');now(G).rolls=[];say(G,'pause');return}
   if(EPICURUS.struck(G,b,b.x,b.z)){b.car={x:b.x,z:b.z};Object.assign(b,{z:mid(b.z+BIN.d+10,0,DEPTH-8),y:BIN.h,vy:6});goInto(b,'hurt')}else goInto(b,'dazed')},
 next(G,b){b.round++;b.hits=0;b.passes=0;goInto(b,'ready');rush(G,G.L.rushes[b.round-2]);say(G,'round',{n:b.round})},
-step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;if(b.shake>0)b.shake--;
+step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;b.need=NEED[b.round-1];if(b.shake>0)b.shake--;
   for(const q of b.blocks)if(++q.f===DROP){say(G,'block',{x:q.x+q.n*CELL/2,z:q.z,y:0});if(Math.abs(c.x-q.x-q.n*CELL/2)<q.n*CELL/2+12&&Math.abs(c.z-q.z)<26&&c.y<54)wound(G,9,c.x-c.face)}
   b.blocks=b.blocks.filter(q=>q.f<DROP+GONE);if(b.st==='end')return;
   if(G.t%10===0)say(G,'chip',{n:G.t/10,r:b.round});
