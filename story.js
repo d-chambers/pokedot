@@ -33,7 +33,8 @@ carpenter:{n:'Somebody with a chisel',next:'index.html?home',where:'shop',lines:
 {k:'e5',who:'Polkadot',s:'We have a whole city to build. And I don’t even wear shoes.',cam:[470,310,1.2],rat:{},dot:{happy:1,aF:[.2,44]}},
 {k:'c6',who:'Carpenter',s:'All right, boss. I’m in!',cam:[650,370,1.8],rat:{st:'wind'}},
 {k:'c7',who:'Carpenter',s:'And the first thing I’m building is a chair, just for you. Have a seat!',cam:[540,320,1.1],rat:{point:1}},
-{k:'e6',who:'Polkadot',s:'Thank you. I think I’ll stand.',cam:[470,330,1.2],rat:{},dot:{aF:[.7,28]},crash:1.75,hold:2.4}]},
+{k:'e6',who:'Polkadot',s:'Thank you. I think I’ll stand.',cam:[470,330,1.2],rat:{},dot:{aF:[.7,28]},crash:1.75,hold:1.6},
+{k:'e7',who:'Polkadot',s:'And take that with you. Grandpa’s thumb can’t take any more chiseling.',cam:[560,350,1.35],rat:{},dot:{aF:[-.4,42]},crash:-1,hold:2.2}]},
 // After Ted's Place. The two possums are only called by what they are
 buck:{n:'One cat’s junk',next:'index.html?home',where:'junk',lines:[
 {k:'b1',who:'Cousin Buck',s:'You did it, cousin! You whupped ’em both!',cam:[400,350,1.4],buck:1},

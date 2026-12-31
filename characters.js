@@ -74,7 +74,7 @@ royal:{n:'Royal',role:'A boss first, then runs the gym',feel:'Proud, upright and
   curve(c,`M-37 ${hy-15}Q0 ${hy-34} 37 ${hy-15}L35 ${hy-25}Q0 ${hy-44} -35 ${hy-25}Z`,'#7d55c7');curve(c,`M-31 ${hy-23}Q0 ${hy-37} 31 ${hy-23}`,null,'#c9b1f2',2.5);
   for(const k of[-1,1])el(c,k*8,hy+16,10,8,pale,null);rr(c,-6,hy+19,12,11,2,'#fff',INK,2.4);curve(c,`M0 ${hy+19}V${hy+29}M-10 ${hy+19}Q0 ${hy+23} 10 ${hy+19}`,null,INK,2.4);poly(c,[[-6,hy+9],[6,hy+9],[0,hy+15]],'#e98a96',INK,2.2);
   curve(c,`M-24 ${hy+29}Q0 ${hy+76} 24 ${hy+29}`,null,'#7d55c7',4);c.save();c.translate(0,hy+59);el(c,0,0,10,9,'#ffc933');rr(c,4,-9,16,8,2,'#ffc933');el(c,0,1,3.4,3.4,INK,null);c.restore()}},
-betsy:{n:'Betsy',role:'The hen in the coop',feel:'Has never had a bad thought, or many thoughts at all. Sits wherever she likes. Wins every argument.',look:'A giant round hen with tiny legs and eyes that point in two directions. The mouse is there for size.',bg:'#f6b98d',draw:(c,t,alone)=>{const b=wave(t,2,1.5),f='#c5613a';
+bessie:{n:'Bessie',role:'The hen in the coop',feel:'Has never had a bad thought, or many thoughts at all. Sits wherever she likes. Wins every argument.',look:'A giant round hen with tiny legs and eyes that point in two directions. The mouse is there for size.',bg:'#f6b98d',draw:(c,t,alone)=>{const b=wave(t,2,1.5),f='#c5613a';
   for(const k of[-1,1])curve(c,`M${k*24}-28V-3M${k*24}-3l-13 4m13-4l13 4m-13-4v6`,null,INK,9),curve(c,`M${k*24}-28V-3M${k*24}-3l-13 4m13-4l13 4m-13-4v6`,null,'#f4b13c',4.5);
   curve(c,'M64-86C92-150 124-136 110-110C136-116 136-88 114-84C130-72 108-56 78-62Z','#8f3f2c');
   curve(c,`M-20 ${-184+b}C-52 ${-180+b} -50-140-66-116C-98-70-72-18 4-18C84-18 104-70 78-106C60-128 26-124 18-150C16 ${-176+b} 0 ${-186+b} -20 ${-184+b}Z`,f);

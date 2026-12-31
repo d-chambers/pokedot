@@ -3,7 +3,7 @@
 const LY=[222,326,430],CX=i=>232+i*96,SHELF=92,DEF={
 guard:{n:'Mouse guard',cost:4,hp:7,solid:1},wall:{n:'Hubcaps',cost:3,hp:10,solid:1},cans:{n:'Tin cans',cost:2,hp:1},spring:{n:'Spring',cost:4,hp:1},hose:{n:'Hose',cost:5,hp:4,solid:1},scare:{n:'Scarecrow',cost:4,hp:5,solid:1}};
 // climbs = walks right over a hubcap wall, legs = too many to trip over cans, bite = how hard it chews
-const KINDS={ant:{hp:3,v:54,s:.95,bite:1},spider:{hp:6,v:42,s:1,bite:1,climbs:1},centi:{hp:12,v:36,s:.8,bite:1,legs:1},big:{hp:18,v:26,s:1.06,bite:3,climbs:1},snake:{hp:28,v:21,s:.85,bite:4}};
+const KINDS={ant:{hp:3,v:54,s:.8,bite:1},spider:{hp:6,v:42,s:1,bite:1,climbs:1},centi:{hp:12,v:36,s:.8,bite:1,legs:1},big:{hp:18,v:26,s:1.06,bite:3,climbs:1},snake:{hp:28,v:21,s:.85,bite:4}};
 // how far a body stretches to each side, so a tap anywhere on it counts
 const LONG={ant:10,spider:20,centi:62,big:73,snake:80};
 const bug=(c,f,x,y,k,t,go,dir)=>{shade0(c,x,y,34*k);put(c,x,y,k,c=>BUGS[f](c,t,go),dir)};

@@ -14,7 +14,7 @@ molerat:{hp:34,speed:2.5,dmg:12,windup:46,lunge:0,rest:120,size:1.25,h:50,dig:1}
 hamster:{hp:34,speed:2,dmg:12,windup:48,lunge:9,rest:80,size:1.25,h:54,roll:58,gap:260},
 // The large spider is twice as wide and high as the spider. wide = how much further from its middle it can be hit, and stops to attack
 // Bugs can be fought but not caught. When beaten they run away. More of them attack at once
-ant:{hp:12,speed:2.7,dmg:8,windup:24,lunge:5.4,rest:32,size:1.35,h:40,bug:1},
+ant:{hp:12,speed:2.7,dmg:8,windup:24,lunge:5.4,rest:32,size:1.15,h:40,bug:1},
 spider:{hp:26,speed:2.1,dmg:14,windup:32,lunge:8.4,rest:48,size:1.4,h:42,bug:1},
 centi:{hp:40,speed:2.2,dmg:16,windup:44,lunge:7.4,rest:80,size:1.05,h:48,roll:46,gap:240,bug:1},
 big:{hp:58,speed:1.5,dmg:22,windup:48,lunge:7,rest:76,size:1.49,h:86,bug:1,wide:26},
@@ -33,8 +33,8 @@ spin:{dur:28,on:4,off:20,reach:108,z:46,dmg:12,push:7,down:1,both:1},
 slide:{dur:30,on:3,off:22,reach:84,z:32,dmg:9,push:6,down:1},
 leap:{dur:200,on:999,off:0,reach:135,z:62,dmg:18,push:7,down:1,both:1},
 net:{dur:28,on:10,off:17,reach:116,z:40}};
-// more = groups that rush in when only one rodent is left. hen = Betsy walks through. think = Dot stops to think first.
-// boss = Betsy has to be won over with seeds, and ants and mice keep turning up until then
+// more = groups that rush in when only one rodent is left. hen = Bessie walks through. think = Dot stops to think first.
+// boss = Bessie has to be won over with seeds, and ants and mice keep turning up until then
 const WAVES=[
 {x:480,foes:[['mouse',1]],lazy:1},
 {x:1150,foes:[['ant',1],['mouse',-1],['ant',1]],more:[[['ant',-1],['mouse',1]]]},
@@ -120,7 +120,7 @@ function foeStep(G,f){const F=FOES[f.k],c=G.cat;f.f++;if(f.shake>0)f.shake--;if(
   else if(f.st==='caught'){f.vx=0;if(f.f>24)f.gone=1}
   f.x+=f.vx*(!out(f)&&gluey(G,f)?.5:1);if(f.y>0||f.vy>0){f.y+=f.vy;f.vy-=.45;if(f.y<=0){f.y=0;f.vy=0}}
   f.z=mid(f.z,2,DEPTH-2);if(f.st!=='come'&&f.st!=='flee')f.x=mid(f.x,G.cam+30,G.cam+VIEW-30)}
-// Betsy walks straight through, and flattens anybody in her lane. She cannot be hurt
+// Bessie walks straight through, and flattens anybody in her lane. She cannot be hurt
 function henStep(G){const h=G.hen;if(!h){if(--G.henIn<=0){G.hen={x:0,z:mid(G.cat.z,24,DEPTH-20),f:0,hit:[],dir:G.L.waves[G.wave]?.boss&&G.rand()<.5?1:-1,go:0};say(G,'cluck')}return}
   const dir=h.dir||-1,speed=5.2+G.love*.7;if(h.go===undefined)h.go=Math.max(0,h.f-100)*speed;
   h.f++;
@@ -149,6 +149,6 @@ function stepFight(G,I={}){G.t++;if(G.think){thinkStep(G,I);return}if(G.stop>0){
   else{const to=mid(W.x-VIEW/2,0,G.L.length-VIEW);G.cam+=(to-G.cam)*.06;const left=G.foes.filter(f=>!out(f)).length,group=W.boss?G.love<LOVE&&left<1&&G.t%240===0&&G.more<6?[[G.more%2?'mouse':'spider',1],['ant',-1]]:null:left<=1&&W.more?.[G.more];
     if(group&&!G.over){G.more++;group.forEach(([k,s,hat],i)=>spawn(G,k,s,0,i,hat));say(G,'rush')}
     if(!G.over&&!G.foes.length&&(!W.boss||G.love>=LOVE&&(!G.boss||G.boss.st==='end'&&!G.think))){G.wave++;G.mark={wave:G.wave,had:G.caught.length};G.locked=false;G.henIn=1e9;if(G.wave>=G.L.waves.length){G.over='won';say(G,'won')}else say(G,'go')}}
-  // Betsy finishes her walk even when the last rodent is caught
+  // Bessie finishes her walk even when the last rodent is caught
   if(G.hen||G.locked&&(W.hen||W.boss===1))henStep(G);
   if(G.over)G.ended++}

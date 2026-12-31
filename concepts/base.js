@@ -11,7 +11,7 @@ const toward=(o,x,y,d)=>{const l=far(o.x,o.y,x,y);if(l<=d){o.x=x;o.y=y;return tr
 const put=(c,x,y,s,f,dir=1)=>{c.save();c.translate(x,y);c.scale(s*dir,s);f(c);c.restore()};
 const shade0=(c,x,y,r)=>el(c,x,y,r,r*.28,'#2b1d3338',null);
 const rod=(c,k,x,y,s,o={},dir=1)=>{shade0(c,x,y,30*s);put(c,x,y,s,c=>drawRodent(c,k,o),dir)};
-const henAt=(c,x,y,s,t,dir=1)=>{shade0(c,x,y,70*s);put(c,x,y,s,c=>CAST.betsy.draw(c,t,true),-dir)};
+const henAt=(c,x,y,s,t,dir=1)=>{shade0(c,x,y,70*s);put(c,x,y,s,c=>CAST.bessie.draw(c,t,true),-dir)};
 const dotAt=(c,x,y,s,t,o={},dir=1)=>{shade0(c,x,y,36*s);put(c,x,y,s,c=>drawFighter(c,{lean:0,bob:wave(t,3,1.5),lF:.35,lB:-.35,aF:[-.7,27],aB:[-.3,25],tail:wave(t,3,6),...o}),dir)};
 const strut=t=>{const w=Math.sin(t*12);return{lean:.12,bob:Math.abs(w)*3,lF:w*.75,lB:-w*.75,aF:[.5-w*.7,25],aB:[.5+w*.7,25]}};
 const bld=(c,k,x,y,s,t,on)=>put(c,x,y,s*(BUILD[k].size>1?.55:1),c=>BART[k](c,{t,lv:1,on}));

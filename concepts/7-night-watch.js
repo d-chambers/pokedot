@@ -2,11 +2,11 @@
 "use strict";{
 const W=15,H=7,C=52,X0=90,Y0=88,px=i=>X0+i%W*C+C/2,py=i=>Y0+Math.floor(i/W)*C+C/2,cell=(x,y)=>y*W+x,at=(x,y)=>{const a=Math.floor((x-X0)/C),b=Math.floor((y-Y0)/C);return a<0||b<0||a>=W||b>=H?-1:cell(a,b)};
 const block=(x,y,w,h)=>Array.from({length:w*h},(_,i)=>cell(x+i%w,y+Math.floor(i/w)));
-// The library in the middle, and what is in the way: Betsy, asleep, and the nest boxes
+// The library in the middle, and what is in the way: Bessie, asleep, and the nest boxes
 const LIB=block(6,2,3,2),HEN=block(2,5,2,2),NEST=block(11,0,2,2),HOLES=[cell(0,1),cell(0,5),cell(14,1),cell(14,5)],SOLID=new Set([...HEN,...NEST]),TAKEN=new Set([...LIB,...SOLID,...HOLES]);
 // lv = the library level that unlocks it, mouse = how many rodents it needs, solid = in the way
 const DEF={guard:{n:'Guard',cost:0,mouse:1,hp:8,solid:1,lv:1},wall:{n:'Hubcaps',cost:1,hp:9,solid:1,lv:1},cans:{n:'Cans',cost:2,hp:1,lv:1},spring:{n:'Spring',cost:3,hp:1,lv:2},hose:{n:'Hose',cost:4,hp:5,solid:1,lv:2},scare:{n:'Scarecrow',cost:4,hp:7,solid:1,lv:3}};
-const KINDS={ant:{hp:4,v:62,s:.6,bite:1},spider:{hp:7,v:50,s:.55,bite:1,climbs:1},centi:{hp:13,v:44,s:.42,bite:1,legs:1},big:{hp:22,v:32,s:.585,bite:3},snake:{hp:36,v:29,s:.46,bite:4}};
+const KINDS={ant:{hp:4,v:62,s:.5,bite:1},spider:{hp:7,v:50,s:.6,bite:1,climbs:1},centi:{hp:13,v:44,s:.42,bite:1,legs:1},big:{hp:22,v:32,s:.638,bite:3},snake:{hp:36,v:29,s:.46,bite:4}};
 const LEVEL=[0,8,14],TRIPS={crawl:{n:'The crawl space',mice:2,scrap:5,s:'Two rodents and some scrap'},shop:{n:'Grandpa’s Shop',mice:1,scrap:9,s:'One rodent and lots of scrap'},pantry:{n:'The pantry',mice:3,scrap:1,s:'Three rodents, hardly any scrap'}};
 // When, what, and through which hole
 const row=(t,k,h,n,gap=1.1)=>Array.from({length:n},(_,i)=>[t+i*gap,k,h]);
@@ -38,7 +38,7 @@ press(S,k){if(S.phase==='trip'){const t=TRIPS[k];if(!t)return;S.been=1;S.mice+=t
   if(S.phase==='replay'){if(k==='stop')S.phase='morning';return}if(S.phase==='night'){if(k==='fast')S.fast=!S.fast;return}
   if(k==='trip'){if(!S.been){S.phase='trip';tellS(S,'In the real game, you would play this dungeon now.')}}else if(k==='night'){if(!S.been)return;S.phase='night';S.nt=0;S.next=0;S.foes=[];S.steps=[];S.trail=[];S.tape=[];S.tick=0;S.drag='';S.books=5;Object.assign(S.dot,{st:'nap',x:px(cell(7,2)),y:py(cell(7,2))-30,dir:1});tellS(S,'Shhh. Tap a spot to send Dot, once.','bad')}
   else if(k==='up'){if(S.lv<3&&S.scrap>=LEVEL[S.lv]){S.scrap-=LEVEL[S.lv++];tellS(S,S.lv===2?'The library grew! Now you can build springs and hoses.':'The biggest library in any coop! Scarecrows, and stronger guards.','good')}}else if(DEF[k]?.lv<=S.lv)S.sel=k},
-down(S,x,y){if(S.phase==='night'){if(S.dot.st==='nap'&&x>X0&&x<X0+W*C&&y>Y0&&y<Y0+H*C)Object.assign(S.dot,{st:'go',tx:x,ty:y});return}if(S.phase!=='day')return;const i=at(x,y);if(LIB.includes(i)){tellS(S,S.lv<3?'The library. A bigger one unlocks more things to build.':'The library. It cannot get any bigger!');return}if(HEN.includes(i)){tellS(S,'Betsy is asleep. Even bugs walk around Betsy.');return}S.drag=S.sel;S.lastCell=i;place(S,i,true)},
+down(S,x,y){if(S.phase==='night'){if(S.dot.st==='nap'&&x>X0&&x<X0+W*C&&y>Y0&&y<Y0+H*C)Object.assign(S.dot,{st:'go',tx:x,ty:y});return}if(S.phase!=='day')return;const i=at(x,y);if(LIB.includes(i)){tellS(S,S.lv<3?'The library. A bigger one unlocks more things to build.':'The library. It cannot get any bigger!');return}if(HEN.includes(i)){tellS(S,'Bessie is asleep. Even bugs walk around Bessie.');return}S.drag=S.sel;S.lastCell=i;place(S,i,true)},
 move(S,x,y){if(S.phase!=='day'||S.drag!=='wall')return;const i=at(x,y);if(i!==S.lastCell){S.lastCell=i;place(S,i,false)}},up(S){S.drag=''},
 step(S,dt){S.t+=dt;if(S.phase==='replay'){S.play+=dt*12;if(S.play>=S.tape.length)S.phase='morning';else S.shown=S.tape[Math.floor(S.play)];return}if(S.phase==='night')for(let n=S.fast?3:1;n--&&S.phase==='night';)tonight(S,dt)},
 draw(c,S,t){coopFloor(c,Y0-8);const night=S.phase==='night'||S.phase==='replay',play=S.phase==='replay'?S.shown:null,foes=play?play.f:S.phase==='night'?S.foes:[],books=play?play.b:S.phase==='morning'?Math.max(0,S.books):S.books;

@@ -53,8 +53,8 @@ function upright(c,L,st,t=0){
   if(end&&L.dropped)L.dropped(c)}
 const thinTail=(col,w=5)=>(c,t,sit)=>{const s=wave(t,2.4,6);limb(c,`M-17 -20C-46 ${-4-sit} -58 -34 ${-52-s*.4} ${-46+s}S-76 ${-62+s} -80 ${-50+s}`,w,col)};
 
-// ---------- 1. Betsy, turned to face right ----------
-function betsyBoss(c,st,t){const hen=(rot=0,sx=1,sy=1,y=0)=>{c.save();c.translate(0,y);c.rotate(rot);c.scale(-sx,sy);CAST.betsy.draw(c,t,true);c.restore()};
+// ---------- 1. Bessie, turned to face right ----------
+function bessieBoss(c,st,t){const hen=(rot=0,sx=1,sy=1,y=0)=>{c.save();c.translate(0,y);c.rotate(rot);c.scale(-sx,sy);CAST.bessie.draw(c,t,true);c.restore()};
   if(st==='walk'){const a=t*6;hen(wave(t,6,.07),1,1,-Math.abs(wave(t,6,13)));for(const k of[-1,1])curve(c,`M${k*78} -4q${k*12}-9 ${k*20} 0M${k*88} -16q${k*9}-6 ${k*16} 0`,null,'#fffaf0',4)}
   else if(st==='wind')hen(-.16,1.05,.92+wave(t,9,.015));
   else if(st==='hit'){c.save();c.translate(18,0);hen(.42,.97,1.03);c.restore();star(c,122,-106,24,'#ff7043');star(c,122,-106,12,'#ffe07a',null);zoom(c,-52,-150)}
@@ -279,7 +279,7 @@ const slug=n=>n.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 // Where a boss is on the character page. Those in the main cast too have boss- in front
 const bossId=n=>(CAST[slug(n)]?'boss-':'')+slug(n);
 const BOSSES=[
-{n:'Betsy',at:'1. The chicken coop',d:'A giant hen who cannot be beaten, only won over with seeds.',bg:'#f6b98d',p:(c,t)=>CAST.betsy.draw(c,t),rows:[['',betsyBoss,.62,POSES({walk:'Stomp',hit:'Peck',hurt:'Did not notice',end:'Won over'}),14]]},
+{n:'Bessie',at:'1. The chicken coop',d:'A giant hen who cannot be beaten, only won over with seeds.',bg:'#f6b98d',p:(c,t)=>CAST.bessie.draw(c,t),rows:[['',bessieBoss,.62,POSES({walk:'Stomp',hit:'Peck',hurt:'Did not notice',end:'Won over'}),14]]},
 {n:'Playdough, the “huge” mouse',at:'2. The crawl space',d:'Enormous in the shadows. Then he steps into the light. Named after a can of playdough he stole, and later the mayor.',bg:'#8d83a8',p:(c,t)=>{curve(c,'M20 4L84-242H150V-120L112 4Z','#ffe9a355',null);c.save();c.translate(-24,-6);c.scale(.94,1.04);bigShadow(c,t,false,'#51476b');c.restore();el(c,66,2,46,11,'#ffe9a3',null);c.save();c.translate(64,3);tinyMouse(c,'idle',t);c.restore()},
   rows:[['',(c,st,t)=>{if(st==='mayor'){c.save();c.scale(.72,.72);mayor(c,'idle',t);c.restore();return}if(st!=='shadow')return tinyMouse(c,st,t);c.save();c.scale(.56,.56);bigShadow(c,t);c.restore()},1.25,[['shadow','In the shadows'],...POSES({idle:'In the light'}),['mayor','As mayor']]]]},
 {n:'Carpenter',at:'3. Grandpa’s Shop',d:'“I got Grampa’s thumb twice with this, so watch out!”',bg:'#e8c08a',p:(c,t)=>{c.save();c.translate(-14,0);c.scale(1.5,1.5);carpenter(c,'idle',t);c.restore();shavings(c,[[-86,4,0],[74,8,1],[92,0,2.4],[-66,12,3]])},rows:[['',carpenter,.88,POSES(),36]]},
@@ -290,6 +290,6 @@ const BOSSES=[
 {n:'The goose',at:'8. The duck pond',d:'The meanest goose in the park, and proud of it.',bg:'#a5d3b4',p:big(goose,1.12,-4),rows:[['',goose,.57,POSES({hit:'Honk and bite'}),48]]},
 {n:'The Mouse Queen',at:'9. Grandma’s Pantry',d:'Rules from the top of a cookie jar, and calls in more mice.',bg:'#cdbcf0',p:big(queen,.93),rows:[['',queen,.65,POSES({idle:'On her jar',walk:'Hop down',hit:'Calls more mice'})]]},
 {n:'The Venus flytrap',at:'10. Poppy’s Garden Shed',d:'A giant, hungry plant in a cracked pot. Somebody has put a bonnet on it.',bg:'#f3c6a5',p:big(flytrap,.9,-4),rows:[['',flytrap,.56,POSES({walk:'Pot hop',wind:'Opens wide',hit:'Chomp',end:'Wilted'}),42]]},
-{n:'Poppy',avoid:1,at:'10. Poppy’s Garden Shed',d:'Like Betsy, there is no beating her. Just stay out of her way.',bg:'#f7b7bd',p:(c,t)=>CAST.poppy.draw(c,t),rows:[['',poppyRun,.78,POSES({walk:'Chase',wind:'Spots you',hit:'Grab',hurt:'You got away',end:'Caught you'})]]},
+{n:'Poppy',avoid:1,at:'10. Poppy’s Garden Shed',d:'Like Bessie, there is no beating her. Just stay out of her way.',bg:'#f7b7bd',p:(c,t)=>CAST.poppy.draw(c,t),rows:[['',poppyRun,.78,POSES({walk:'Chase',wind:'Spots you',hit:'Grab',hurt:'You got away',end:'Caught you'})]]},
 {n:'The capybara',at:'11. Grandpa’s basement',d:'The largest rodent of all, and the calmest. Maybe it attacks by sitting down.',bg:'#c9b2a0',p:big(capybara,.98,-16),rows:[['',capybara,.56,POSES({wind:'Hop',hit:'Sits on you',hurt:'Barely hurt',end:'Worn out'}),6]]},
 {n:'Ivy',at:'The last battle',d:'Says that nothing matters, but wants the mice to be lunch, not citizens. Afterwards, a friend.',bg:'#b9d8c2',p:(c,t)=>CAST.ivy.draw(c,t),rows:[['',ivyFight,.76,POSES({end:'Friends'}),42]]}];

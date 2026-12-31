@@ -4,9 +4,9 @@
 "use strict";
 HATS.thimble=c=>{c.save();c.translate(0,11);thimble(c,18);c.restore()};
 const SCENES={},FLOOR=366;
-// What Dot thinks about Betsy. arena.js has the pictures
-const THOUGHTS=[['That’s Betsy. This is her coop, and she’s ENORMOUS.','Betsy never looks where she walks. When the floor turns red, get out of the way!','Never fight Betsy. Nobody has ever won.'],
-['Betsy’s blocking the way. But there’s one thing she can’t resist...','SEEDS! Swipe a sack to spill some.','Stand by the seeds so she comes that way, then jump aside. Three snacks should do it.']];
+// What Dot thinks about Bessie. arena.js has the pictures
+const THOUGHTS=[['That’s Bessie. This is her coop, and she’s ENORMOUS.','Bessie never looks where she walks. When the floor turns red, get out of the way!','Never fight Bessie. Nobody has ever won.'],
+['Bessie’s blocking the way. But there’s one thing she can’t resist...','SEEDS! Swipe a sack to spill some.','Stand by the seeds so she comes that way, then jump aside. Three snacks should do it.']];
 // The part of the picture that shows goes from TOP down to EDGE. On a phone there is more ground at the bottom, where the thumbs are
 let TOP=0,EDGE=540;
 // The lines on the floor spread out towards the bottom, and light from a window falls all the way down

@@ -4,7 +4,9 @@ const NOTES_AT='rodent-utopia-notes',isLines=x=>Array.isArray(x)&&x.every(l=>l&&
 // notes: {text, commit it was written for}. scripts: {lines as changed, was: the game's own at the time, commit}
 let jotted={notes:{},scripts:{}};const own=(v,ok)=>Object.fromEntries(Object.entries(v&&typeof v==='object'?v:{}).filter(([,x])=>x&&ok(x)));
 // Always read before writing: another tab, or a page that the Back button brought back, may hold older notes
-function readNotes(){let t;try{t=localStorage.getItem(NOTES_AT)}catch{return}let o=null;try{o=JSON.parse(t)}catch{}if(!notesLost)jotted={notes:own(o?.notes,x=>typeof x.text==='string'),scripts:own(o?.scripts,x=>isLines(x.lines)&&isLines(x.was))}}
+function readNotes(){let t;try{t=localStorage.getItem(NOTES_AT)}catch{return}let o=null;
+  // Bessie used to be called Betsy, so notes and scripts from then move along
+  try{o=JSON.parse(t,(k,v)=>k==='who'&&v==='Betsy'?'Bessie':v);const n=o?.notes,was='character:betsy',is='character:bessie';if(n?.[was]){n[is]=n[is]?.text?{...n[is],text:n[was].text+'\n'+n[is].text}:n[was];delete n[was]}}catch{}if(!notesLost)jotted={notes:own(o?.notes,x=>typeof x.text==='string'),scripts:own(o?.scripts,x=>isLines(x.lines)&&isLines(x.was))}}
 // notesLost: this browser refused to keep them, so they only live on this page
 let notesLost=false;const keepAll=()=>{try{localStorage.setItem(NOTES_AT,JSON.stringify(jotted));notesLost=false}catch{notesLost=true}};
 readNotes();const keepNote=(id,text)=>{readNotes();if(text.trim())jotted.notes[id]={text,commit:COMMIT};else delete jotted.notes[id];keepAll()};

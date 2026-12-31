@@ -6,8 +6,8 @@ const lengths=p=>{const a=[0];for(let i=1;i<p.length;i++)a.push(a[i-1]+far(...p[
 const on=(T,d)=>{const a=T.at;let i=1;while(i<a.length-1&&a[i]<d)i++;const k=Math.max(0,Math.min(1,(d-a[i-1])/(a[i]-a[i-1]||1))),p=T.p[i-1],q=T.p[i];return[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]};
 const free=S=>S.mice.filter(m=>m.to<0);
 const lay=(S,i,pts)=>{const P=[NEST,...pts,[PILES[i][1],PILES[i][2]]].filter((p,n,a)=>!n||n===a.length-1||far(...p,...a[n-1])>6),T={p:P,at:lengths(P)},old=S.trail[i];T.len=T.at[T.at.length-1];S.trail[i]=T;for(const m of S.mice)if(m.to===i&&old)m.d*=T.len/old.len;if(!old)for(const m of free(S).slice(0,3)){m.to=i;m.d=-(m.i%3)*24}};
-MOCK.trails={n:'Ant Trails',like:'Draw a path, and they march',verb:'Draw',asks:'Is scavenging fun by itself? And should Betsy be a danger you can steer?',
-how:['Drag from the burrow to a pile. The path you draw is the path they walk.','Use + and – to send more rodents, or fewer.','The egg takes four. The puddle is slow.','Betsy scatters anyone she steps on. Throw seeds to lead her away.'],
+MOCK.trails={n:'Ant Trails',like:'Draw a path, and they march',verb:'Draw',asks:'Is scavenging fun by itself? And should Bessie be a danger you can steer?',
+how:['Drag from the burrow to a pile. The path you draw is the path they walk.','Use + and – to send more rodents, or fewer.','The egg takes four. The puddle is slow.','Bessie scatters anyone she steps on. Throw seeds to lead her away.'],
 make:r=>({r,t:0,got:{food:0,wood:0,metal:0,egg:0},trail:[],pen:null,bait:null,throwing:false,seeds:3,mice:Array.from({length:12},(_,i)=>({i,k:i%4===3?'rat':'mouse',to:-1,d:0,back:0,load:'',x:NEST[0]-50+i%4*30,y:NEST[1]+40+(i/4|0)*24,dizzy:0,dir:1})),hen:{x:640,y:250,go:SPOTS[2],f:0,dir:1,eat:0}}),
 status:S=>`${Math.max(0,Math.ceil(DAY-S.t))} s until dark`,
 buttons:S=>[['seeds',S.throwing?'Now tap the floor':`Throw seeds (${S.seeds})`,S.throwing,!S.seeds]],
@@ -21,7 +21,7 @@ up(S,x,y){if(!S.pen)return;const i=PILES.findIndex(p=>far(x,y,p[1],p[2])<62);if(
 step(S,dt){S.t+=dt;const h=S.hen;
   if(S.bait&&far(h.x,h.y,S.bait[0],S.bait[1])<6){h.eat=1;if((S.bait[2]-=dt)<=0){S.bait=null;h.eat=0}}
   else{h.f+=dt;if(toward(h,...h.go,58*dt)&&!S.bait)h.go=SPOTS[Math.floor(S.r()*SPOTS.length)];
-    if(h.f>.75){h.f=0;let n=0;for(const m of S.mice)if(m.to>=0&&!m.dizzy&&m.d>30&&far(m.x,m.y,h.x,h.y)<50)n+=hit(S,m);if(n)tellS(S,'Betsy! Everybody scatter!','bad')}}
+    if(h.f>.75){h.f=0;let n=0;for(const m of S.mice)if(m.to>=0&&!m.dizzy&&m.d>30&&far(m.x,m.y,h.x,h.y)<50)n+=hit(S,m);if(n)tellS(S,'Bessie! Everybody scatter!','bad')}}
   const waits=S.mice.filter(m=>m.to===3&&m.wait&&!m.dizzy);if(waits.length>=4)waits.slice(0,4).forEach((m,i)=>{m.wait=0;m.back=1;m.load='egg';m.d-=i*3});
   for(const m of S.mice){if(m.wait&&S.got.egg>=1){m.wait=0;m.back=1}
     if(m.dizzy){if((m.dizzy-=dt)<=0){m.dizzy=0;m.run=1}continue}
