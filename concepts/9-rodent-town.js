@@ -3,8 +3,9 @@
 "use strict";{
 const R=MOCK.republic.helpers,{talk,nextTalk,question,own,finale,study,reading,list,say,p,face,dotPic,dots,BOOK}=R;
 // Where things may stand, and the bugs' own hidden map of 20 by 20 squares
-const AREA=[100,132,860,446],C=20,W=44,H=18,X0=40,Y0=98,cx0=i=>X0+i%W*C+C/2,cy0=i=>Y0+Math.floor(i/W)*C+C/2,cellAt=(x,y)=>{const a=Math.floor((x-X0)/C),b=Math.floor((y-Y0)/C);return a<0||b<0||a>=W||b>=H?-1:b*W+a};
-const HOLES=[3*W,14*W,4*W-1,15*W-1],DAYS=5,CAP=14,POST=22,PER=3;
+const AREA=[100,132,860,446],C=20,W=42,H=18,X0=80,Y0=98,cx0=i=>X0+i%W*C+C/2,cy0=i=>Y0+Math.floor(i/W)*C+C/2,cellAt=(x,y)=>{const a=Math.floor((x-X0)/C),b=Math.floor((y-Y0)/C);return a<0||b<0||a>=W||b>=H?-1:b*W+a};
+// The left side is a wall, and hubcaps can reach it. The bugs' two holes are both on the right
+const HOLES=[4*W-1,15*W-1],DAYS=5,CAP=14,POST=22,PER=3;
 // w and h = the room it takes on the floor, seats = how many rodents work there, book = the building a book gives you
 const T={
 burrow:{n:'Burrow',cost:3,w:88,h:46,hp:9,d:'3 beds',art:['burrow',.66]},
@@ -20,7 +21,7 @@ guard:{n:'Guard',cost:0,w:34,h:22,hp:1}};
 // wants = what it goes for first, and then what else if there is none of that
 const KIND={ant:{n:'Ants',hp:4,v:62,s:.6,bite:1,wants:['food','books']},silver:{n:'Silverfish',hp:3,v:80,s:.6,bite:1,wants:['books','food']},centi:{n:'Centipedes',hp:12,v:46,s:.42,bite:1,wants:['walls','food','books']},spider:{n:'Spiders',hp:7,v:50,s:.55,bite:1,climbs:1,wants:['mice','food']},big:{n:'Giant spiders',hp:20,v:34,s:.585,bite:3,climbs:1,wants:['mice','food']}};
 const row=(t,k,h,n,gap=1.2)=>Array.from({length:n},(_,i)=>[t+i*gap,k,h]);
-const WAVES=[[...row(0,'ant',0,5)],[...row(0,'ant',2,5),...row(5,'silver',1,3)],[...row(0,'ant',1,6),...row(4,'spider',2,2,3),...row(9,'silver',3,3)],[...row(0,'centi',0,2,4),...row(3,'ant',3,7),...row(8,'spider',1,2,3),...row(12,'silver',2,4)],[...row(0,'ant',0,6),...row(4,'silver',2,4),...row(8,'big',3,1),...row(11,'centi',1,2,5),...row(16,'spider',2,2,3),...row(20,'ant',3,6)]].map(n=>n.sort((a,b)=>a[0]-b[0]));
+const WAVES=[[...row(0,'ant',0,5)],[...row(0,'ant',0,5),...row(5,'silver',1,3)],[...row(0,'ant',1,6),...row(4,'spider',0,2,3),...row(9,'silver',1,3)],[...row(0,'centi',0,2,4),...row(3,'ant',1,7),...row(8,'spider',1,2,3),...row(12,'silver',0,4)],[...row(0,'ant',0,6),...row(4,'silver',0,4),...row(8,'big',1,1),...row(11,'centi',1,2,5),...row(16,'spider',0,2,3),...row(20,'ant',1,6)]].map(n=>n.sort((a,b)=>a[0]-b[0]));
 const TOUGH=[1,1,1.1,1.1,1.15],PAWS=[3,2,2,1,0],HOME=[{mice:3,scrap:6,food:5,book:'plato'},{mice:3,scrap:7,food:5},{mice:3,scrap:7,food:6},{mice:3,scrap:9,food:6}];
 const all=(S,k)=>S.ents.filter(d=>d.k===k),one=(S,k)=>S.ents.find(d=>d.k===k),works=d=>d&&d.who>0&&!(d.hp<=0),beds=S=>6+3*all(S,'burrow').length,crew=S=>S.ents.reduce((n,d)=>n+(d.who||0)+(d.k==='guard'),S.mice),room=S=>CAP*all(S,'pantry').length,larder=S=>S.phase==='night'?all(S,'pantry').reduce((n,d)=>n+d.food,0):S.food;
 const hits=(a,b,m)=>Math.abs(a.x-b.x)<(T[a.k].w+(b.k?T[b.k].w:18))/2+m&&Math.abs(a.y-b.y)<(T[a.k].h+(b.k?T[b.k].h:18))/2+m;
@@ -30,7 +31,9 @@ const add=(S,k,x,y,o={})=>{const d={k,x,y,hp:T[k].hp,who:0,cool:0,...o};S.ents.p
 // ---------- Night ----------
 // Which floor squares are taken, and by what
 function floor(S){if(S.floorVer===S.ver)return S.floor;const g=Array(W*H).fill(null);for(const d of S.ents){if(d.k==='guard'||d.hp<=0)continue;const{w,h}=T[d.k];for(let i=0;i<W*H;i++)if(Math.abs(cx0(i)-d.x)<=w/2&&Math.abs(cy0(i)-d.y)<=h/2)g[i]=d}
-  for(const f of S.fences)f.p.forEach((a,n)=>{const mark=(x,y,o)=>{const i=cellAt(x,y);if(o.hp>0&&i>=0&&!g[i])g[i]=o};mark(a.x,a.y,a);const b=f.p[n+1];if(b&&b.on)for(let t=1;t<8;t++)mark(a.x+(b.x-a.x)*t/8,a.y+(b.y-a.y)*t/8,t<4?a:b)});
+  for(const f of S.fences)f.p.forEach((a,n)=>{const mark=(x,y,o)=>{const i=cellAt(x,y);if(o.hp>0&&i>=0&&!g[i])g[i]=o};mark(a.x,a.y,a);
+    // A line that ends right beside a wall leaves no gap there
+    if(a.y<AREA[1]+12){mark(a.x,Y0+10,a);mark(a.x,Y0+30,a)}if(a.y>AREA[3]-24){mark(a.x,AREA[3]-10,a);mark(a.x,AREA[3]+10,a)}if(a.x<X0+40)mark(X0+10,a.y,a);const b=f.p[n+1];if(b&&b.on)for(let t=1;t<8;t++)mark(a.x+(b.x-a.x)*t/8,a.y+(b.y-a.y)*t/8,t<4?a:b)});
   S.floorVer=S.ver;S.fields={};return S.floor=g}
 const near=i=>{const x=i%W,y=Math.floor(i/W),o=[];for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if((a||b)&&x+a>=0&&x+a<W&&y+b>=0&&y+b<H)o.push(i+b*W+a);return o};
 const WANT={food:S=>all(S,'pantry').filter(d=>d.food>0),books:S=>S.books>0?all(S,'school'):[],walls:S=>S.ents.filter(d=>['burrow','pantry','farm','gym','shop','tower'].includes(d.k)&&d.hp>0),mice:S=>[...all(S,'guard'),...(sleepers(S)?S.ents.filter(d=>d.k==='nest'||d.k==='burrow'&&d.hp>0):[])]};
@@ -51,7 +54,7 @@ const leave=(S,out)=>{if(S.mice>0){S.mice--;return true}const d=S.ents.filter(d=
 function grab(S,f,d){if(d.k==='guard'&&S.said.ant==='no'&&!d.shook){d.shook=1;f.stun=1.5;ping(S,'hit');return}f.st='take';if(d.k==='pantry'){f.food=Math.min(2,d.food);d.food-=f.food;S.ver++;tellS(S,'They are taking the food!','bad')}else if(d.k==='school'){f.book=1;S.books--;S.ver++;tellS(S,'It took a book!','bad')}else{if(d.k==='guard'){S.ents.splice(S.ents.indexOf(d),1);S.ver++}else if(!leave(S,false)){f.st='come';S.ver++;return}f.mouse=1;S.took++;S.ver++;tellS(S,'It’s carrying somebody off! Stop it!','bad')}}
 const chew=(S,f,o,dt)=>{if((f.chew+=dt)<.8)return;f.chew=0;o.hp-=KIND[f.k].bite;ping(S,'hit');if(o.hp<=0){S.ver++;if(o.k){S.broken++;if(o.food)o.food-=Math.min(3,o.food);tellS(S,`They broke the ${T[o.k].n.toLowerCase()}!`,'bad')}if(f.k==='centi'&&o.k&&++f.ate>1)drop(S,f)}};
 function tick(S,dt){S.nt+=dt;const N=S.waves[S.night],D=S.dot,F=TOUGH[S.night];
-  while(S.next<N.length&&N[S.next][0]<=S.nt){const[,k,h]=N[S.next],c=HOLES[h];S.foes.push({k,hole:c,c,to:-1,x:cx0(c)+(h<2?-40:40),y:cy0(c),enter:1,hp:KIND[k].hp*F,max:KIND[k].hp*F,st:'come',stun:0,chew:0,ate:0,flash:0,t:0,dir:h<2?1:-1,id:S.next,odd:k==='ant'&&S.next%5===4});S.next++}
+  while(S.next<N.length&&N[S.next][0]<=S.nt){const[,k,h]=N[S.next],c=HOLES[h];S.foes.push({k,hole:c,c,to:-1,x:cx0(c)+40,y:cy0(c),enter:1,hp:KIND[k].hp*F,max:KIND[k].hp*F,st:'come',stun:0,chew:0,ate:0,flash:0,t:0,dir:-1,id:S.next,odd:k==='ant'&&S.next%5===4});S.next++}
   if(D.st==='go'){if(toward(D,D.tx,D.ty,900*dt)){D.st='done';D.t=.4;ping(S,'boing');for(const f of S.foes)if(f.st!=='flee'&&far(f.x,f.y,D.x,D.y)<92){f.stun=1.6;hurt(S,f,5)}}}else if((D.t-=dt)<0&&D.st==='done'&&S.paws>0)D.st='nap';
   for(const f of S.foes){const K=KIND[f.k];f.flash-=dt;f.t+=dt;if(f.st==='flee'){f.x-=f.dir*150*dt;if(f.t>1)f.gone=1;continue}if(f.stun>0){f.stun-=dt;continue}const v=K.v*(S.web?.8:1);
     if(f.enter){if(toward(f,cx0(f.c),cy0(f.c),v*dt))f.enter=0;continue}
@@ -95,7 +98,7 @@ const spot=(S,k,near)=>{for(let r=30;r<420;r+=14)for(let a=0;a<16;a++){const x=n
 // Playdough gives everybody without a job something to do
 const plan=S=>{const guards=()=>all(S,'guard').length,sit=(k,max)=>{const d=S.ents.find(d=>d.k===k&&d.who<Math.min(max,T[k].seats));if(!d)return false;d.who++;S.mice--;return true},guard=()=>{const P=[one(S,'school'),...all(S,'pantry'),one(S,'nest')],s=spot(S,'guard',P[guards()%P.length]);if(!s)return false;add(S,'guard',...s);S.mice--;return true};
   while(S.mice>0){const hungry=S.food+4*(one(S,'basket').who)+4*all(S,'farm').reduce((n,d)=>n+d.who,0)+5<crew(S)*1.5;if(hungry&&(sit('farm',2)||sit('basket',2))||guards()<S.night+3&&guard()||sit('gym',1)||sit('tower',1)||sit('shop',2)||reading(S)&&sit('school',2)||sit('cart',1)||guard()||sit('basket',3)||sit('cart',3))continue;break}ping(S,'good');tellS(S,'Playdough gave everybody a job. Change anything you like.')};
-const drawKind=(c,d,t,o={})=>{const{art}=T[d.k],k=d.k;if(k==='betsy'){henAt(c,d.x,d.y+20,.56,t);return}if(k==='guard'){put(c,d.x,d.y+8,.66,c=>{shade0(c,0,0,28);DEFENSE.guard(c,t+d.x,d)},d.dir||(d.x<480?-1:1));return}
+const drawKind=(c,d,t,o={})=>{const{art}=T[d.k],k=d.k;if(k==='betsy'){henAt(c,d.x,d.y+20,.56,t);return}if(k==='guard'){put(c,d.x,d.y+8,.66,c=>{shade0(c,0,0,28);DEFENSE.guard(c,t+d.x,d)},d.dir||1);return}
   if(k==='nest'){for(let i=0;i<3;i++){const x=d.x-54+i*36;rr(c,x+1,d.y-24,34,42,5,'#7a4a2a',INK,3);el(c,x+18,d.y+10,14,7,'#f1d264',INK,2);el(c,x+18,d.y+2,7,9,'#fff4e0',INK,2.4)}return}
   if(k==='cart'||k==='basket'){if(o.night&&d.who){txt(c,'Fetching',d.x,d.y,17,'#fff8ea','center',INK);return}shade0(c,d.x,d.y+16,44);put(c,d.x,d.y+16,1,c=>{rr(c,-40,-34,80,22,5,k==='cart'?'#c98d4c':'#7fb547',INK,3.4);for(const x of[-24,24]){el(c,x,-8,10,10,'#7a4a2a',INK,3);el(c,x,-8,3,3,'#ffe07a',null)}if(k==='cart'){thing(c,'metal',-14,-32,.9);thing(c,'wood',14,-30,.7)}else{thing(c,'food',-14,-32,.9);thing(c,'food',14,-32,.9)}});return}
   if(k==='tower'){put(c,d.x,d.y+14,1.05,c=>DEFENSE.tower(c,t,d));return}
@@ -103,10 +106,11 @@ const drawKind=(c,d,t,o={})=>{const{art}=T[d.k],k=d.k;if(k==='betsy'){henAt(c,d.
 const icon=k=>typeof shot!=='function'?'':`<img alt="" src="${shot('town-'+k,110,76,c=>{if(k==='fence'){for(let i=0;i<4;i++)cap(c,19+i*24,60);return}const f=T[k],s=k==='guard'?1.5:k==='tower'?.68:Math.min(.95,92/f.w);c.translate(55,k==='farm'?46:k==='gym'?66:k==='guard'?52:k==='tower'?54:52);c.scale(s,s);drawKind(c,{k,x:0,y:0,hp:9,who:0,dir:1},0)})}">`;
 const cap=(c,x,y)=>{el(c,x,y-13,11,14,'#b9c4d0',INK,3);el(c,x,y-13,5,6.5,'#e3eaf0',INK,2.2)};
 if(typeof BUGS==='object')BUGS.silver=(c,t,go)=>{const w=go?wave(t,14,3):0;for(const y of[-9,0,9])curve(c,`M-34-12Q-50 ${-12+y*.6} -62 ${-12+y+w}`,null,INK,3);for(const y of[-6,5])curve(c,`M36-13Q50 ${-14+y*1.4} 60 ${-16+y*2-w}`,null,INK,2.6);for(let i=0;i<4;i++)curve(c,`M${-14+i*13}-6l${i%2?3+w:-3-w} 8`,null,INK,3);curve(c,'M-38-12C-22-28 24-32 40-14C28 0-18 0-38-12Z','#c9d3de');for(const x of[-18,-4,10])curve(c,`M${x}-23Q${x+5}-13 ${x}-3`,null,'#8e9bab',2.4);el(c,29,-16,3,3.4,INK,null)};
+const wall=c=>{c.fillStyle='#a5653f';c.fillRect(0,84,76,456);for(const x of[25,50])curve(c,`M${x} 84V540`,null,'#7e4a2f',3);for(const y of[150,330,500])rr(c,-6,y,82,20,3,'#8a5232',INK,3);curve(c,'M76 82V540',null,INK,4)};
 MOCK.ville={n:'Rodent Town',like:'Build a real little town, anywhere you like',verb:'Build',asks:'Does it feel like your own city now?',
-how:['Press Build, pick something, and put it anywhere it fits. Drag a building to move it for free.','Tap a building or a cart to send a rodent there. When it’s full, a tap calls everybody back.','Every rodent eats 1 food each morning and needs a bed. No bed, no new rodents!','Ants want your food, and now and then a book. Silverfish eat books, spiders carry off rodents, and centipedes chew on buildings.','At night, tap a spot and Dot pounces on it. You lose if the bugs get all the food and all the books.'],
+how:['Press Build, pick something, and put it anywhere it fits. Drag a building to move it for free.','Tap a building or a cart to send a rodent there. When it’s full, a tap calls everybody back.','Every rodent eats 1 food each morning and needs a bed. No bed, no new rodents!','Ants want your food, and now and then a book. Silverfish eat books, spiders carry off rodents, and centipedes chew on buildings.','The left side is a wall, so bugs only come in from the right. At night, tap a spot and Dot pounces on it. You lose if the bugs get all the food and all the books.'],
 make:r=>{const S={r,t:0,phase:'day',night:0,ver:0,floorVer:-1,ents:[],fences:[],mice:6,scrap:12,food:10,books:5,found:['aristotle','smith'],read:[],got:{},said:{},friend:0,web:0,debt:0,lost:0,tries:0,took:0,broken:0,foes:[],shots:[],q:[],talk:null,tool:'',menu:0,hold:null,fast:0,paws:0,waves:WAVES,newDay,words:s=>s.replace(/(\d) scrap every morning/,'$1 food every morning'),dot:{st:'nap',x:0,y:0,dir:1,t:0}};
-  add(S,'betsy',214,412);add(S,'nest',742,166);add(S,'pantry',620,300);add(S,'school',430,250);add(S,'cart',196,164);add(S,'basket',300,164);save(S);list(S);return S},
+  add(S,'betsy',214,412);add(S,'nest',196,285);add(S,'pantry',620,300);add(S,'school',430,250);add(S,'cart',196,164);add(S,'basket',300,164);save(S);list(S);return S},
 status:S=>`${S.phase==='night'?'Night':'Day'} ${Math.min(DAYS,S.night+1)} of ${DAYS} · `+(S.phase==='night'?`${larder(S)} food · ${S.books} books`:`${S.scrap} scrap · ${S.food} food · ${crew(S)} rodents, ${S.mice} free`),
 buttons(S){if(S.phase==='night')return[['fast','Faster',!!S.fast]];if(S.phase!=='day')return[];if(!S.menu)return[['build','Build',false],...(S.night>1&&S.mice?[['ask','Ask Playdough']]:[]),['night','Night falls',true]];
   return[...MENU.filter(k=>k==='fence'||can(S,k)).map(k=>[k,`${icon(k)}${k==='fence'?'Hubcaps':T[k].n} <small>${k==='guard'?'1 rodent':k==='fence'?PER+' for 1 scrap':T[k].cost+' scrap'}</small>`,S.tool===k,k==='guard'?!S.mice:k==='fence'?!S.scrap:S.scrap<T[k].cost]),['done','Done',false]]},
@@ -126,8 +130,8 @@ up(S,x,y){if(S.line){stop(S);return}const h=S.hold;if(!h)return;S.hold=null;cons
   if(d.k==='guard'){S.ents.splice(S.ents.indexOf(d),1);S.mice++;S.ver++;ping(S,'tap')}else if(h.sign&&reading(S))list(S);else if(d.k==='betsy')tellS(S,'Betsy won’t move. Nobody can make her.');else if(T[d.k].seats)seat(S,d);else if(d.k==='pantry')tellS(S,`All your pantries together hold ${room(S)} food.`);else tellS(S,`You have beds for ${beds(S)} rodents.`)},
 cancel:S=>stop(S),
 step(S,dt){S.t+=dt;if(S.phase==='night')for(let n=S.fast?3:1;n--&&S.phase==='night';)tick(S,dt)},
-draw(c,S,t){coopFloor(c,84);const night=S.phase==='night',day=S.phase==='day';
-  HOLES.forEach((h,n)=>{const x=n<2?26:934,y=cy0(h);el(c,x,y,20,24,'#2b1d33',INK,3);el(c,x,y,13,17,'#120b18',null)});
+draw(c,S,t){coopFloor(c,84);wall(c);const night=S.phase==='night',day=S.phase==='day';
+  HOLES.forEach((h,n)=>{const x=934,y=cy0(h);el(c,x,y,20,24,'#2b1d33',INK,3);el(c,x,y,13,17,'#120b18',null)});
   if(night){c.fillStyle='#1d153077';c.fillRect(0,0,960,540);const s=one(S,'school'),g=c.createRadialGradient(s.x,s.y,40,s.x,s.y,360);g.addColorStop(0,'#ffd97a4d');g.addColorStop(1,'#ffd97a00');c.fillStyle=g;c.fillRect(0,0,960,540)}
   const H1=S.hold,list1=[],P=all(S,'pantry');for(const f of S.fences)f.p.forEach((a,i)=>{const b=f.p[i+1];if(a.hp<=0){list1.push([a.y,()=>el(c,a.x,a.y,10,4,'#2b1d3355',null)]);return}list1.push([a.y,()=>{if(b?.on&&b.hp>0)curve(c,`M${a.x} ${a.y-12}L${b.x} ${b.y-12}`,null,INK,5);cap(c,a.x,a.y)}])});
   const show=(d,i)=>{const{w,h,seats}=T[d.k];list1.push([d.y+h/2,()=>{if(H1?.d===d&&H1.moved){rr(c,d.x-w/2,d.y-h/2,w,h,10,H1.red||H1.new&&!fits(S,d)?'#e0435e88':'#8fd14f88',INK,2.4)}else if(d.k!=='guard'&&d.k!=='cart'&&d.k!=='basket'&&d.k!=='betsy')el(c,d.x,d.y+4,w*.54,h*.52,'#2b1d3322',null);const n=P.indexOf(d);drawKind(c,d,t,{night,food:n<0?undefined:night?d.food:Math.floor(S.food/P.length)+(n<S.food%P.length)});
@@ -139,8 +143,8 @@ draw(c,S,t){coopFloor(c,84);const night=S.phase==='night',day=S.phase==='day';
   if(day){const n=one(S,'nest');for(let i=0;i<Math.min(10,S.mice);i++){const a=i*2.4+S.night,x=n.x-60+i%5*30+wave(t*.4+a,1,9),y=n.y+44+Math.floor(i/5)*22;list1.push([y,()=>rod(c,i%3===2?'hamster':'mouse',x,y,.48,{t:t+i},Math.cos(t*.4+a)>0?1:-1)])}}
   list1.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());for(const s of S.shots)curve(c,`M${s[0]} ${s[1]}Q${(s[0]+s[2])/2} ${Math.min(s[1],s[3])-34} ${s[2]} ${s[3]}`,null,'#e9b877',5);
   if(night&&D.st==='nap')txt(c,S.paws>1?`Dot is ready, ${S.paws} pounces`:'Dot is ready',480,102,15,'#fff8ea','center',INK);
-  if(day){const seen=works(one(S,'tower'));HOLES.forEach((h,n)=>{const g=S.waves[S.night].filter(w=>w[2]===n),ks=[...new Set(g.map(w=>w[1]))];if(!ks.length)return;const x=n<2?44:916,y=cy0(h)+44;if(!seen){card(c,x-36,y-12,72,62,'#cfc3dc');curve(c,`M${x-26} ${y+45}C${x-32} ${y+4} ${x-14} ${y-6} ${x} ${y-6}S${x+32} ${y+4} ${x+26} ${y+45}Z`,'#2b1d33',null);for(const k of[-9,9])el(c,x+k,y+16,5,6,'#ffd83d',null);txt(c,'?',x,y+35,17,'#ffd83d');return}
-    card(c,x-38,y-12,76,20+ks.length*28);ks.forEach((k,j)=>{put(c,x-14,y+14+j*28,{big:.22,centi:.2,spider:.36,silver:.34}[k]||.5,c=>BUGS[k](c,t,0),n<2?1:-1);txt(c,'×'+g.filter(w=>w[1]===k).length,x+23,y+5+j*28,15)})})}},
+  if(day){const seen=works(one(S,'tower'));HOLES.forEach((h,n)=>{const g=S.waves[S.night].filter(w=>w[2]===n),ks=[...new Set(g.map(w=>w[1]))];if(!ks.length)return;const x=916,y=cy0(h)+44;if(!seen){card(c,x-36,y-12,72,62,'#cfc3dc');curve(c,`M${x-26} ${y+45}C${x-32} ${y+4} ${x-14} ${y-6} ${x} ${y-6}S${x+32} ${y+4} ${x+26} ${y+45}Z`,'#2b1d33',null);for(const k of[-9,9])el(c,x+k,y+16,5,6,'#ffd83d',null);txt(c,'?',x,y+35,17,'#ffd83d');return}
+    card(c,x-38,y-12,76,20+ks.length*28);ks.forEach((k,j)=>{put(c,x-14,y+14+j*28,{big:.22,centi:.2,spider:.36,silver:.34}[k]||.5,c=>BUGS[k](c,t,0),-1);txt(c,'×'+g.filter(w=>w[1]===k).length,x+23,y+5+j*28,15)})})}},
 helpers:{T,WAVES,AREA,CAP,all,one,crew,beds,room,fits,add,spot,floor,field,cellAt,larder,posts}};
 // A line of hubcaps ends when the finger lifts, or when another button is pressed
 function stop(S){if(S.line){if(!S.line.p.length)S.fences=S.fences.filter(f=>f!==S.line);S.line=null}const h=S.hold;if(h){if(!h.new&&h.moved){h.d.x=h.fx;h.d.y=h.fy;S.ver++}S.hold=null}}

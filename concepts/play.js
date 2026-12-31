@@ -12,7 +12,7 @@ function start(k){id=k;M=MOCK[k];S=M.make(dice(Date.now()|0));shown='';$('pick')
 function leave(){hush();M=null;history.replaceState(null,'',location.pathname);$('game').hidden=true;$('pick').hidden=false;pick()}
 function ended(){const o=S.over;snd(o.won?'good':'bad');sheet(o.won?'You did it!':'Not this time',`<p>${o.text}</p><p>Should this be in the game?</p>`,[['Love it','Love it'],['Maybe','Maybe'],['No','No'],['again','Play again',1]])}
 $('sbtn').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;hush();if(k==='go'){$('sheet').hidden=true;held=false;snd('tap');return}if(k==='again'){start(id);return}if(S.talk){$('sheet').hidden=true;held=false;snd('tap');M.press(S,k);return}const v=votes();v[id]=k;try{localStorage.setItem(VOTES,JSON.stringify(v))}catch{}leave()};
-$('back').onclick=leave;$('again').onclick=()=>start(id);$('ask').onclick=howTo;$('mute').onclick=()=>{quiet=!quiet;if(quiet)hush();$('mute').textContent=quiet?'Sound off':'Sound on'};
+$('back').onclick=leave;$('again').onclick=()=>start(id);$('ask').onclick=howTo;$('mute').onclick=()=>{quiet=!quiet;if(quiet)hush();speakers(quiet)};speakers(quiet);
 // After a mouse click or a tap, the space bar goes back to the game
 $('game').addEventListener('click',e=>{if(e.detail&&$('sheet').hidden)document.activeElement?.blur()});
 $('acts2').onclick=e=>{const b=e.target.closest('button');if(b&&!held)M.press(S,b.dataset.k)};

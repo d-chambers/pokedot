@@ -24,8 +24,6 @@ const canKeep=()=>{try{localStorage.getItem(SAVE);return true}catch{return false
 const passOn=page=>(DEV?devPage(page.split('#')[0]):page.split('#')[0])+(DEV&&canKeep()?'':started(kept())||kept().g?'#save='+encodeURIComponent(JSON.stringify(kept())):'');
 // The speaker button: a tap draws a line through it and turns the sound off. Remembered, so the next page is quiet too
 let mute=(()=>{try{return localStorage.getItem(SAVE+'-sound')==='off'}catch{return false}})();
-const SPEAKER='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path class="waves" d="M15.5 9.2q2 2.8 0 5.6M18.4 6.8q3.8 5.2 0 10.4"/><path class="slash" d="M4 3.5 20.5 20.5"/></svg>';
-const speakers=(off=mute)=>{for(const b of document.querySelectorAll('.sound')){if(!b.firstChild)b.innerHTML=SPEAKER;b.setAttribute('aria-label','Sound off');b.title=off?'Turn the sound on':'Turn the sound off';b.setAttribute('aria-pressed',off)}};
 function flipSound(){mute=!mute;try{localStorage.setItem(SAVE+'-sound',mute?'off':'on')}catch{}speakers()}
 addEventListener('click',e=>{const a=e.target.closest?.('a[href*=".html"]:not([href^="concepts/"])');if(a)a.href=passOn(a.getAttribute('href'))},true);
 game=kept().g;addEventListener('pageshow',e=>{if(e.persisted)game=kept().g});
