@@ -3,11 +3,11 @@
 const NOTES_AT='rodent-utopia-notes',isLines=x=>Array.isArray(x)&&x.every(l=>l&&typeof l.k==='string'&&typeof l.who==='string'&&typeof l.s==='string');
 // notes: {text, commit it was written for}. scripts: {lines as changed, was: the game's own at the time, commit}
 let jotted={notes:{},scripts:{}};const own=(v,ok)=>Object.fromEntries(Object.entries(v&&typeof v==='object'?v:{}).filter(([,x])=>x&&ok(x)));
-const NEW_NAMES={Betsy:'Bessie','The Mouse Queen':'The mouse chef'};
+const NEW_NAMES={Betsy:'Bessie','The Mouse Queen':'The mouse chef','The owl':'Luna','The black cat':'Prince'};
 // Always read before writing: another tab, or a page that the Back button brought back, may hold older notes
 function readNotes(){let t;try{t=localStorage.getItem(NOTES_AT)}catch{return}let o=null;
   // Notes and scripts about somebody who has got a new name move along
-  try{o=JSON.parse(t,(k,v)=>k==='who'&&NEW_NAMES[v]||v);const n=o?.notes;for(const[a,b]of[['betsy','bessie'],['the-mouse-queen','the-mouse-chef']]){const was='character:'+a,is='character:'+b;if(n?.[was]){n[is]=n[is]?.text?{...n[is],text:n[was].text+'\n'+n[is].text}:n[was];delete n[was]}}}catch{}// These scenes have been made, so they have a name of their own now
+  try{o=JSON.parse(t,(k,v)=>k==='who'&&NEW_NAMES[v]||v);const n=o?.notes;for(const[a,b]of[['betsy','bessie'],['the-mouse-queen','the-mouse-chef'],['the-owl','luna'],['black','prince'],['the-venus-flytrap','venus-flytrap']]){const was='character:'+a,is='character:'+b;if(n?.[was]){n[is]=n[is]?.text?{...n[is],text:n[was].text+'\n'+n[is].text}:n[was];delete n[was]}}}catch{}// These scenes have been made, so they have a name of their own now
   if(!notesLost){for(const key of['notes','scripts'])for(const[a,b]of[['after-royal','royal'],['after-coop','bessie']]){const q=o?.[key],[was,is]=key==='notes'?['scene:'+a,'scene:'+b]:[a,b];if(q?.[was]&&!q[is]){q[is]=q[was];delete q[was]}}jotted={notes:own(o?.notes,x=>typeof x.text==='string'),scripts:own(o?.scripts,x=>isLines(x.lines)&&isLines(x.was))}}}
 // notesLost: this browser refused to keep them, so they only live on this page
 let notesLost=false;const keepAll=()=>{try{localStorage.setItem(NOTES_AT,JSON.stringify(jotted));notesLost=false}catch{notesLost=true}};

@@ -74,7 +74,7 @@ function windowAt(c,t){rr(c,232,84,356,272,8,'#fff4e0',INK,5);c.save();c.beginPa
   el(c,260,330,90,54,'#8fc06a',null);
   // The house across the street, and who is in its window
   poly(c,[[412,206],[486,142],[560,206]],'#a4493d',INK,3);rr(c,424,204,124,140,0,'#e7b7a0',INK,3);rr(c,444,284,30,60,3,'#5b7fa8',INK,2.5);rr(c,488,220,44,44,3,'#2b2036',INK,3);
-  const up=span(t,37,38.2);if(up>0){c.save();c.beginPath();c.rect(490,222,40,40);c.clip();c.translate(510,322-up*22);c.scale(.3,.3);CAST.black.draw(c,0);c.fillStyle='#2b203688';c.fillRect(-90,-320,180,360);
+  const up=span(t,37,38.2);if(up>0){c.save();c.beginPath();c.rect(490,222,40,40);c.clip();c.translate(510,322-up*22);c.scale(.3,.3);CAST.prince.draw(c,0);c.fillStyle='#2b203688';c.fillRect(-90,-320,180,360);
     // His own eyes shine through the dark, and close when he blinks
     const shut=t>40&&t<40.18||t>40.5&&t<40.68;for(const k of[-1,1])if(shut){el(c,k*20,-162,16,14,'#2b2036',null)}else eye(c,k*20,-162,14,11.5,{iris:'#ffd83d',lid:.28,pupil:.17,pupilH:.9,tilt:-.3*k,fur:'#2b2036'});c.restore()}curve(c,'M510 221V263M489 242H531',null,'#fff4e0',2);
   c.fillStyle='#8fa3a8';c.fillRect(248,322,324,14);c.restore();curve(c,'M410 100V332M248 216H572',null,INK,9);curve(c,'M410 100V332M248 216H572',null,'#fff4e0',5);
