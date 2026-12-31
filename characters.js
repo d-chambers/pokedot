@@ -68,7 +68,7 @@ black:{n:'The black cat',role:'The villain across the street',feel:'Smooth, pati
 royal:{n:'Royal',role:'A boss first, then runs the gym',feel:'A cheerful meathead who only wants to work out. Nobody had ever beaten him, until a slightly flabby cat did.',look:'Chocolate-brown rabbit all over, with pale rings around dark eyes, enormous ears, a purple sweatband and a coach’s whistle.',bg:'#cdbcf0',draw:(c,t)=>{const hy=-116+wave(t,2.2,1.4),f='#7d6152',pale='#a58874';
   el(c,46,-18,15,14,'#a58874');for(const k of[-1,1])el(c,k*32,-10,27,12,f);curve(c,`M-22 ${hy+18}C-54-74-52-20-40-8Q0 4 40-8C52-20 54-74 22 ${hy+18}Z`,f);el(c,0,-42,25,33,pale,null);
   for(const k of[-1,1]){c.save();c.translate(k*17,hy-24);c.rotate(k*(.13+(k>0?wave(t,1.7,.05):0)));curve(c,'M-13 6C-22-42-15-88 0-90C15-88 22-42 13 6Z',f);curve(c,'M-6 2C-11-38-8-72 0-75C8-72 11-38 6 2Z','#b08d78',null);c.restore()}
-  for(const k of[-1,1])curve(c,`M${k*30}-72C${k*68}-68 ${k*66}-40 ${k*38}-42C${k*32}-46 ${k*36}-54 ${k*42}-56C${k*38}-60 ${k*30}-60 ${k*28}-58`,f);
+  curve(c,'M-24-46Q-12-54 0-47Q12-54 24-46M0-68V-47',null,'#8a6d59',3);for(const k of[-1,1]){curve(c,`M${k*20}-84C${k*62}-96 ${k*88}-62 ${k*68}-38C${k*60}-28 ${k*40}-32 ${k*36}-42C${k*34}-50 ${k*44}-56 ${k*48}-52C${k*46}-62 ${k*36}-66 ${k*28}-62Z`,f);curve(c,`M${k*54}-76q${k*14} 8 ${k*11} 22`,null,'#a58874',3.5)}
   el(c,0,hy,38,33,f);for(const k of[-1,1])el(c,k*16,hy-1,11,13.5,'#d8bfa6',null);
   for(const k of[-1,1]){eye(c,k*16,hy-1,8.5,11,{iris:'#5b3524',pupil:.7});curve(c,`M${k*7} ${hy-13}L${k*25} ${hy-16}`,null,INK,4)}
   curve(c,`M-37 ${hy-15}Q0 ${hy-34} 37 ${hy-15}L35 ${hy-25}Q0 ${hy-44} -35 ${hy-25}Z`,'#7d55c7');curve(c,`M-31 ${hy-23}Q0 ${hy-37} 31 ${hy-23}`,null,'#c9b1f2',2.5);

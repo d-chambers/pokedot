@@ -61,8 +61,8 @@ function tunnelWall(c,cam,room,been,t){const[base,deep,lite]=DIRT[room],[lo,hi]=
 function earth(c,cam,room){const[lo,hi]=STAGES.royal.rooms[room],[a,b]=[lo-cam,hi-cam];c.fillStyle='#2f2125';c.strokeStyle=INK;c.lineWidth=6;for(const[x,s]of[[a,-1],[b,1]]){if(s<0?x<=0:x>=VIEW)continue;c.beginPath();const far=s<0?-60:VIEW+60;c.moveTo(far,TOP-60);for(let i=0;i<=8;i++)c.lineTo(x-s*(hash(i+lo)*22),TOP-60+i*(EDGE-TOP+120)/8);c.lineTo(far,EDGE+60);c.closePath();c.fill();c.stroke()}}
 const royalWall=(c,cam,room,been=[],t=0)=>{room===PEN?penWall(c,cam,t):tunnelWall(c,cam,room,been,t);earth(c,cam,room)};
 // ---------- Royal at work ----------
-STANCE.press={aF:2.95,aB:3.3,held:0,lean:0};STANCE.puff={aF:.5,aB:.15,held:0,lean:.24};
-const LIFTER={...ROYAL,arm:66,item:undefined,off:undefined},THROWER={...ROYAL,item:c=>at0(c,0,0,1.57,.8,c=>dumbbell(c))};
+STANCE.press={aF:2.95,aB:3.3,held:0,lean:0};STANCE.puff={aF:.5,aB:.15,held:0,lean:.1};
+const LIFTER={...ROYAL,arm:68,item:undefined,off:undefined},THROWER={...ROYAL,item:c=>at0(c,0,0,1.57,.8,c=>dumbbell(c))};
 const drink=c=>{rr(c,-9,-26,20,32,5,'#7fd0e8');rr(c,-7,-33,16,8,3,'#fff')};
 const sweat=(c,t,x=0,y=-150)=>{for(let i=0;i<4;i++){const k=(t*1.1+i*.27)%1,s=i%2?1:-1;c.globalAlpha=1-k;at0(c,x+s*(26+k*30),y-10+k*k*46-k*30,0,.8,c=>curve(c,'M0-9Q9 3 0 7Q-9 3 0-9Z','#7fd0e8',INK,2.4));c.globalAlpha=1}};
 // On the bench, with the bar on his chest. push goes from 0 to 1 while Dot helps
@@ -70,7 +70,7 @@ function pinned(c,t,push=0){const shake=still.matches?0:wave(t,26,1.6),up=push*3
   at0(c,48,-40,-Math.PI/2,1,c=>upright(c,LIFTER,push>.55?'press':'hurt',t));
   at0(c,-14+shake,-104-up,.05,1,c=>{at0(c,34,-16,0,1,c=>plateOf(c,33,'#3a3550'));curve(c,'M34-16L-26 12',null,INK,13);curve(c,'M34-16L-26 12',null,'#c3ccd6',7);at0(c,-26,12,0,1,c=>plateOf(c,40))});sweat(c,t,-60,-96)}
 function royalAct(c,b,t){const st=b.st;if(b.pin){pinned(c,t,b.lift/SPOT);return}
-  if(st==='lift'){if(b.up===undefined){upright(c,LIFTER,'walk',t);return}const k=(b.f%80)/80,down=still.matches?0:Math.max(0,Math.cos(k*TAU))*24;upright(c,{...LIFTER,arm:66-down*.8},'press',t);at0(c,2,-128+down,wave(t,3,.03),1,c=>barbell(c));sweat(c,t);return}
+  if(st==='lift'){if(b.up===undefined){upright(c,LIFTER,'walk',t);return}const k=(b.f%80)/80,down=still.matches?0:Math.max(0,Math.cos(k*TAU))*24;upright(c,{...LIFTER,arm:68-down*.8},'press',t);at0(c,2,-128+down,wave(t,3,.03),1,c=>barbell(c));sweat(c,t);return}
   if(st==='water'){upright(c,{...ROYAL,item:drink,off:undefined},'idle',t);return}
   if(st==='stuck'){upright(c,ROYAL,'puff',t*1.6);sweat(c,t);return}
   if(st==='wind'||st==='hit'){upright(c,G.love?ROYAL:st==='wind'?THROWER:{...ROYAL,item:undefined},st,t);return}
@@ -99,7 +99,7 @@ items(G,t,add){const open=doorsOpen(G);for(const d of doorsIn(G)){const X=d.x-G.
   for(const q of b.bells){if(q.roll){const[x,y]=at(q.x,q.z);add(q.z,()=>{el(cx,x,y,30,8,'#2b1d3340',null);at0(cx,x,y-29,still.matches?0:q.f*.19*Math.sign(q.roll),1,c=>plateOf(c,29,'#e0435e'))});continue}
     const k=Math.min(1,q.f/FLY),[x,y]=at(q.x+(q.tx-q.x)*k,q.z0+(q.z-q.z0)*k),[X,Y]=at(q.tx,q.z);if(k<1)add(-1,()=>{el(cx,X,Y,58,21,'#e0435e44','#e0435e',3);el(cx,X,Y,58*k,21*k,'#1d121855',null)});
     add(k<1?q.z+.3:q.z-.1,()=>{cx.globalAlpha=mid((FLY+40-q.f)/14,0,1);at0(cx,x,y-14-Math.sin(k*Math.PI)*170-(1-k)*70,k<1&&!still.matches?q.f*.3:.1,1.2,c=>dumbbell(c));cx.globalAlpha=1})}
-  add(b.z,()=>{const[x,y]=at(b.x,b.z),k=1.45*near(b.z),sh=b.shake>0&&!still.matches?Math.sin(b.f*2.4)*3:0;shadow(b.x,b.z,b.pin?92:48);cx.save();cx.translate(x+sh,y);cx.scale(k*(b.pin?1:b.face),k);royalAct(cx,b,t);cx.restore();const top=y-(b.pin?165:190)*k;
+  add(b.z,()=>{const[x,y]=at(b.x,b.z),k=1.68*near(b.z),sh=b.shake>0&&!still.matches?Math.sin(b.f*2.4)*3:0;shadow(b.x,b.z,b.pin?104:62);cx.save();cx.translate(x+sh,y);cx.scale(k*(b.pin?1:b.face),k);royalAct(cx,b,t);cx.restore();const top=y-(b.pin?165:190)*k;
     if(b.st==='wind'&&!b.quick)alarm(x,top+8);
     if(b.pin){rr(cx,x-60,top,120,16,7,'#fff8ea',INK,3.5);if(b.lift>3)rr(cx,x-57,top+3,114*Math.min(1,b.lift/SPOT),10,5,'#5f9a3f',null)}
     if(b.st==='stuck'){const m=top-30+wave(t,6,6);poly(cx,[[x-15,m],[x+15,m],[x,m+20]],'#b5e0a4',INK,4)}})},
@@ -109,7 +109,7 @@ talks:[
 [{s:'Tunnels! In an old story, Theseus got lost in a maze just like this one.',art:(c,t)=>{rr(c,-46,-96,232,186,14,'#a98468',INK,5);curve(c,'M-46 58H-10M-10 58V-62H40M-10 0H36V34M80-96V-30H120M150-62V22H76V-0M36 62H150V90M-10-30H20M112 58V22',null,INK,8);yarn(c,150,-76,9);dotAnd(c,t,-170,{aF:[-.5,38]})}},
  {s:'He found his way out with a ball of yarn. Luckily, I never leave home without mine.',art:(c,t)=>{dotAnd(c,t,-90,{happy:1,aF:[-.6,40]},1,.9);yarn(c,60+wave(t,2,6),62,34);curve(c,`M${88+wave(t,2,6)} 82q40 18 70 0t60 6`,null,INK,7);curve(c,`M${88+wave(t,2,6)} 82q40 18 70 0t60 6`,null,'#e0435e',3.5)}},
  {s:'So if there’s yarn in a hole, I’ve already been that way.',art:(c,t)=>{for(const[x,b]of[[10,1],[170,0]])pageAt(c,x,98,1,c=>{c.translate(0,2-FLOOR);holeIn(c,0,{},b)});dotAnd(c,t,-150,{aF:[-.1,44],lean:.15},1,.72)}}],
-[{who:'Royal',v:'hey',s:'Ninety-eight, ninety-nine, one hundred! Oh, hey, bro!',art:(c,t)=>{pageAt(c,0,116,1.05,c=>{const d=Math.max(0,wave(t,4,20));upright(c,{...LIFTER,arm:66-d*.8},'press',t);at0(c,2,-128+d,0,1,c=>barbell(c))})}},
+[{who:'Royal',v:'hey',s:'Ninety-eight, ninety-nine, one hundred! Oh, hey, bro!',art:(c,t)=>{pageAt(c,0,116,1.05,c=>{const d=Math.max(0,wave(t,4,20));upright(c,{...LIFTER,arm:68-d*.8},'press',t);at0(c,2,-128+d,0,1,c=>barbell(c))})}},
  {s:'I don’t want to fight you. I only came for the rodents.',art:(c,t)=>{dotAnd(c,t,-110,{lean:-.1,aF:[-.2,34],aB:[-.6,34]},1,.9);pageAt(c,120,70,1.3,c=>{c.scale(-1,1);drawRodent(c,'gerbil',{t,hat:'band'})})}},
  {who:'Royal',v:'comeat',s:'Come at me, bro! This will be a good workout.',art:(c,t)=>pageAt(c,-10,118,1.2,c=>upright(c,ROYAL,t%1.6<.8?'idle':'wind',t))},
  {s:'He has to rest after every set. That’s when I swipe!',art:(c,t)=>{pageAt(c,96,104,1,c=>{c.scale(-1,1);upright(c,ROYAL,'puff',t*1.6);sweat(c,t)});dotAnd(c,t,-120,{lean:.2,aF:[-.1,44]},1,.76);star(c,-10,30,20,'#ffe07a')}}],
