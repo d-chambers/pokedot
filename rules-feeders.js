@@ -3,7 +3,7 @@
 "use strict";
 (()=>{
 // SEAT: how high the roof of a feeder on a pole is
-const SEAT=172,EAT=95,AWAY=150,PERCH=3;
+const SEAT=172,EAT=95,AWAY=60,PERCH=3;
 const up=f=>!['caught','flee','dizzy','fall'].includes(f.st)&&f.job!=='away';
 const by=(a,b,x,z)=>Math.abs(a.x-b.x)<x&&Math.abs(a.z-b.z)<z,far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const closest=(o,list)=>list.reduce((a,b)=>!a||far(o,b)<far(o,a)?b:a,null);
@@ -37,6 +37,8 @@ FOES.squirrel={hp:36,speed:2.6,dmg:9,windup:46,lunge:0,rest:54,size:1.3,h:60,
 block(G,f){f.perch=null;return false},
 step(G,f,walk){
   if(f.hat===PERCH){f.hat=0;f.perch=closest({x:f.x,z:f.z},G.poles.filter(p=>p.x>G.cam+20&&p.x<G.cam+VIEW-20&&!G.foes.some(o=>o.perch===p)))}
+  // Turning the phone can leave its pole outside the picture. Then it jumps down
+  if(f.perch&&(f.perch.x<G.cam+20||f.perch.x>G.cam+VIEW-20))f.perch=null;
   const p=f.perch,seat=p&&f.x===p.x;
   // Gravity pulls after this, so this much holds it where it is
   const hold=y=>{f.y=y-.45;f.vy=.45};
@@ -55,7 +57,7 @@ step(G,f,walk){
   return true}};
 
 // ---------- What flies ----------
-function nutStep(G,n){n.f++;if(n.done){if(++n.done>22)n.gone=1;return}n.x+=n.vx;n.y+=n.vy;n.z+=n.vz;const c=G.cat,b=G.boss,hit=()=>{n.gone=1;say(G,n.seed?'tick':'clonk',{x:n.x,z:n.z,y:n.y,mine:n.from==='dot'})};
+function nutStep(G,n){if(n.gone)return;n.f++;if(n.done){if(++n.done>22)n.gone=1;return}n.x+=n.vx;n.y+=n.vy;n.z+=n.vz;const c=G.cat,b=G.boss,hit=()=>{n.gone=1;say(G,n.seed?'tick':'clonk',{x:n.x,z:n.z,y:n.y,mine:n.from==='dot'})};
   if(n.x<G.cam-60||n.x>G.cam+VIEW+60||n.f>240){n.gone=1;return}
   if(n.from!=='dot'&&by(n,c,28,18)&&n.y>c.y-8&&n.y<c.y+96&&wound(G,n.seed?7:n.big?14:11,n.x-n.vx*4)){hit();return}
   if(n.from==='dot'&&b&&b.st!=='end'&&Math.abs(n.x-b.x)<62&&Math.abs(n.z-b.z)<40&&n.y>b.y-10){hit();G.L.boss.bonk(G,Math.sign(n.vx)||1);return}
@@ -76,7 +78,7 @@ const CHESTNUT={
 make:G=>({k:'chestnut',st:'walk',f:0,home:G.L.waves[G.wave].x,x:G.L.waves[G.wave].x,z:DEPTH*.5,y:HANG,lift:HANG,face:-1,a:0,va:0,wait:60,hits:0,n:0,left:3,sore:0,shake:0,aim:DEPTH/2}),
 strike(G,c,m){const b=G.boss;if(b.st==='end'||b.st==='hurt'||c.hit.includes('boss')||b.sore>0)return;
   // Out of reach in round 2, except for a good jump
-  const high=G.love===1;if(high){if(c.y<34||Math.abs(b.x-c.x)>m.reach||Math.abs(b.z-c.z)>m.z+8)return}else if(!inReach(b,c,m))return;
+  const high=G.love===1;if(high){const dx=(b.x-c.x)*c.face;if(c.y<34||dx<(m.both?-m.reach:-24)||dx>m.reach||Math.abs(b.z-c.z)>m.z+8)return}else if(!inReach(b,c,G.love?m:{...m,reach:m.reach+40,z:(m.z+8)*DEPTH/130}))return;
   c.hit.push('boss');b.shake=8;if(high){this.bonk(G,c.face);return}
   if(b.st!=='stuck'){say(G,'mine',{x:b.x,z:b.z,y:150});return}
   b.hits++;b.f=0;G.stop=5;say(G,'hit',{x:b.x,z:b.z,y:80,big:1});
@@ -127,12 +129,12 @@ const W=[
 {x:2600,foes:[['squirrel',1,PERCH],['ant',-1]],more:[[['centi',-1],['ant',1]]]},
 {x:3350,foes:[['chipmunk',1],['snake',1],['chipmunk',-1]],more:[[['ant',1],['ant',-1],['spider',1]]],seeds:[[-190,90],[0,36],[190,84]]},
 {x:4100,foes:[['squirrel',1,PERCH],['squirrel',-1,PERCH],['chipmunk',1]],more:[[['ant',1],['spider',-1]],[['chipmunk',-1],['big',1],['ant',-1]]],seeds:[[0,80]]},
-{x:4900,foes:[['chipmunk',1]],boss:'chestnut',think:1,helpers:0,seeds:[[-260,100]]}];
+{x:4900,foes:[['ant',-1]],boss:'chestnut',think:1,helpers:0,seeds:[[-260,100]]}];
 STAGES.feeders={length:5400,pages:[2,3,3],outro:2,boss:CHESTNUT,waves:W,
 bowls:[[2310,70],[3760,50],[4480,90]],
 crates:[[860,30,'milk'],[1560,100,''],[3060,96,'milk'],[4560,36,'milk']],
 poles:[[2560,40],[3910,34],[4290,92],[4700,34],[5100,94]],
-rushes:[[['ant',1],['ant',-1]],[['squirrel',1],['spider',-1]]],
+rushes:[[['chipmunk',1],['ant',-1]],[['squirrel',1]]],
 make(G){const k=DEPTH/130;G.nuts=[];G.lost=0;G.lostAt=0;G.was=G.wave;G.poles=this.poles.map(([x,z])=>({x,z:z*k,shake:0}));G.seeds=W.flatMap((w,i)=>i<G.wave?[]:(w.seeds||[]).map(([x,z])=>({x:w.x+x,z:z*k,by:0,f:0})))},
 step(G){for(const p of G.poles)if(p.shake>0)p.shake--;for(const s of G.seeds)s.f++;for(const n of G.nuts)nutStep(G,n);G.nuts=G.nuts.filter(n=>!n.gone);G.seeds=G.seeds.filter(s=>!s.gone);
   // When nothing was stolen in a fight about seeds, a bird brings Dot some milk

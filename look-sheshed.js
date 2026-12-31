@@ -70,7 +70,7 @@ const feather=c=>{curve(c,'M-15 0Q0-10 17 0Q0 8-15 0Z','#b98a5c',INK,2.4);curve(
 const shed=(c,cam,room,t,o)=>room?downstairs(c,cam,t,o):upstairs(c,cam,t);
 // ---------- Lamps ----------
 // Each one stands on an egg timer
-function lamp(c,k,t){const on=k>0,low=k>0&&k<.16,q=on&&!(low&&Math.sin(t*30)>.2);if(q){const g=c.createRadialGradient(0,-104,8,0,-104,96);g.addColorStop(0,'#ffe79aaa');g.addColorStop(1,'#ffe79a00');c.fillStyle=g;c.fillRect(-96,-200,192,192)}
+function lamp(c,k,t){const on=k>0,low=k>0&&k<.16,q=on;if(q){c.save();c.globalAlpha=low?.45:1;const g=c.createRadialGradient(0,-104,8,0,-104,96);g.addColorStop(0,'#ffe79aaa');g.addColorStop(1,'#ffe79a00');c.fillStyle=g;c.fillRect(-96,-200,192,192);c.restore()}
   curve(c,'M0-90V-14',null,INK,10);curve(c,'M0-90V-14',null,'#c98d4c',4.5);el(c,0,-6,24,9,'#c98d4c');el(c,0,-22,16,16,'#fff8ea');if(on){c.beginPath();c.moveTo(0,-22);c.arc(0,-22,12.5,-Math.PI/2,-Math.PI/2+TAU*k);c.closePath();c.fillStyle=low?'#e0435e':'#5fae7a';c.fill()}curve(c,`M0-22L${Math.sin(k*TAU)*11} ${-22-Math.cos(k*TAU)*11}`,null,INK,3);
   curve(c,'M-20-124H20L38-82H-38Z',q?'#ffe07a':'#c496b4',INK,4);for(let i=0;i<8;i++)curve(c,`M${-35+i*10}-81v9`,null,q?'#e0435e':'#6b4a6a',4);curve(c,'M-8-122L-16-84M8-122L16-84',null,q?'#fff6c4':'#c09ab6',3)}
 // ---------- Luna ----------
@@ -86,7 +86,7 @@ const cushion=(c,i)=>{curve(c,'M-44-4C-58-40-50-92-46-124L-20-104Q0-110 20-104L4
 let night=null;function darkness(c,G,t,how){const s=.25,w=Math.ceil(VIEW*s),h=Math.ceil((EDGE-TOP)*s);night=night||document.createElement('canvas');if(night.width!==w||night.height!==h){night.width=w;night.height=h}const q=night.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);q.fillStyle=`rgba(16,11,38,${how})`;q.fillRect(0,0,w,h);q.globalCompositeOperation='destination-out';q.setTransform(s,0,0,s,0,-TOP*s);
   const hole=(x,y,rx,ry,a)=>{q.save();q.translate(x,y);q.scale(1,ry/rx);const g=q.createRadialGradient(0,0,rx*.35,0,0,rx);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.beginPath();q.arc(0,0,rx,0,TAU);q.fill();q.restore()},k=G.cat;
   {const[x,y]=at(k.x,k.z,k.y);hole(x,y-50,210,190,.86)}
-  for(const l of G.lamps)if(l.on>0&&!(l.on<l.burn*.16&&Math.sin(t*30)>.2)){const[x,y]=at(l.x,l.z);hole(x,y,GLOW[0]*1.35,GLOW[1]*DEPTH/130*1.5,1);hole(x,y-150,200,210,.95)}
+  for(const l of G.lamps)if(l.on>0){const[x,y]=at(l.x,l.z),dim=l.on<l.burn*.16?.6:1;hole(x,y,GLOW[0]*1.35,GLOW[1]*DEPTH/130*1.5,dim);hole(x,y-150,200,210,.95*dim)}
   const moon=(x,z,a)=>{const[X,Y]=at(x,z);hole(X,Y,150,74*DEPTH/130,a)},o=G.owl,b=G.boss;if(o.st!=='away'&&!o.held)moon(o.x,o.z,.6);if(b?.sh)moon(b.sh.x,b.sh.z,.6);if(b&&!['stalk','hide','line'].includes(b.st)){const[x,y]=at(b.x,b.z);hole(x,y-70,190,180,.9)}if(b)for(const f of b.quills)moon(f.x,f.z,.4);
   if(G.prey&&G.prey.f>40){const[x,y]=at(G.prey.x,4);hole(x,y-40,150,130,.75)}
   c.drawImage(night,0,TOP,w/s,h/s)}
@@ -144,7 +144,7 @@ items(G,t,add){const c=cx,rz=27*DEPTH/130,d=RULES.doors[0],X=d.x-G.cam,o=G.owl;
   // The top of the slide
   if(G.room===0&&X>-200&&X<VIEW+200){const Y=FLOOR+d.z*DEPTH/130,open=doorsOpen(G);
     // A lid keeps everybody out of it until the room is quiet
-    if(!open&&!G.ride)add(-2,()=>{el(c,X,Y,82,27,'#e0435e',INK,5);el(c,X,Y-3,68,20,'#a9d3bd',INK,4);words(c,'SLIDE',X,Y+4,20,INK)});else add(-2,()=>{el(c,X,Y,82,27,'#e0435e',INK,5);el(c,X,Y,66,19,'#241a35',INK,4);curve(c,`M${X-34} ${Y-14}Q${X+24} ${Y-8} ${X+42} ${Y+13}L${X-8} ${Y+17}Q${X-24} ${Y+2} ${X-54} ${Y-6}Z`,'#ffc933',INK,3.5)});for(const s of[-1,1])add(d.z*DEPTH/130+s*16,()=>{const y=Y+s*17;curve(c,`M${X-84} ${y}V${y-58}Q${X-84} ${y-74} ${X-66} ${y-70}Q${X-30} ${y-58} ${X-18} ${y-8}`,null,INK,13);curve(c,`M${X-84} ${y}V${y-58}Q${X-84} ${y-74} ${X-66} ${y-70}Q${X-30} ${y-58} ${X-18} ${y-8}`,null,'#4b9bc4',7)});
+    if(!open&&!G.ride)add(-2,()=>{el(c,X,Y,82,27,'#e0435e',INK,5);el(c,X,Y-3,68,20,'#a9d3bd',INK,4);words(c,'SLIDE',X+6,Y+4,16,INK)});else add(-2,()=>{el(c,X,Y,82,27,'#e0435e',INK,5);el(c,X,Y,66,19,'#241a35',INK,4);curve(c,`M${X-34} ${Y-14}Q${X+24} ${Y-8} ${X+42} ${Y+13}L${X-8} ${Y+17}Q${X-24} ${Y+2} ${X-54} ${Y-6}Z`,'#ffc933',INK,3.5)});for(const s of[-1,1])add(d.z*DEPTH/130+s*16,()=>{const y=Y+s*17;curve(c,`M${X-84} ${y}V${y-58}Q${X-84} ${y-74} ${X-66} ${y-70}Q${X-30} ${y-58} ${X-18} ${y-8}`,null,INK,13);curve(c,`M${X-84} ${y}V${y-58}Q${X-84} ${y-74} ${X-66} ${y-70}Q${X-30} ${y-58} ${X-18} ${y-8}`,null,'#4b9bc4',7)});
     if(open&&!G.ride)add(300,()=>{const y=Y-52+wave(t,4,6);poly(c,[[X-16,y],[X+16,y],[X,y+21]],'#ffc933',INK,4)})}
   for(const l of G.lamps){const[x,y]=at(l.x,l.z);if(x<-120||x>VIEW+120||G.room!==1)continue;add(l.z,()=>{el(c,x,y,28,9,'#2b1d3344',null);at0(c,x,y,l.dead?.16:0,near(l.z),c=>lamp(c,l.on/l.burn,t));if(l.dead&&!still.matches)for(let i=0;i<2;i++){const k=(t*.5+i/2)%1;c.globalAlpha=.5*(1-k);el(c,x+10+wave(t+i,2,6),y-120-k*50,5+k*8,5+k*6,'#cfc8dd',null);c.globalAlpha=1}
       const b=G.boss;if(b&&!l.on&&!l.dead&&!G.over&&(b.st==='hide'||b.sh?.f>30&&Math.abs(b.sh.x-l.x)<GLOW[0]*.9)){const m=y-152+wave(t,5,5);poly(c,[[x-14,m],[x+14,m],[x,m+18]],'#ffc933',INK,3.5)}})}
@@ -153,7 +153,7 @@ items(G,t,add){const c=cx,rz=27*DEPTH/130,d=RULES.doors[0],X=d.x-G.cam,o=G.owl;
   if(o.st!=='away'&&!o.held){const[x,y]=at(o.x,o.z),f=o.st==='hunt'?o.f/(GROW+(o.foe?25:0)):1;if(o.st==='hunt'||o.f<LAND+8)add(-1,()=>owlShadow(c,x,y,f,rz,o.foe||o.lamp?'#ffb52e':'#e0435e',wave(t,6)));if(o.st==='hunt'&&o.f>LOCK)add(999,()=>{if(!o.foe||t%.3<.2)alarm(x,y-86)})}
   if(G.boss)lunaShow(c,G,t,add)},
 over(c,G,t){if(G.ride){rideShow(c,G,t);return}if(G.room!==1)return;const b=G.boss,o=G.owl;
-  darkness(c,G,t,b?(G.love>=2?.42:b.st==='hide'?.88:.8):.76);
+  darkness(c,G,t,b?(G.love>=2?.38:b.st==='hide'?.84:.7):.64);
   // Only eyes, for whoever is far from the light
   const k=G.cat;for(const f of G.foes){if(under(f)||out(f)||f.st==='dizzy'||Math.abs(f.x-k.x)<200||RULES.lit(G,f.x,f.z))continue;const[a,e]=at(f.x,f.z,f.y),s=FOES[f.k].size,[ex,ey]=f.k==='centi'&&f.st==='wind'?[35,40]:EYES[f.k]||[28,32];for(const d of[-5,5])el(c,a+f.face*(ex+d)*s,e-ey*s,3.4,(t+f.off)%3<.12?.6:4,'#ffe79a',null)}
   // She watches from high up while her shadow grows
@@ -186,8 +186,8 @@ hear:{fork:()=>{tell('Grandma has a slide! Hop in.',600);[660,880].forEach((f,i)
  hunt:e=>{beep(82,66,.7,'sine',.12);if(e.who==='foe')tell('Her shadow is over your rodent. Net it, quick!',150);else if(e.who==='cat'&&(G.scares=(G.scares||0)+1)<4)tell('A shadow! Step away, or swipe a lamp.',150)},
  shy:e=>{pop(e,'...','#cfc8dd');if(!G.shied){G.shied=1;tell('She won’t come into the light.',200)}},swoop:()=>beep(420,140,.3,'sine',.03),swat:e=>{pop(e,'HOO!','#ffb52e',1);burst(e,10,'#b98a5c');beep(300,480,.16,'triangle',.08);tell('Nice timing! That surprised her.',200)},
  snatch:e=>{pop(e,'SQUEAK!','#ffb3c0',1);squeal();if(e.n<3)tell('Luna got it! ...Oh. She dropped it in the yarn. It ran away.',330)},plop:e=>{burst(e,12,'#ff9fb8');beep(180,420,.16,'sine',.09);beep(420,300,.1,'sine',.06,.15)},
- wait:()=>{bossSay('lunawait');tell('She waits until the light goes out. Get her shadow first, then the lamp.',300)},dazzle:e=>{shakeT=10;burst(e,16,'#fff0a8',{star:1});pop(e,e.n?'FOUND YOU!':'FLASH!','#ffe07a',1);bossSay(e.n?'lunahow':'lunabright');[1200,900,600].forEach((f,i)=>beep(f,f*.7,.1,'square',.045,i*.06));tell('She can’t see a thing. Swipe her!',170)},
- pillow:e=>{pop(e,'FLUMP!','#cdbcf0',1);bossSay('lunapillow');beep(200,80,.2,'triangle',.1);tell('Those were buttons. Buttons never blink!',150)},feathers:e=>burst(e,9,'#b98a5c'),quill:()=>beep(1500,900,.05,'triangle',.05),fly:()=>beep(180,420,.24,'sine',.05),
+ wait:()=>{bossSay('lunawait');tell('She waits until it is dark. Let her shadow come first, then swipe the lamp.',300)},dazzle:e=>{shakeT=10;burst(e,16,'#fff0a8',{star:1});pop(e,e.n?'FOUND YOU!':'FLASH!','#ffe07a',1);bossSay(e.n?'lunahow':'lunabright');[1200,900,600].forEach((f,i)=>beep(f,f*.7,.1,'square',.045,i*.06));tell('She can’t see a thing. Swipe her!',170)},
+ pillow:e=>{pop(e,'FLUMP!','#cdbcf0',1);bossSay('lunapillow');beep(200,80,.2,'triangle',.1);tell('Those were buttons. Buttons never blink!',150)},feathers:e=>burst(e,9,'#b98a5c'),half:()=>tell('Got her! Do that once more.',240),early:e=>{pop(e,'Too soon!','#ffe07a');tell('Wait for her shadow. Then swipe the lamp.',200)},quill:()=>beep(1500,900,.05,'triangle',.05),fly:()=>beep(180,420,.24,'sine',.05),
  round:e=>{pop(e,'HOO!','#ffb52e',1);if(e.n===2)bossSay('lunaenough');shakeT=12},next:e=>tell(e.n===1?'She’s up there with two cushions. Which eyes are real? Swipe that lamp!':'The lamps are broken! But there’s plenty of yarn. Roll it at her when she flies in.',e.n===1?200:420),
  line:()=>beep(90,70,.8,'sine',.13),wrap:e=>{shakeT=10;burst(e,14,'#ff9fb8');pop(e,['','TANGLED!','MORE TANGLED!','ALL WRAPPED UP!'][e.n],'#ffb3c0',1);if(e.n<3)bossSay(e.n===1?'lunayarn':'lunafoot');beep(300,900,.2,'triangle',.08);tell(['','Got her foot! Two more.','Nearly! One more ball of yarn.',''][e.n],260)},
  roll:()=>beep(160,420,.5,'sawtooth',.035)}};

@@ -79,14 +79,14 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;if(b.shake>0)b.shake--;con
   // Round 2
   else if(G.love===1){
     if(b.st==='walk'){const x=dx>0?L:R,there=to(x,mid(c.z,10,DEPTH-10),5);b.face=there?Math.sign(dx)||1:Math.sign(x-b.x)||1;if(there&&b.f>b.wait){set('wind');say(G,'warn',{x:b.x,z:b.z,y:170})}}
-    else if(b.st==='wind'){b.face=Math.sign(dx)||1;b.z+=mid(c.z-b.z,-1.2,1.2)*(b.f<34);if(b.f>=50){set('charge');b.end=mid(c.x+b.face*150,L-20,R+20);say(G,'pondhonk',{x:b.x,z:b.z,y:120})}}
+    else if(b.st==='wind'){b.face=Math.sign(dx)||1;b.z+=mid(c.z-b.z,-1.2,1.2)*(b.f<34);if(b.f>=50){set('charge');b.hit=0;b.end=mid(c.x+b.face*150,L-20,R+20);say(G,'pondhonk',{x:b.x,z:b.z,y:120})}}
     else if(b.st==='charge'){b.x+=b.face*11;knock();if(Math.abs(c.x-(b.x+b.face*40))<72&&Math.abs(dz)<24&&c.y<60&&wound(G,12,b.x))b.hit=1;
       if((b.x-b.end)*b.face>=0){if(wet(G,b.x,b.z)){b.wetGo++;set('smug');say(G,'pondsmug',{x:b.x,z:b.z,y:150})}else stuck('mud')}}
     else if(b.st==='smug'&&b.f>44){set('walk');b.wait=20}}
   // Round 3
   else if(b.st==='flood'){b.y=Math.min(150,b.y+2.4);if(b.f%36===8&&b.f<110)say(G,'pondhonk',{x:b.x,z:b.z,y:b.y+120,big:1});G.flood=Math.min(1,G.flood+.009);if(G.flood>=1){set('fly');rush(G,G.L.rushes[1]);G.bowls.push({x:W.x-120,z:92*deep()})}}
   // It hangs in the air over Dot. When the ring under him turns red, it has made up its mind (LOCK steps before it drops)
-  else if(b.st==='fly'){b.y+=mid(150-b.y,-5,5);const lock=b.wait+80;if(b.f<lock){b.face=Math.sign(dx)||b.face;to(c.x,c.z,4.6);b.tx=b.x;b.tz=b.z}else{if(b.f===lock)say(G,'warn',{x:b.x,z:b.z,y:200});if(b.f>=lock+LOCK)set('dive')}}
+  else if(b.st==='fly'){b.y+=mid(150-b.y,-5,5);const lock=b.wait+80;if(b.f<lock){b.face=Math.sign(dx)||b.face;to(c.x,c.z,4.6);b.tx=b.x;b.tz=b.z}else{if(b.f===lock)say(G,'warn',{x:b.x,z:b.z,y:200});if(b.f>=lock+LOCK){set('dive');b.hit=0}}}
   else if(b.st==='dive'){b.y=Math.max(0,b.y-11);if(!b.y){knock();say(G,'pondsplash',{x:b.x,z:b.z,y:0});if(Math.abs(dx)<72&&Math.abs(dz)<28&&c.y<50&&wound(G,13,b.x))b.hit=1;const p=padAt(G,b.x,b.z);if(p){b.pad=p;stuck('pad')}else{set('smug');say(G,'pondsmug',{x:b.x,z:b.z,y:150})}}}
   else if(b.st==='smug'&&b.f>40){set('fly');b.wait=20}
   if(b.st==='stuck'||b.st==='hurt'&&G.love<LOVE)b.y=0;

@@ -69,7 +69,7 @@ function tossStep(G,b){const c=G.cat,R=G.cam+VIEW,both=b.hits>0,thrower=both&&b.
     else if(p.st==='hit'){if(p.f>20){pose(p,'walk');if(!p.swat){b.turn++;b.wait=both?46:66}}}
     else if(p.st==='hurt'){p.vx*=.9;p.x+=p.vx;if(p.f>50){pose(p,'walk');b.wait=60;if(b.hits>=NEED){for(const o of b.pals)pose(o,'dead');G.love=1;enter(b,'fake');say(G,'fake')}}}}}
 // "We are dead. Go on home." It lasts until Dot turns his back, or gets bored
-function fakeStep(G,b){const c=G.cat;if(b.f>=0&&b.pals[0].st==='dead'){if(b.f>110&&!b.pals.some(p=>sees(c,p))||b.f>220){for(const p of b.pals)pose(p,'up');say(G,'fooled',{x:b.pals[0].x,z:b.pals[0].z,y:130});rush(G,G.L.rushes[0])}}
+function fakeStep(G,b){const c=G.cat;if(b.f>=0&&b.pals[0].st==='dead'){if(b.f>110&&!b.pals.some(p=>sees(c,p))||b.f>220){for(const p of b.pals)pose(p,'up');rush(G,G.L.rushes[0]);say(G,'fooled',{x:b.pals[0].x,z:b.pals[0].z,y:130})}}
   else if(b.pals[0].f>46){enter(b,'quiet');for(const p of b.pals)pose(p,'run')}}
 function quietStep(G,b){const c=G.cat,half=G.cam+VIEW/2,busy=b.pals.some(p=>['up','sneak','wind','hit','caught','hurt','run','scoot'].includes(p.st));b.still=busy?0:b.still+1;
   for(const p of b.pals){const dx=c.x-p.x,d=Math.abs(dx),look=sees(c,p),side=p.who==='leader'?-1:1,free=!['up','sneak','wind','hit','caught','hurt'].includes(other(b,p).st);

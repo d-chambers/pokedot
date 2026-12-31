@@ -94,7 +94,8 @@ function chat(){const b=remark,busy=spoken&&!spoken.ended&&!spoken.paused;if(b&&
 function drawRemark(c){const[x,y]=at(G.cat.x,G.cat.z,G.cat.y),big=Math.max(18,Math.round(14/scale()));c.save();c.font=`700 ${big}px Figtree,sans-serif`;const w=c.measureText(remark.s).width+26,h=big+18,X=mid(x-w/2+20,8,VIEW-w-8),Y=Math.max(TOP+56/scale(),y-128-h),T=mid(x+8,X+18,X+w-18);c.globalAlpha=mid(remark.left/12,0,1);rr(c,X,Y,w,h,12,'#fff8ea',INK,3.5);poly(c,[[T-8,Y+h-2],[T+8,Y+h-2],[T-2,Y+h+13]],'#fff8ea',INK,3.5);c.fillStyle='#fff8ea';c.fillRect(T-7,Y+h-6,14,5);c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(remark.s,X+13,Y+h/2+1);c.restore()}
 const hen=which=>{if(ac&&!mute)cluck(ac,spooky.end,ac.currentTime+.02,which)},squeal=()=>{beep(1900,3100,.09,'sine',.09);beep(3000,2100,.16,'sine',.09,.1)};
 const HITS=['POW!','BOP!','THWAP!','BIFF!','WHAM!'],tell=(m,n=260)=>{if(msg!==m){msg=m;$('tip').textContent=m}msgT=n};
-const pop=(e,m,col,big)=>pops.push({x:e.x,y:FLOOR+e.z-e.y-34,m,col,age:0,a:(Math.random()-.5)*.24,big});
+// Two words in the same place cannot be read, so a new one makes the old one fade
+const pop=(e,m,col,big)=>{const y=FLOOR+e.z-e.y-34;for(const p of pops)if(Math.abs(p.x-e.x)<90&&Math.abs(p.y-p.age*.7-y)<30)p.age=Math.max(p.age,34);pops.push({x:e.x,y:FLOOR+e.z-e.y-34,m,col,age:0,a:(Math.random()-.5)*.24,big})};
 const burst=(e,n,col,o)=>{for(let i=0;i<n;i++)bits.push({x:e.x,y:FLOOR+e.z-e.y,vx:(Math.random()-.5)*9,vy:-Math.random()*6-1,life:26,r:4+Math.random()*5,col,...o})};
 const TIPS=touch=>touch?['Walk up to the mouse and tap the paw three times.']:['Walk up to the mouse and press J three times.'];
 const HEAR={
@@ -104,7 +105,7 @@ spin:()=>beep(300,900,.22,'triangle',.06),slam:e=>{shakeT=12;burst(e,12,'#f0cb6a
 bump:()=>beep(700,900,.05,'sine',.05),warn:()=>beep(900,1300,.09,'square',.025),
 ouch:e=>{pop(e,'MROW!','#ff9fb8');shakeT=10;beep(620,170,.24,'sawtooth',.06)},
 dizzy:e=>{beep(900,500,.3,'sine',.05);if(!G.caught.length)tell(`It is dizzy! ${touchy?'Tap the net':'Press L'} to scoop it up.`,600)},
-flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed&&!FOES[e.s]?.no){G.shooed=1;tell('Bugs just run away. Dot only catches rodents.',360)}},nobug:e=>{pop(e,FOES[e.s]?.no||'No bugs!','#c4ecf2');beep(200,150,.12,'square',.04)},
+flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed&&!FOES[e.s]?.no&&['coop','crawl'].includes(LV)){G.shooed=1;tell('Bugs just run away. Dot only catches rodents.',360)}},nobug:e=>{pop(e,FOES[e.s]?.no||'No bugs!','#c4ecf2');beep(200,150,.12,'square',.04)},
 early:e=>{pop(e,'Not dizzy yet!','#c4ecf2');beep(200,150,.12,'square',.04)},
 caught:e=>{pop(e,'GOTCHA!','#b5e0a4',1);burst(e,10,'#b5e0a4',{star:1});[520,660,880].forEach((f,i)=>beep(f,f,.1,'square',.05,i*.08));if(G.caught.length===1)tell(G.boss||G.foes.some(f=>f.st!=='caught')?'Got one!':'Got one! Now head right.',300)},
 woke:e=>{pop(e,'It woke up!','#ffc933');if(!G.caught.length)tell('Too slow! Bop it again, then use the net.',400);beep(300,700,.15,'square',.04)},
@@ -112,7 +113,8 @@ milk:e=>{pop(e,'+'+e.n,'#b5e0a4');beep(440,880,.25,'sine',.07)},
 wave:e=>tell(scene.tips(touchy)[e.n],520),
 go:()=>[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12)),think:e=>{letGo();document.body.dataset.think=1;const p=scene.talks[e.n][e.page];aloud(p.v?BOSS_SAYS[p.v]:DOT_THINKS[LV+e.n+e.page]);tell((p.who?`${p.who}: “${p.s}”`:p.s)+(touchy?' (Tap)':' (Press Space)'),1e9);},
 thought:()=>{hush();delete document.body.dataset.think;tell(scene.goal(G),360)},
-rush:()=>{tell('Here come more!',120);[500,620].forEach((f,i)=>beep(f,f*1.3,.09,'square',.035,i*.1))},
+// It never wipes out a tip that has only just come up
+rush:()=>{if(msgT<200)tell('Here come more!',120);[500,620].forEach((f,i)=>beep(f,f*1.3,.09,'square',.035,i*.1))},
 thud:()=>{shakeT=6;beep(120,50,.12,'triangle',.14)},
 spill:e=>{burst(e,14,'#f1d264');tell('Seeds everywhere! Now get Bessie to walk over them.',300);beep(700,200,.2,'triangle',.06)},
 peck:()=>{tell('Peck, peck, peck...',150);hen('peck')},
@@ -126,7 +128,9 @@ won:()=>{[523,659,784,1047].forEach((f,i)=>beep(f,f,.18,'square',.05,i*.14))},lo
 // ---------- Controls ----------
 const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'swipe',KeyZ:'swipe',KeyK:'pounce',KeyX:'pounce',KeyL:'net',KeyC:'net',Space:'jump'},held={};let presses=[];
 let touchy=matchMedia('(pointer: coarse)').matches;const press=k=>{held[k]=true;if(['swipe','pounce','jump','net'].includes(k))presses.push(k)},drop=k=>{held[k]=false};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)pause();return}if(e.code==='KeyM'&&!e.repeat){setMute();return}if(mode!=='play')return;const k=KEYS[e.code];if(!k)return;e.preventDefault();if(!e.repeat){keysDown.add(e.code);press(k)}});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)pause();return}if(e.code==='KeyM'&&!e.repeat){setMute();return}if(mode!=='play')return;const k=KEYS[e.code];if(!k||k==='jump'&&e.target.closest?.('button'))return;e.preventDefault();if(!e.repeat){keysDown.add(e.code);press(k)}});
+// After a tap or a click, the space bar is for jumping again
+addEventListener('click',e=>{if(e.detail)e.target.closest?.('button')?.blur()});
 addEventListener('keyup',e=>{const k=KEYS[e.code];keysDown.delete(e.code);if(k&&![...keysDown].some(d=>KEYS[d]===k))drop(k)});
 // Two keys can mean the same thing, so a move ends only when both are up
 let liftThumb=()=>{};const keysDown=new Set(),letGo=()=>{keysDown.clear();liftThumb();for(const k in held)held[k]=false;presses=[]};

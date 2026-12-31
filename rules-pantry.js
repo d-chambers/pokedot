@@ -32,6 +32,9 @@ function mobStep(G){const c=G.cat,M=G.mob,all=mobOf(G);if(!all.length){M.x=null;
   if(M.alone||M.cool>0||G.over||busy>1||there<all.length*.7||Math.abs(M.x-c.x)>140||Math.abs(M.z-c.z)>16||M.x<G.cam+30||M.x>G.cam+VIEW-70)return;
   for(const f of all){f.st='wind';f.f=-(f.spot%7)*3;f.vx=0;f.face=Math.sign(c.x-f.x)||1}M.cool=190+G.rand()*50;say(G,'warn',{x:M.x,z:M.z,y:80})}
 FOES.cook_pin.step=(G,f,walk)=>{huddle(G,f);if(f.st!=='come')return false;const M=G.mob,[x,z]=SPOTS[(f.spot||0)%7];f.face=Math.sign(G.cat.x-f.x)||1;
+  const inside=mid(f.x,G.cam+40,rightEnd(G)-40);
+  // A turned phone can leave the last one outside the picture, so it walks back in before it freezes
+  if(M.alone&&Math.abs(inside-f.x)>4&&f.y<=0){walk(inside,f.z,FOES.cook_pin.speed);return true}
   if(M.alone||M.x===null){f.vx*=.8;f.scared=M.alone;return true}f.scared=false;walk(M.x+(M.side||1)*x,mid(M.z+z,4,DEPTH-4),FOES.cook_pin.speed);return true};
 // Dizzy cooks scoot together until they lean on each other, so that one net can scoop up all of them. In the net they slide towards its middle
 function huddle(G,f){const c=G.cat;if(f.st==='caught'){f.x+=(c.x+c.face*74-f.x)*.16;f.z+=(c.z-f.z)*.16;return}
@@ -104,7 +107,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0};b.f++;c.
     // Round 3: the soup first, and then what was in it
     if(G.love===2&&b.n%2){set('tip');say(G,'tip',{n:b.n});return}b.held=DISH[G.love];set('wind');say(G,'warn',{x:b.x,z:b.z,y:TOP_Y+190})}
   else if(b.st==='wind'){if(b.f>=[44,40,30][G.love]){roll(G,b.held,EDGE_X-6,mid(c.z,10,DEPTH-10),-1,{y:TOP_Y,vy:2});b.held='';set('hit');say(G,'serve')}}
-  else if(b.st==='tip'){if(b.f===TIP){G.soup={x:EDGE_X-10,f:0,hit:0};say(G,'soup')}if(b.f>TIP+16){set('idle');b.wait=14}}
+  else if(b.st==='tip'){if(b.f===TIP){G.soup={x:EDGE_X-10,f:0,hit:0};say(G,'soup')}if(b.f>TIP+16){set('idle');b.wait=55}}
   else if(b.st==='hit'){if(b.f>18){set('idle');b.wait=[62,78,84][G.love]}}
   else if(b.st==='call'){if(b.f===20)order(G,G.L.rushes[G.love-1].map(([k,,hat],i)=>[k,[.3,.6,.45,.75][i%4],hat]));if(b.f>60){set('idle');b.wait=70}}
   else if(b.st==='hurt'){const to=jarAt(G);if(b.f>26)b.x+=(to-b.x)*.09;if(b.f>26&&b.f%12===0)say(G,'stamp');if(b.f<74)return;b.x=to;

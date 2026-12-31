@@ -50,7 +50,7 @@ FOES.sock={hp:16,speed:2,dmg:10,windup:34,lunge:7.4,rest:52,size:1.3,h:62,bug:1,
 const TURNS=4,PUFFS=3,FILL=230,CROUCH=26,JUMP=36,TOSS=40,tubZ=6,spotZ=()=>DEPTH*.3;
 // Where he will land. Everybody under him gets hurt
 const SEAT=[104,34];
-const nextStep=G=>{const b=G.boss;G.love++;b.f=0;b.again=0;if(G.love<LOVE){b.st='glad';rush(G,G.L.rushes[G.love-1]);G.railT=0;if(G.love===1)G.bowls.push({x:b.x0+20,z:DEPTH*.78})}else{b.st='bath';b.z0=b.z;b.fx=b.x}
+const nextStep=G=>{const b=G.boss;G.love++;b.f=0;b.again=0;if(G.love<LOVE){b.st='glad';b.y=0;rush(G,G.L.rushes[G.love-1]);G.railT=0;if(G.love===1)G.bowls.push({x:b.x0+20,z:DEPTH*.78})}else{b.st='bath';b.z0=b.z;b.fx=b.x}
   // Said last, so that its words win over "Here come more!"
   say(G,'comfier',{n:G.love})};
 const ARLOW={
@@ -82,7 +82,7 @@ function sitDown(G,set){const b=G.boss,c=G.cat;set('sit');b.squash=12;say(G,'sit
   if(G.love===2&&!b.again)b.again=1;
   // The pipes jump, and the tap turns itself back a little
   if(!G.love&&b.turns){b.turns=Math.max(0,b.turns-2);b.shake=14;say(G,'slipped',{x:b.tap,z:12,y:100})}
-  if(Math.abs(c.x-b.x)<SEAT[0]&&Math.abs(c.z-b.z)<SEAT[1]&&c.y<50&&!G.riding&&wound(G,14,b.x)){say(G,'satOn',{first:!b.said.sorry});b.said.sorry=1}
+  if(((c.x-b.x)/(SEAT[0]+8))**2+((c.z-b.z)/SEAT[1])**2<1&&c.y<50&&!G.riding&&wound(G,14,b.x)){say(G,'satOn',{first:!b.said.sorry});b.said.sorry=1}
   for(const f of G.foes)if(!under(f)&&!['caught','dizzy','fall','flee','ride'].includes(f.st)&&Math.abs(f.x-b.x)<SEAT[0]&&Math.abs(f.z-b.z)<SEAT[1])harm(G,f,10,Math.sign(f.x-b.x||1)*6,1);
   if(G.love===1&&Math.abs(b.x-b.bellows)<100&&Math.abs(b.z-spotZ())<40){b.puffs++;b.fire=80;say(G,'whoomp',{x:b.bellows,z:spotZ(),y:40,n:b.puffs});if(b.puffs>=PUFFS)nextStep(G)}}
 

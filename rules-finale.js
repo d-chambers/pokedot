@@ -73,7 +73,7 @@ function trickStep(G){const T=G.L.waves[G.wave]?.tricks;if(!G.locked||!T||G.over
 // ---------- Ivy ----------
 // 1. She guards the latch, so she has to be lured away from it. 2. A battle of wits: three things she believes, and three answers to each. 3. Everybody pulls at the door, until somebody sees that she is scared
 const latchOf=b=>({x:b.X+204,z:DEPTH*.2}),ropeZ=()=>DEPTH*.55,GUARD=128,FLEW=26;
-const away=b=>b.st==='rest'||(b.st==='back'||b.st==='leap')&&Math.abs(b.x-latchOf(b).x)>150;
+const away=b=>['rest','back','leap'].includes(b.st)&&Math.abs(b.x-latchOf(b).x)>150;
 const atLatch=(G,b,r=70)=>{const l=latchOf(b),c=G.cat;return near(c,l.x,l.z,r,30*deep())&&c.y<30};
 // Where the thoughts hang, from left to right. The answer that hangs there is order[i], and answer 0 is the right one
 const gapOf=()=>Math.min(256,(VIEW/2+68)/3),thoughtX=(b,i)=>b.X+66-gapOf()*(2.5-i);
@@ -97,15 +97,15 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0},friends=
     if(G.call?.f===20&&away(b)&&atLatch(G,b,230)){work(G,b,40);if(G.love)return}}
   if(b.st==='guard'){b.face=-1;if(b.f>=b.wait){b.more=b.work>=CLIP*2?1:0;set('wind');say(G,'warn',{x:b.x,z:b.z,y:240})}else if(b.work>=CLIP&&b.f===20)drop(G)}
   else if(b.st==='wind'){const len=b.quick?34:52;if(b.f<len*.62){b.tx=mid(c.x+c.vx*8,G.cam+110,b.X+214);b.tz=c.z}b.face=Math.sign(b.tx-b.x)||-1;if(b.f>=len){b.sx=b.x;b.sz=b.z;set('leap');say(G,'spring')}}
-  else if(b.st==='leap'){const k=b.f/FLEW;b.x=b.sx+(b.tx-b.sx)*k;b.z=b.sz+(b.tz-b.sz)*k;b.y=Math.sin(k*Math.PI)*120;if(b.f>=FLEW){b.y=0;say(G,'pounced',{x:b.x,z:b.z,y:0});b.got=near(c,b.tx,b.tz,96,27)&&c.y<48&&wound(G,12,b.x);if(b.more-->0){set('wind');b.quick=1}else{b.quick=0;set('rest');say(G,'missed',{got:b.got?1:0})}}}
+  else if(b.st==='leap'){const k=b.f/FLEW;b.x=b.sx+(b.tx-b.sx)*k;b.z=b.sz+(b.tz-b.sz)*k;b.y=Math.sin(k*Math.PI)*120;if(b.f>=FLEW){b.y=0;say(G,'pounced',{x:b.x,z:b.z,y:0});b.got=near(c,b.tx,b.tz,96,27)&&c.y<48&&wound(G,12,b.x);if(b.more-->0){set('wind');b.quick=1}else{b.quick=0;set('rest');say(G,'missed',{got:b.got?1:0,near:!away(b)})}}}
   else if(b.st==='rest'){if(b.f>(b.got?80:125))set('back')}
   else if(b.st==='back'){if(home()){b.wait=44;set('guard')}}
   // The battle of wits
-  else if(b.st==='stroll'){b.y=0;if(home()&&b.f>120){set('ask');b.face=-1;say(G,'ask',{q:b.q})}}
-  else if(b.st==='ask'){b.on=b.f>70&&c.y<=0?atThought(G,b):-1;b.hold=b.on>=0&&Math.abs(c.vx)<.5&&!MOVES[c.st]?b.hold+1:Math.max(0,b.hold-3);if(b.hold>=HOLD)pick(G,b,b.on)}
+  else if(b.st==='stroll'){b.y=0;if(home()&&b.f>400){set('ask');b.face=-1;say(G,'ask',{q:b.q})}}
+  else if(b.st==='ask'){b.on=b.f>70&&c.y<=0?atThought(G,b):-1;/* After a right answer he may still stand there, so that spot has to wait until he moves, or has had time to read */if(b.stay>=0){if(b.on===b.stay&&b.f<330)b.on=-1;else if(b.f>70)b.stay=-1}b.hold=b.on>=0&&Math.abs(c.vx)<.5&&!MOVES[c.st]?b.hold+1:Math.max(0,b.hold-3);if(b.hold>=HOLD)pick(G,b,b.on)}
   else if(b.st==='told'){if(b.f===130)say(G,'reply',{q:b.q,i:b.at});
-    if(b.at){if(b.f===170)drop(G);if(b.f>=250){b.out.push(b.at);set('ask');b.f=60}}
-    else{if(b.f===250)say(G,'cheer',{q:b.q});if(b.f>=370){b.out=[];b.order=shuffled(G);if(++b.q<3){set('ask');say(G,'ask',{q:b.q})}else{G.love=2;b.wait=60;set('pull');say(G,'pull')}}}}
+    if(b.at){if(b.f===170)drop(G);if(b.f>=250){b.out.push(b.at);set('ask');b.f=60;say(G,'ask',{q:b.q})}}
+    else{if(b.f===250)say(G,'cheer',{q:b.q});if(b.f>=370){b.out=[];b.order=shuffled(G);b.stay=b.spot;if(++b.q<3){set('ask');say(G,'ask',{q:b.q})}else{G.love=2;b.wait=60;set('pull');say(G,'pull')}}}}
   // The door. Everybody pulls, and she holds it shut with one paw
   else if(b.st==='pull'){b.x+=(b.X+118-b.x)*.1;b.face=1;if(c.x>b.X-320&&c.x<b.X+190)b.open+=.1+friends*.012;if(G.call?.f===20)b.open+=13;b.open=Math.max(0,b.open-.05);if(b.f%170===120)drop(G);if(b.open>=70){b.open=70;G.falls=[];set('shaky');say(G,'shaky')}}
   else if(b.st==='shaky'){if(b.f>90&&beside(G,b)&&!MOVES[c.st])b.calm++;else b.calm=Math.max(0,b.calm-.5);if(b.calm>=CALM){set('open');say(G,'opens')}}

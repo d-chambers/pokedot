@@ -6,7 +6,7 @@
 const TUB=[640,446],DOT=[262,458],OUT=[806,478],THUMPS=[.35,.95,1.55],sway=k=>{let q=0;for(const a of THUMPS)if(k>a&&k<a+.4)q=(1-(k-a)/.4)*4;return q};
 // The towel he found, and the duck, for the way to the pond
 function packed(c,t,moving){capybara(c,moving?'wind':'idle',t);const y=wave(t,1.8,1.2)-(moving?52:0);pageAt(c,0,y,1,c=>{curve(c,'M-62-136Q-22-150 20-144L34-92Q36-80 24-82L-54-78Q-70-78-68-92Z','#fff8ea',INK,4);for(const q of[-52,-36])curve(c,`M${q}-137L${q-5}-79`,null,'#e0435e',5);SCENES.basement.art.duck(c,-18,-142,.95,t)})}
-function draw(c,b,i,k,t,talk){const A=SCENES.basement.art,was=TALE.lines[Math.max(0,i-1)],cam=(3840-SIDE)/.92,thump=b.sound?sway(k):0;
+function draw(c,b,i,k,t,talk){const A=SCENES.basement.art,was=TALE.lines[Math.max(0,i-1)],cam=(3840-SIDE)/.92,thump=b.sound&&!still.matches?sway(k):0;
   c.save();c.translate(-SIDE,thump*Math.sin(k*70)*.5);SCENES.basement.wall(c,cam);c.save();c.rotate(thump*.002);A.life(c,cam,t+thump*.3);c.restore();c.restore();
   A.stairs(c,934);pageAt(c,408,FLOOR+2,1,c=>A.furnace(c,t,1));
   const out=b.at==='stairs',leaving=out&&was.at!=='stairs',go=out?leaving?smooth(part(k,.25,1.05)):1:0,wet=out?leaving?smooth(part(k,.95,1.6)):1:0;

@@ -143,7 +143,7 @@ function drawFlying(G,t,add){const P=G.park;
 const lane=(z,on)=>{cx.fillStyle=on?'#e0435e66':'#e0435e30';cx.fillRect(0,FLOOR+z-4,VIEW,BIN.d+12)};
 const COLS=['#ff7f95','#ffc933','#7ed8a3','#7fc8f0','#b79af0'];
 function drawPiece(G,q,add){const x=q.x-G.cam,y=FLOOR+q.z,w=q.n*CELL,left=DROP-q.f,cells=(c,Y)=>{for(const[i,j]of q.s){const X=x+i*CELL,T=Y-(j+1)*CELL+10,col=q.f>DROP+GONE-14&&q.f%6<3?'#ffffff':COLS[q.col];rr(c,X+1,T+1,CELL-2,CELL-2,3,col,INK,4);c.fillStyle='#ffffff88';c.fillRect(X+6,T+6,CELL-12,6);c.fillRect(X+6,T+6,6,CELL-14)}};
-  if(left>0)add(-.2,()=>{const k=1-left/DROP;rr(cx,x-4,y-17,w+8,34,6,'#e0435e44','#e0435e',3.5);rr(cx,x+w/2*(1-k),y-15*k,w*k,30*k,5,'#1d121855',null)});if(left<30)add(q.z+.2,()=>cells(cx,y-Math.max(0,left)*17))}
+  if(left>0)add(-.2,()=>{const k=1-left/DROP;rr(cx,x-10,y-25,w+20,50,6,'#e0435e44','#e0435e',3.5);rr(cx,x+w/2*(1-k),y-15*k,w*k,30*k,5,'#1d121855',null)});if(left<30)add(q.z+.2,()=>cells(cx,y-Math.max(0,left)*17))}
 function drawEpi(G,t,add){const b=G.boss;if(!b)return;for(const q of b.blocks)drawPiece(G,q,add);const st=b.st,round=b.round,sh=b.shake>0&&!still.matches?Math.sin(b.f*2.4)*4:0;
   const stand=(x,y,pose,z,dir=b.face)=>add(z,()=>{cx.save();cx.translate(x-G.cam+sh,y);epi(cx,pose,t,dir);cx.restore()}),shade2=()=>add(b.z-.1,()=>shadow(b.x,b.z,50,b.y));
   if(b.car)add(b.car.z,()=>boxOf(b.car.x,b.car.z,c=>garden(c,{wheels:.001,lift:0})));

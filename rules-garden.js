@@ -112,7 +112,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;if(b.shake>0)b.shake--;if(
   b.x=mid(b.x,G.cam+60,G.cam+VIEW-60);b.z=mid(b.z,8,DEPTH-8)}};
 function throne(G,b,c,dx,dz){b.face=Math.sign(dx)||-1;
   // Stand at the foot of the tower for too long, and a paw comes down
-  const near=Math.abs(dx)<138&&Math.abs(dz)<46;if(b.swat){b.swat++;if(b.swat===50){say(G,'slam',{x:b.x+b.face*70,z:b.z,y:0});if(near&&c.y<50)wound(G,8,b.x)}if(b.swat>80){b.swat=0;b.near=0}}
+  const near=(dx/140)**2+(dz/46)**2<1;if(b.swat){b.swat++;if(b.swat===50){say(G,'slam',{x:b.x+b.face*70,z:b.z,y:0});if(near&&c.y<50)wound(G,8,b.x)}if(b.swat>80){b.swat=0;b.near=0}}
   else{b.near=near?b.near+1:Math.max(0,b.near-2);if(b.near>74){b.swat=1;say(G,'warn',{x:b.x,z:b.z,y:b.y+130})}}
   if(--b.next>0||soldiers(G).length>2)return;b.next=330;b.point=60;const n=b.sent++,dir=n%2?1:-1,floor=3-Math.ceil(b.blocks/LAYER);
   if(!floor)sendRow(G,'pant',3,dir,c.z);else if(floor===1){sendRow(G,'pspider',2,dir,c.z)}else{sendRow(G,'pant',2,dir,c.z);sendRow(G,'pant',2,-dir,c.z>DEPTH/2?c.z-DEPTH*.45:c.z+DEPTH*.45)}

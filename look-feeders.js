@@ -132,11 +132,13 @@ items(G,t,add){
       // The rope went round the branch
       if(G.love===1&&b.lift>60)for(const q of[-8,0,8])curve(cx,`M${q}-20V12`,null,INK,8),curve(cx,`M${q}-20V12`,null,'#d9b98a',4);cx.translate(0,r)}
     else{const run=b.loose&&(b.st==='hit'||b.st==='walk'&&b.moving),hop=run&&!still.matches?Math.abs(Math.sin(b.f*(b.st==='hit'?.5:.3)))*11:0,dizzy=b.st==='stuck'?wave(t,5,.1)-.12:0;cx.translate(x+sh,y-hop);cx.rotate((run?(b.st==='hit'?b.vx*.16:b.face*.06)+Math.sin(b.f*.5)*.05:0)+dizzy)}
+    // Dot is behind him: he turns see-through, so that nobody loses the cat
+    if(Math.abs(G.cat.x-b.x)<70*k&&G.cat.z<b.z)cx.globalAlpha=.55;
     cx.scale(k*b.face,k);if(b.st==='wind'&&b.loose&&!still.matches)cx.translate(0,-Math.abs(Math.sin(b.f*.45))*8);feeder(cx,pose,t);if(b.loose)twig(cx);
     // A face that shows his cheeks are empty
     if(b.st==='stuck'&&!G.love)for(const q of[-1,1])curve(cx,`M${q*36}-162l${q*11}-9M${q*46}-150h${q*14}`,null,'#fffaf0',4);cx.restore();
     const top=Math.max(TOP+92,y-218*k);if(b.st==='wind')alarm(x+b.face*(b.loose?104:112)*k,top+48);
-    if(b.st==='stuck'){const s=G.cat.x<b.x?-1:1,m=x+s*(112+wave(t,7,6)),h=y-84*k;if(m>20&&m<VIEW-20)poly(cx,[[m,h-17],[m,h+17],[m-s*25,h]],'#b5e0a4',INK,4)}
+    if(b.st==='stuck'){const s=G.cat.x<b.x?-1:1,m=x+s*(82+wave(t,7,6)),h=y-84*k;if(m>20&&m<VIEW-20)poly(cx,[[m,h-17],[m,h+17],[m-s*25,h]],'#ffc933',INK,4)}
     if(b.st==='stuck'&&G.love>1)dizzyStars(cx,x,top+4,40,t)})},
 over(c,G,t){for(const b of G.bowls)if(b.bird&&!b.gone){const[x,y]=at(b.x,b.z);at0(c,x+46,y,0,1.1,c=>bird(c,'chick',t,-1))}},
 hear:{toss:()=>beep(320,760,.16,'triangle',.05),bat:e=>{burst(e,8,'#ffe07a',{star:1});pop(e,'RETURN!','#ffc933');mooded(G,'duck',40);beep(520,1500,.14,'square',.06)},

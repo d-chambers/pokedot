@@ -57,7 +57,7 @@ const ROUND=[
 // Her shadow comes after Dot. In the light she does not come, and with somebody that patient, that is a long wait
 (G,b)=>{const c=G.cat,s=b.sh;
   // Too early is only a flicker, so that swiping at a mouse next to a lamp does not hold up the fight
-  if(!s||s.f<36)for(const l of b.lamps)if(l.fresh){l.on=50;l.cool=120}
+  if(!s||s.f<36)for(const l of b.lamps)if(l.fresh){l.on=50;l.cool=120;say(G,'early',{x:l.x,z:l.z,y:150})}
   if(!s){if(--b.next<=0){if(lit(G,c.x,c.z)){b.next=20;if(!b.waited){b.waited=1;say(G,'wait')}}else{b.sh={x:c.x,z:c.z,f:0};say(G,'hunt',{x:c.x,z:c.z,y:20,who:'luna'})}}return}
   if(++s.f<LOCK)follow(s,c,2.9);
   if(lit(G,s.x,s.z)){if(s.f>=36){dazzle(G,b);return}b.sh=null;b.next=60;say(G,'shy',{x:s.x,z:s.z,y:80});return}
@@ -70,6 +70,8 @@ const ROUND=[
   if(b.f%105===80)quill(G,b,c.x+c.vx*10,c.z)},
 // Low along the floor, from one side to the other
 (G,b)=>{const c=G.cat;while(G.yarns.length<2){const w=G.L.waves[G.wave].x,left=G.yarns.some(y=>y.x>w)||!G.yarns.length;G.yarns.push(newYarn(w+(left?-1:1)*(90+G.rand()*70),DEPTH*(.35+G.rand()*.35),400,G.yarns.length+b.wraps))}
+  // Turning the phone can leave a ball outside the picture
+  for(const y of G.yarns)if(!y.vx)y.x=mid(y.x,G.cam+50,G.cam+VIEW-50);
   if(b.st==='line'){b.x=b.dir>0?G.cam-90:G.cam+VIEW+90;if(b.f<GLIDE-32)b.z=mid(b.f<2?c.z:b.z+mid(c.z-b.z,-3*deep(),3*deep()),8,DEPTH-8);if(b.f===1)say(G,'line');if(b.f>=GLIDE){b.st='glide';b.f=0;say(G,'swoop')}return}
   b.x+=b.dir*(10+b.wraps*1.2);if(near(c,b.x,b.z,56,24)&&c.y<50)wound(G,12,b.x-b.dir*40);
   const y=G.yarns.find(y=>y.vx&&near(y,b.x,b.z,64,34));if(y){wrap(G,b,y);return}
@@ -78,7 +80,7 @@ const LUNA={
 make:G=>{const lamps=bossLamps(G),x=G.L.waves[G.wave].x;for(const l of lamps){l.on=0;l.burn=200}away(G,1e9);G.yarns=[];return{k:'luna',st:'stalk',f:0,x,z:60*deep(),face:1,lamps,at:1,sh:null,next:70,hits:0,wraps:0,quills:[],dir:-1,shake:0,vx:0}},
 // Only while the light has dazzled her
 strike(G,c,m){const b=G.boss;if(b.st!=='dazed'||b.f<16||c.hit.includes('boss')||!inReach(b,c,m))return;c.hit.push('boss');b.shake=8;b.hits++;G.stop=4;say(G,'hit',{x:b.x,z:b.z,y:60,big:b.hits===HITS});say(G,'feathers',{x:b.x,z:b.z,y:80});
-  if(b.hits>=HITS){b.hits=0;b.st='hurt';b.f=0;b.vx=c.face*5;G.love++;say(G,'round',{x:b.x,z:b.z,y:150,n:G.love})}else if(b.hits%2===0)b.f=Math.max(b.f,DAZED-14)},
+  if(b.hits>=HITS){b.hits=0;b.st='hurt';b.f=0;b.vx=c.face*5;G.love++;say(G,'round',{x:b.x,z:b.z,y:150,n:G.love})}else if(b.hits%2===0){say(G,'half');b.f=Math.max(b.f,DAZED-14)}},
 step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;if(b.shake>0)b.shake--;if(b.fell&&++b.fell[1]>70)b.fell=null;
   for(const q of b.quills)if(++q.f===54){say(G,'quill',{x:q.x,z:q.z,y:0});if(near(c,q.x,q.z,34,17)&&c.y<50)wound(G,8,q.x)}b.quills=b.quills.filter(q=>q.f<100);
   if(b.st==='dazed'){if(b.f>DAZED){say(G,'fly');again(G,b)}}
