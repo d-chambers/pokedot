@@ -5,9 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
+<style>
+/* The letter that Luna brings */
+#letter{position:absolute;right:max(14px,env(safe-area-inset-right));top:68px;width:min(29%,330px);margin:0;padding:16px 18px 12px;background:#fff6dc;color:#4a2f73;border:3px solid var(--ink);border-radius:3px 14px 4px 12px;box-shadow:inset 0 0 0 4px #fff6dc,inset 0 0 0 5.5px #c9a25a;transform:rotate(1.4deg);font:italic 600 clamp(14px,1.55vw,19px)/1.36 Georgia,"Palatino Linotype",serif}
+#letter p{margin:0}#letter footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px}#letter svg{width:30px;height:30px;fill:#5d3a8c;transform:rotate(12deg)}
+@media (prefers-reduced-motion:no-preference){#letter{animation:unfold .5s 1s backwards}@keyframes unfold{from{opacity:0;transform:rotate(-8deg) scale(.3)}}}
+@media (max-height:420px) and (orientation:landscape){#letter{top:60px;width:min(31%,262px);padding:11px 13px 8px;font-size:clamp(12.5px,1.7vw,14.5px);line-height:1.28}#letter footer{margin-top:2px}#letter svg{width:24px;height:24px}}
+/* Every place that Dot has been to, to go there again */
+#map{position:fixed;inset:0;overflow:auto;background:#8fbf5a;padding:66px max(12px,env(safe-area-inset-right)) 16px max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(auto-fit,148px);grid-auto-rows:max-content;gap:10px;place-content:safe center}
+#map button{padding:4px 4px 8px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:#e6f6ee}#map img{width:100%;height:auto;display:block}
+@media (max-width:900px),(max-height:480px){#map{grid-template-columns:repeat(auto-fit,108px)}#map button{font-size:12px}}
+[data-at=map] #choices{position:static}[data-at=map] .corner{position:fixed;z-index:1}
+#choices .corner.second{left:calc(max(12px,env(safe-area-inset-left)) + 88px)}
+@media (orientation:portrait) and (max-width:900px){
+[data-at=map] .corner{left:max(12px,env(safe-area-inset-left))}[data-at=map] #game{margin:0}
+.home[data-at=carrier] #game{margin-bottom:80px}
+.home[data-letter] #game{margin-bottom:240px}#letter{top:calc(100% + 78px);left:6%;right:6%;width:auto;font-size:16px}}
+@media (orientation:portrait) and (max-height:600px){#letter{font-size:13.5px;padding:10px 13px 8px;line-height:1.28}.home[data-letter] #game{margin-bottom:200px}}
+</style>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png"><meta name="theme-color" content="#2b1a1c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Polkadot"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body class="home">
 <main id="game"><h1 class="sr">Polkadot’s Rodent Utopia</h1>
 <canvas id="stage" width="960" height="540" role="img" aria-label="The chicken coop"></canvas>
-<div id="line" role="status" hidden><b id="who"></b><span id="words"></span></div><p id="note" role="status" hidden></p><a class="btn" id="opening" href="intro.html" aria-label="Watch the intro" hidden>Intro</a><a class="btn" id="dev" href="dev.html" hidden>Dev</a><div id="choices"></div></main>
-<script src="data.js"></script><script src="art.js"></script><script src="characters.js"></script><script src="sisters.js"></script><script src="outdoors.js"></script><script src="save.js"></script><script src="quests.js"></script><script src="bosses.js"></script><script src="rabbit.js"></script><script src="voice-grandpa.js"></script><script src="voice-ellie.js"></script><script src="home.js"></script>
+<div id="line" role="status" hidden><b id="who"></b><span id="words"></span></div><blockquote id="letter" hidden><p></p><footer>A friend <svg viewBox="-20 -20 40 40" role="img" aria-label="A purple paw print"><ellipse cy="6" rx="11" ry="9"/><ellipse cx="-14" cy="-4" rx="4.4" ry="5.8"/><ellipse cx="-5" cy="-13" rx="4.4" ry="5.8"/><ellipse cx="5" cy="-13" rx="4.4" ry="5.8"/><ellipse cx="14" cy="-4" rx="4.4" ry="5.8"/></svg></footer></blockquote><p id="note" role="status" hidden></p><a class="btn" id="opening" href="intro.html" aria-label="Watch the intro" hidden>Intro</a><a class="btn" id="dev" href="dev.html" hidden>Dev</a><div id="map" hidden></div><div id="choices"></div></main>
+<script src="data.js"></script><script src="art.js"></script><script src="characters.js"></script><script src="sisters.js"></script><script src="outdoors.js"></script><script src="save.js"></script><script src="quests.js"></script><script src="bosses.js"></script><script src="rabbit.js"></script><script src="map.js"></script><script src="voice-grandpa.js"></script><script src="voice-ellie.js"></script><script src="home.js"></script>
 </body></html>

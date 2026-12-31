@@ -5,7 +5,7 @@ function eye(c,x,y,w,h,o={}){c.save();c.translate(x,y);c.rotate(o.tilt||0);el(c,
   if(o.lid){c.fillStyle=o.fur;c.fillRect(-w,-h,w*2,h*2*o.lid);curve(c,`M${-w} ${-h+h*2*o.lid}H${w}`,null,INK,3.4)}c.restore();el(c,0,0,w,h,null);c.restore()}
 // A sitting cat. L sets its build, colours, ears, eyes, markings and what it wears
 function sitCat(c,L,t=0){const{fur,w=48,hw=46,hh=39,neck=0}=L,dark=shade(fur,-.14),hy=-134-neck+wave(t,2.2,1.4),belly=L.belly||shade(fur,.35);
-  L.tail?.(c,t);
+  c.save();c.translate(34,-12);c.rotate(wave(t,1.15,.045)+wave(t,.7,.02));c.translate(-34,12);L.tail?.(c,t);c.restore();
   // Haunches, body, front legs
   for(const k of[-1,1]){el(c,k*w*.78,-22,w*.5,24,fur);if(L.paw)el(c,k*w*.86,-5,w*.3,7,L.paw)}
   curve(c,`M${-hw*.5} ${hy+22}C${-w*1.02} -86 ${-w*1.12} -34 ${-w*.92} -6Q0 6 ${w*.92} -6C${w*1.12} -34 ${w*1.02} -86 ${hw*.5} ${hy+22}Z`,fur);
@@ -19,7 +19,7 @@ function sitCat(c,L,t=0){const{fur,w=48,hw=46,hh=39,neck=0}=L,dark=shade(fur,-.1
   c.save();c.clip(new Path2D(`M${-hw} ${hy}C${-hw} ${hy-hh*1.3} ${hw} ${hy-hh*1.3} ${hw} ${hy}C${hw+3} ${hy+hh*1.05} ${-hw-3} ${hy+hh*1.05} ${-hw} ${hy}Z`));c.translate(0,hy);L.face?.(c);c.restore();curve(c,`M${-hw} ${hy}C${-hw} ${hy-hh*1.3} ${hw} ${hy-hh*1.3} ${hw} ${hy}C${hw+3} ${hy+hh*1.05} ${-hw-3} ${hy+hh*1.05} ${-hw} ${hy}Z`,null);
   // Muzzle, nose, mouth, whiskers
   if(L.muzzle)el(c,0,hy+15,20,12.5,L.muzzle,null);
-  const E=L.eye||{},gap=E.gap||20;for(const k of[-1,1])eye(c,k*gap,hy-2,E.w||12,E.h||14.5,{...E,fur:E.lidc||fur,tilt:(E.tilt||0)*k,look:(E.look||0)-(E.cross||0)*k});
+  const E=L.eye||{},gap=E.gap||20;for(const k of[-1,1])eye(c,k*gap,hy-2,E.w||12,E.h||14.5,{...E,lid:blinks(t)?.97:E.lid,fur:E.lidc||fur,tilt:(E.tilt||0)*k,look:(E.look||0)-(E.cross||0)*k});
   const ny=hy+(L.ny||0);poly(c,[[-6,ny+10],[6,ny+10],[0,ny+16]],L.nose||'#e5677d',INK,2.4);(L.mouth||(c=>curve(c,'M0 0q-5 8-12 4m12-4q5 8 12 4',null,L.line||INK,2.8)))(c,c.translate(0,ny+16));c.translate(0,-ny-16);
   for(const k of[-1,1])for(const j of[-5,2,9])curve(c,`M${k*24} ${hy+13+j*.4}Q${k*42} ${hy+11+j} ${k*(hw+20)} ${hy+12+j*1.7}`,null,(L.whisk||INK)+'bb',1.8);
   L.top?.(c,hy,t)}
@@ -70,7 +70,7 @@ royal:{n:'Royal',role:'A boss first, then runs the gym',feel:'A cheerful meathea
   for(const k of[-1,1]){c.save();c.translate(k*17,hy-24);c.rotate(k*(.13+(k>0?wave(t,1.7,.05):0)));curve(c,'M-13 6C-22-42-15-88 0-90C15-88 22-42 13 6Z',f);curve(c,'M-6 2C-11-38-8-72 0-75C8-72 11-38 6 2Z','#b08d78',null);c.restore()}
   curve(c,'M-24-46Q-12-54 0-47Q12-54 24-46M0-68V-47',null,'#8a6d59',3);for(const k of[-1,1]){curve(c,`M${k*20}-84C${k*62}-96 ${k*88}-62 ${k*68}-38C${k*60}-28 ${k*40}-32 ${k*36}-42C${k*34}-50 ${k*44}-56 ${k*48}-52C${k*46}-62 ${k*36}-66 ${k*28}-62Z`,f);curve(c,`M${k*54}-76q${k*14} 8 ${k*11} 22`,null,'#a58874',3.5)}
   el(c,0,hy,38,33,f);for(const k of[-1,1])el(c,k*16,hy-1,11,13.5,'#d8bfa6',null);
-  for(const k of[-1,1]){eye(c,k*16,hy-1,8.5,11,{iris:'#5b3524',pupil:.7});curve(c,`M${k*7} ${hy-13}L${k*25} ${hy-16}`,null,INK,4)}
+  for(const k of[-1,1]){eye(c,k*16,hy-1,8.5,11,{iris:'#5b3524',pupil:.7,lid:blinks(t)?.96:0,fur:'#d8bfa6'});curve(c,`M${k*7} ${hy-13}L${k*25} ${hy-16}`,null,INK,4)}
   curve(c,`M-37 ${hy-15}Q0 ${hy-34} 37 ${hy-15}L35 ${hy-25}Q0 ${hy-44} -35 ${hy-25}Z`,'#7d55c7');curve(c,`M-31 ${hy-23}Q0 ${hy-37} 31 ${hy-23}`,null,'#c9b1f2',2.5);
   for(const k of[-1,1])el(c,k*8,hy+16,10,8,pale,null);rr(c,-6,hy+19,12,11,2,'#fff',INK,2.4);curve(c,`M0 ${hy+19}V${hy+29}M-10 ${hy+19}Q0 ${hy+23} 10 ${hy+19}`,null,INK,2.4);poly(c,[[-6,hy+9],[6,hy+9],[0,hy+15]],'#e98a96',INK,2.2);
   curve(c,`M-24 ${hy+29}Q0 ${hy+76} 24 ${hy+29}`,null,'#7d55c7',4);c.save();c.translate(0,hy+59);el(c,0,0,10,9,'#ffc933');rr(c,4,-9,16,8,2,'#ffc933');el(c,0,1,3.4,3.4,INK,null);c.restore()}},
@@ -102,7 +102,7 @@ function person(c,t,o){c.save();c.scale(o.h,o.h);const hy=-150+wave(t,2.2,1.2),l
   if(o.arms==='point'){onHip(-1);c.save();c.translate(76,-87);c.rotate(.05);curve(c,'M-7-8C-1-10 5-8 8-7L22-6C27-5 27 0 22 0L11 0C13 2 12 5 9 5C10 8 7 10 4 9C2 11-3 10-7 7Z',o.skin,INK,2.8);curve(c,'M11 0H4M9 5L3 4.5M-2-8C2-6 6-5 7-2C5 0 1-1-2-3',null,INK,2);c.restore()}
   // Head
   for(const k of[-1,1])el(c,k*41,hy+7,7,9,o.skin);el(c,0,hy+3,41,38,o.skin);for(const k of[-1,1])el(c,k*26,hy+17,8,5,'#f2807a66',null);
-  for(const k of[-1,1])eye(c,k*15,hy+4,8,11,{pupil:.62,look:o.brow?.2:0});
+  for(const k of[-1,1])eye(c,k*15,hy+4,8,11,{pupil:.62,look:o.brow?.2:0,lid:blinks(t)?.96:0,fur:o.skin});
   if(o.brow){curve(c,`M-25 ${hy-9}Q-15 ${hy-11} -7 ${hy-6}`,null,'#a5742b',4.5);curve(c,`M7 ${hy-13}Q16 ${hy-23} 26 ${hy-14}`,null,'#a5742b',4.5);if(o.talk)el(c,1,hy+25,7,2+o.talk*6,'#7a2b3c',INK,2.6);else curve(c,`M-8 ${hy+25}Q3 ${hy+21} 11 ${hy+25}`,null,INK,3)}
   else{for(const k of[-1,1])curve(c,`M${k*8} ${hy-13}Q${k*16} ${hy-19} ${k*24} ${hy-12}`,null,o.hair,4);curve(c,`M-17 ${hy+18}Q0 ${hy+44} 17 ${hy+18}Z`,'#7a2b3c');rr(c,-11,hy+18.5,9,6,1,'#fff',null);rr(c,3,hy+18.5,9,6,1,'#fff',null);for(const[x,y]of[[-29,12],[-23,9],[23,9],[29,12],[-26,15],[26,15]])el(c,x,hy+y,1.5,1.5,'#a8633f',null)}
   curve(c,`M-3 ${hy+14}q3 3 6 0`,null,shade(o.skin,-.3),2.6);
@@ -122,7 +122,7 @@ function grandpa(c,t){const hy=-165+wave(t,2,1.1),blue='#3f78b8',dk=shade('#3f78
   // Short white hair at the sides, a broad jaw, rosy cheeks
   for(const k of[-1,1]){el(c,k*34,hy-7,7,11,hair);el(c,k*37,hy+4,7.5,10,skin);curve(c,`M${k*39} ${hy}q${-k*5} 3 ${-k*2} 8`,null,shade(skin,-.25),2)}
   curve(c,`M-35 ${hy-10}C-36 ${hy+8} -36 ${hy+22} -25 ${hy+31}Q0 ${hy+43} 25 ${hy+31}C36 ${hy+22} 36 ${hy+8} 35 ${hy-10}C34 ${hy-52} -34 ${hy-52} -35 ${hy-10}Z`,skin);for(const k of[-1,1])el(c,k*22,hy+13,8.5,6,'#ee705f5c',null);
-  for(const k of[-1,1]){eye(c,k*13.5,hy+1,6.6,7.6,{pupil:.7,lid:.12,fur:skin});curve(c,`M${k*6} ${hy-10}Q${k*14} ${hy-14} ${k*23} ${hy-8}`,null,'#c9b59c',4.5);curve(c,`M${k*25} ${hy+3}l${k*5}-2m${-k*5} 5l${k*5} 1`,null,shade(skin,-.22),1.8)}
+  for(const k of[-1,1]){eye(c,k*13.5,hy+1,6.6,7.6,{pupil:.7,lid:blinks(t)?.96:.12,fur:skin});curve(c,`M${k*6} ${hy-10}Q${k*14} ${hy-14} ${k*23} ${hy-8}`,null,'#c9b59c',4.5);curve(c,`M${k*25} ${hy+3}l${k*5}-2m${-k*5} 5l${k*5} 1`,null,shade(skin,-.22),1.8)}
   curve(c,`M-3 ${hy+2}Q-9 ${hy+13} -5 ${hy+15}Q0 ${hy+18} 5 ${hy+15}Q9 ${hy+13} 3 ${hy+2}`,shade(skin,-.05),shade(skin,-.35),2.6);curve(c,`M-14 ${hy+22}Q0 ${hy+31} 14 ${hy+22}M-16 ${hy+20}l-2 3M16 ${hy+20}l2 3`,null,INK,3);curve(c,`M-5 ${hy+33}q5 3 10 0`,null,shade(skin,-.22),2.2);
   // Short white hair, combed over to one side
   curve(c,`M-38 ${hy-3}C-45 ${hy-34} -26 ${hy-53} 2 ${hy-53}C30 ${hy-53} 44 ${hy-32} 38 ${hy-3}Q35 ${hy-8} 34 ${hy-17}Q28 ${hy-27} 18 ${hy-31}Q-4 ${hy-27} -22 ${hy-33}Q-32 ${hy-27} -34 ${hy-16}Q-35 ${hy-8} -38 ${hy-3}Z`,hair);
@@ -150,7 +150,7 @@ function grandma(c,t){const hy=-163+wave(t,2,1.1),skin='#ffd2b4',hair='#dcb66f',
   // Short wavy hair behind a slim face
   curve(c,`M0 ${hy-38}C-34 ${hy-40} -44 ${hy-20} -39 ${hy-6}Q-49 ${hy+3} -41 ${hy+12}Q-48 ${hy+22} -36 ${hy+27}Q-30 ${hy+35} -20 ${hy+28}H20Q30 ${hy+35} 36 ${hy+27}Q48 ${hy+22} 41 ${hy+12}Q49 ${hy+3} 39 ${hy-6}C44 ${hy-20} 34 ${hy-40} 0 ${hy-38}Z`,hair);
   curve(c,`M-30 ${hy-8}C-31 ${hy+14} -20 ${hy+35} 0 ${hy+35}C20 ${hy+35} 31 ${hy+14} 30 ${hy-8}Q0 ${hy-46} -30 ${hy-8}Z`,skin);for(const k of[-1,1]){el(c,k*18,hy+14,6.5,4.2,'#f2807a59',null);curve(c,`M${k*15} ${hy+18}q${k*4} 4 ${k*2} 8`,null,shade(skin,-.2),1.8)}
-  for(const k of[-1,1]){eye(c,k*12.5,hy-1,6,7.2,{pupil:.68});curve(c,`M${k*3} ${hy-6}Q${k*13} ${hy-13} ${k*25} ${hy-9}Q${k*25} ${hy+9} ${k*13} ${hy+9}Q${k*3} ${hy+8} ${k*3} ${hy-6}Z`,'#ffffff30',INK,5);curve(c,`M${k*3} ${hy-6}Q${k*13} ${hy-13} ${k*25} ${hy-9}Q${k*25} ${hy+9} ${k*13} ${hy+9}Q${k*3} ${hy+8} ${k*3} ${hy-6}Z`,null,rim,2.6);curve(c,`M${k*7} ${hy-15}Q${k*14} ${hy-19} ${k*22} ${hy-15}`,null,shade(hair,-.3),3)}curve(c,`M-3 ${hy-3}Q0 ${hy-6} 3 ${hy-3}`,null,rim,3);
+  for(const k of[-1,1]){eye(c,k*12.5,hy-1,6,7.2,{pupil:.68,lid:blinks(t)?.96:0,fur:skin});curve(c,`M${k*3} ${hy-6}Q${k*13} ${hy-13} ${k*25} ${hy-9}Q${k*25} ${hy+9} ${k*13} ${hy+9}Q${k*3} ${hy+8} ${k*3} ${hy-6}Z`,'#ffffff30',INK,5);curve(c,`M${k*3} ${hy-6}Q${k*13} ${hy-13} ${k*25} ${hy-9}Q${k*25} ${hy+9} ${k*13} ${hy+9}Q${k*3} ${hy+8} ${k*3} ${hy-6}Z`,null,rim,2.6);curve(c,`M${k*7} ${hy-15}Q${k*14} ${hy-19} ${k*22} ${hy-15}`,null,shade(hair,-.3),3)}curve(c,`M-3 ${hy-3}Q0 ${hy-6} 3 ${hy-3}`,null,rim,3);
   curve(c,`M-1 ${hy+5}q5 6-1 8q-3 1-4-1`,null,shade(skin,-.3),2.4);curve(c,`M-11 ${hy+20}Q0 ${hy+31} 11 ${hy+20}Z`,'#8a3446',INK,2.6);
   // Loose waves over the forehead and temples
   curve(c,`M-34 ${hy-2}C-38 ${hy-38} 38 ${hy-38} 34 ${hy-2}Q28 ${hy-10} 25 ${hy-19}Q12 ${hy-14} 2 ${hy-23}Q-12 ${hy-13} -24 ${hy-18}Q-26 ${hy-8} -34 ${hy-2}Z`,hair);for(const k of[-1,1])curve(c,`M${k*36} ${hy+3}q${-k*4} 7 ${k} 12q${-k*5} 5-0 9`,null,shade(hair,-.22),2.4);
@@ -169,42 +169,65 @@ doll:['Caught by Poppy',(c,t)=>sitCat(c,polkadot({eye:{iris:'#b5e0a4',w:13,h:14,
 crawl:['In the dungeon',(c,t)=>{c.save();c.scale(1.7,1.7);drawCat(c,{t,walk:true});c.restore()}]};
 
 // ---------- Polkadot on his hind legs, for fights and heroic moments. His poses are below ----------
-function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',limb=(x0,y0,x1,y1,w,bend)=>{const mx=(x0+x1)/2+(y1-y0)*bend,my=(y0+y1)/2-(x1-x0)*bend;rope(c,`M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}`,fur,w)};
-  const leg=(x,a)=>{const fx=x+Math.sin(a)*32,fy=-31+Math.cos(a)*27;limb(x,-33,fx,fy,12,a>0?-.18:.12);el(c,fx+4,fy,10,6,dot)};
-  c.save();c.translate(0,-(p.bob||0));if(Math.abs(p.lean)>.6){c.translate(0,-44);c.rotate(p.lean*.92);c.translate(0,44)}
-  leg(-8,p.lB);
-  const small=Math.abs(p.lean)>.6?0:p.lean;c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
-  rope(c,`M-15 -34C-46 -20 -56 -52 ${-46} ${-78+p.tail}`,fur,15);
+// Besides the angles below, a pose can have: uF, uB = how far a foot is lifted, tw = how far the tail swings round, head = how far the head tilts, turn = 1 to 0 while he spins, shut = eyes closed, fade = how strong the arc is
+function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',big=Math.abs(p.lean)>.6,limb=(x0,y0,x1,y1,w,bend)=>{const mx=(x0+x1)/2+(y1-y0)*bend,my=(y0+y1)/2-(x1-x0)*bend;rope(c,`M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}`,fur,w)};
+  const leg=(x,a,up=0)=>{const fx=x+Math.sin(a)*32,fy=-31+Math.cos(a)*27-up;limb(x,-33,fx,fy,12,(a>0?-.18:.12)-Math.min(.5,up*.03));el(c,fx+4,fy,10,6,dot)};
+  c.save();
+  // The wind of a pounce or a slide lies flat, whichever way he leans
+  if(p.arc===4){c.save();c.globalAlpha*=p.fade??1;for(const[x,y]of p.lean<0?[[-52,-62],[-66,-42],[-56,-22]]:[[-62,-84],[-74,-60],[-60,-36]])curve(c,`M${x} ${y}h-32`,null,'#fffffff0',5);c.restore()}
+  c.translate(0,-(p.bob||0));if(p.turn!==undefined)c.scale(Math.max(.5,p.turn),1);if(big){c.translate(0,-44);c.rotate(p.lean*.92);c.translate(0,44)}
+  leg(-8,p.lB,p.uB);
+  const small=big?0:p.lean;c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
+  // A long-haired tail: thick, with a shaggy end
+  c.save();c.translate(-14,-34);c.rotate(p.tw||0);const ty=-44+p.tail;tufts(c,[[-31,ty+13,-11,-9],[-34,ty+27,-13,-3],[-24,ty+3,-3,-14],[-20,-8,-9,8]],fur);rope(c,`M0 0C-32 14 -42 -18 -32 ${ty}`,fur,17);curve(c,`M-41 ${ty+2}Q-41 ${ty-9} -28 ${ty-19}Q-22 ${ty-8} -23 ${ty+2}`,fur);el(c,-32,ty+3,7.5,8,fur,null);c.restore();
   const paw=([a,l],x,y)=>[x+Math.cos(a)*l,y+Math.sin(a)*l],hold=(q,x)=>{const[px,py]=paw(q,x,-70);limb(x,-70,px,py,10,.22);el(c,px,py,8,7.5,dot);return[px,py]};
   hold(p.aB,-3);
+  // Shaggy fur down his back
+  tufts(c,[[-20,-58,-9,8],[-22,-42,-9,8]],fur);
   curve(c,'M-13-88C-28-66-30-34-14-26Q0-19 16-26C30-36 26-68 14-88Z',fur);poly(c,[[1,-86],[20,-82],[23,-66],[17,-69],[14,-54],[8,-62],[2,-58]],dot,INK,2.4);
-  c.restore();leg(9,p.lF);c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
-  c.save();if(Math.abs(p.lean)>.6){c.translate(8,-92);c.rotate(-p.lean*.75);c.translate(-8,92)}catHead(c,9,-106,{hurt:p.hurt,happy:p.happy},p.tail);c.restore();
+  c.restore();leg(9,p.lF,p.uF);c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
+  c.save();c.translate(8,-92);c.rotate((big?-p.lean*.75:0)+(p.head||0));c.translate(-8,92);catHead(c,9,-106,{hurt:p.hurt,happy:p.happy,shut:p.shut},p.tail);c.restore();
   if(p.net!==undefined){const[px,py]=paw(p.aF,8,-70);c.save();c.translate(px,py);c.rotate(p.net);
     // Like a real butterfly net: the hoop lies in line with the pole and opens towards the swing, so it comes down over a mouse. The bag trails behind
     curve(c,'M55-3C50-34 66-54 84-52C102-50 112-26 107-3Q81-14 55-3Z','#ffffff66',INK,2);for(const q of['M60-8L93-49','M76-10L105-36','M59-32L78-10','M68-48L97-9','M88-51L107-20'])curve(c,q,null,'#ffffffcc',1.6);
     curve(c,'M-22 0H56',null,INK,9);curve(c,'M-22 0H56',null,'#c98d4c',5);el(c,81,0,26,8,null,INK,8);el(c,81,0,26,8,null,'#ffc933',4);c.restore()}
-  const[hx,hy]=hold(p.aF,8);c.restore();
-  if(p.arc){const s=(d)=>{curve(c,d,null,'#ffffffe6',7);curve(c,d,null,'#ffe07a',3)};
-    if(p.arc===1){s('M52-104Q92-78 66-46');s('M42-98Q76-76 55-52')}if(p.arc===2){s('M34-20Q110-50 62-132');s('M30-34Q88-60 50-120')}if(p.arc===3){s('M30-86Q92-62 62-14');s('M26-74Q74-56 52-20')}if(p.arc===5){el(c,0,-48,84,24,null,'#ffffffe6',7);el(c,0,-48,84,24,null,'#ffe07a',3)}if(p.arc===4)for(const y of[-4,12,28])curve(c,`M-46 ${y}H-80`,null,'#ffffffb0',4)}
+  hold(p.aF,8);c.restore();
+  if(p.arc){c.globalAlpha*=p.fade??1;const s=(d)=>{curve(c,d,null,'#ffffffe6',7);curve(c,d,null,'#ffe07a',3)};
+    if(p.arc===1){s('M52-104Q92-78 66-46');s('M42-98Q76-76 55-52')}if(p.arc===2){s('M34-20Q110-50 62-132');s('M30-34Q88-60 50-120')}if(p.arc===3){s('M30-86Q92-62 62-14');s('M26-74Q74-56 52-20')}if(p.arc===5){c.scale(1/Math.max(.5,p.turn??1),1);el(c,0,-48,84,24,null,'#ffffffe6',7);el(c,0,-48,84,24,null,'#ffe07a',3)}}
   c.restore()}
 
 // ---------- Polkadot on his hind legs ----------
 // Arm angles: 0 points ahead, negative is up. Leg angles: 0 is straight down, positive is ahead
-function poseOf(c,t){const q=(a,b)=>Math.max(0,Math.min(1,(c.f-a)/(b-a))),w=Math.sin(c.f*.34),b={lean:0,bob:wave(t,5,1.4),aF:[-.75,27],aB:[-.35,25],lF:.32,lB:-.32,tail:wave(t,3,6)};
+// A foot on the floor goes back exactly as fast as he goes forward, so it doesn't slide. The other one is lifted and swings ahead
+const stepFoot=(s,q,far,high,bob)=>{const a=Math.asin(s*far/32);return[a,-31+Math.cos(a)*27-(bob-4)+Math.max(0,q)*high]};
+function stanceOf(c,t){const q=(a,b)=>Math.max(0,Math.min(1,(c.f-a)/(b-a))),mix=(a,b,k)=>a+(b-a)*k,b={lean:0,bob:wave(t,5,1.4),aF:[-.18+wave(t,2.5,.06),29],aB:[.2+wave(t,2.5,.06),27],lF:.32,lB:-.32,uF:0,uB:0,tail:wave(t,3,6),tw:wave(t,1.7,.07),head:wave(t,1.25,.035)};
+  // How fast he goes up or down, from 1 to -1. The Dev page counts in halves
+  const v=Math.max(-1,Math.min(1,c.y===undefined?(c.vy||0)*2:c.vy/9.6));
   switch(c.st){
-  case'walk':if(c.run){const r=Math.sin(c.f*.55);return{...b,lean:.42,bob:Math.abs(r)*6,lF:r*1.15,lB:-r*1.15,aF:[.6-r*1.1,27],aB:[.6+r*1.1,27],tail:18}}return{...b,lean:.12,bob:Math.abs(Math.sin(c.f*.34))*3,lF:w*.75,lB:-w*.75,aF:[.5-w*.7,25],aB:[.5+w*.7,25]};
-  case'swipe1':return{...b,lean:.22,aF:[-.1,c.f<4?14:44],aB:[.3,22],lF:.6,lB:-.55,arc:c.f>=4&&c.f<10?1:0};
-  case'swipe2':return{...b,lean:.32,aB:[-.05,c.f<4?14:48],aF:[.5,22],lF:.5,lB:-.65,arc:c.f>=4&&c.f<10?1:0};
-  case'swipe3':{const k=q(5,11);return{...b,lean:.3-.45*k,bob:k*9,aF:[1.1-2.4*k,45],aB:[1.2-2.2*k,38],lF:.7,lB:-.4,arc:c.f>=6&&c.f<15?2:0}}
-  case'slide':return{...b,lean:-.95,lF:1.5,lB:.9,aF:[-2.2,28],aB:[-2.6,28],arc:c.f<22?4:0,tail:8,bob:-12};
-  case'leap':return c.vy>0?{...b,lean:.5,lF:-.3,lB:-.8,aF:[-1.3,42],aB:[-1,40],tail:14}:{...b,lean:.2,lF:1,lB:.5,aF:[-.2,40],aB:[-2.6,34],tail:-20};
-  case'spin':return{...b,lean:.1,bob:8,lF:.5,lB:-.5,aF:[0,44],aB:[Math.PI,44],arc:c.f<22?5:0,flip:Math.floor(c.f/4)%2,tail:-10};
-  case'jump':return{...b,lean:.08,lF:.9,lB:.35,aF:[-1.3,27],aB:[-1.7,27],tail:-18};
-  case'air':return{...b,lean:.35,lF:1.1,lB:.5,aF:[.45,46],aB:[-1.9,24],arc:c.f<14?3:0,tail:-14};
-  case'pounce':return{...b,lean:1.15*Math.min(1,c.f/5)*(1-q(25,30)),lF:-.5,lB:-.9,aF:[-1.35,44],aB:[-1.05,42],arc:c.f>5&&c.f<24?4:0,tail:10};
-  case'net':{const k=q(6,14);return{...b,lean:-.18+.45*k,lF:.65,lB:-.5,net:-2.3+2.75*k*k,aF:[-1.5+1.7*k,32],aB:[-1.5+1.7*k,38]}}
-  case'hurt':return{...b,lean:-.35,hurt:1,aF:[-1.1,30],aB:[-2,28],lF:.6,lB:.1};
-  case'down':return{...b,lean:-1.5*Math.min(1,c.f/16),hurt:1,aF:[-1,26],aB:[-2,26],lF:.3,lB:-.1,bob:-9*Math.min(1,c.f/16)};
-  case'win':return{...b,happy:1,bob:Math.abs(wave(t,6,9)),aF:[-1.1,34],aB:[-2.05,34]}}
-  return b}
+  case'walk':{const run=c.run,a=c.f*(run?.55:.34),s=Math.sin(a),o=Math.cos(a),bob=run?Math.abs(s)*8:Math.abs(o)*3.4,fly=run?Math.abs(s)**3*7:0,[lF,uF]=stepFoot(s,o,run?27:17,run?15:9,bob),[lB,uB]=stepFoot(-s,-o,run?27:17,run?15:9,bob);
+    const foot={lF,lB,uF:uF+fly,uB:uB+fly};if(run)return{...b,...foot,lean:.42,bob,aF:[1.1+s*1.2,28],aB:[1.1-s*1.2,28],tail:16-Math.abs(s)*7,tw:-.5+o*.1,head:-.2};
+    return{...b,...foot,lean:.1,bob,aF:[1.05+s*.8,26],aB:[1.05-s*.8,26],tail:o*3,tw:s*.09,head:-.04}}
+  // He pulls the paw back, it is all the way out when it hits, and then it falls
+  case'swipe1':{const w=q(0,2.5)*(1-q(2.5,4)),k=q(2.5,4),e=q(8,15);return{...b,lean:mix(-.14*w+.3*k,.1,e),bob:-3*w,aF:c.f<4?[mix(2.2,-.1,k),mix(22,48,k)]:[mix(-.1,.95,e),mix(48,29,e)],aB:[mix(.4,1.9,k*(1-e)),24],lF:mix(.35,.7,k),lB:-.5,arc:c.f>=3.5&&c.f<11?1:0,fade:1-q(7,11),tw:.3*w-.35*k*(1-e),head:-.1*k}}
+  case'swipe2':{const w=q(0,2.5)*(1-q(2.5,4)),k=q(2.5,4),e=q(8,15);return{...b,lean:mix(.05+.37*k,.12,e),bob:-3*w,aB:c.f<4?[mix(1.9,-.08,k),mix(22,60,k)]:[mix(-.08,.8,e),mix(60,29,e)],aF:[mix(.6,2.1,k*(1-e)),25],lF:mix(.5,.75,k),lB:mix(-.4,-.7,k),arc:c.f>=3.5&&c.f<11?1:0,fade:1-q(7,11),tw:.2*w-.4*k*(1-e),head:-.14*k}}
+  // From down by his feet to high over his head, with a hop
+  case'swipe3':{const w=q(0,4)*(1-q(4,6)),k=q(4.5,9),e=q(15,24),hop=Math.sin(q(5,18)*Math.PI);return{...b,lean:mix(.38*w-.2*k,0,e),bob:hop*13-6*w,aF:[mix(1.75-2.55*k,-.2,e),mix(38+14*k,29,e)],aB:[mix(1.7-2.2*k,.2,e),mix(30+18*k,27,e)],lF:mix(.55,.15,hop),lB:mix(-.45,-.5,hop),uF:hop*7,arc:c.f>=6&&c.f<16?2:0,fade:1-q(10,16),tw:.35*w-.5*k*(1-e),tail:-10*k*(1-e),head:-.1*k*(1-e)}}
+  // On his back, feet first
+  case'slide':{const e=q(21,30);return{...b,lean:mix(-1.05,-.1,e),lF:mix(1.72,.6,e),lB:mix(1.12,-.2,e),uB:6*(1-e),aF:[mix(2.7,0,e),29],aB:[mix(-2.5,.2,e),32],arc:c.f<20?4:0,fade:1-q(12,20),tail:8,tw:mix(.75,0,e),bob:mix(-17,0,e),head:.12}}
+  // Stretched out on the way up, curled up at the top, and both paws come down with him
+  case'leap':{const u=Math.max(0,v),d=q(0,3)*Math.max(0,-v-.45)/.55;return{...b,lean:mix(.2,.56,u)+.2*d,lF:mix(1.05,-.35,u)-.4*d,lB:mix(.55,-.85,u)-.2*d,aF:[mix(-.85,-.68,u)+1.25*d,50],aB:[mix(-2.45,-.95,u)+2.4*d,46],tail:mix(-18,14,u),tw:mix(.25,-.5,u),head:-.12}}
+  case'spin':{const a=c.f*.42,e=q(21,28);return{...b,lean:.08,bob:9*Math.sin(q(0,24)*Math.PI),lF:.5,lB:-.45,aF:[mix(0,-.18,e),mix(44,29,e)],aB:[mix(Math.PI,.2,e),mix(44,27,e)],arc:c.f<22?5:0,fade:1-q(14,22),turn:c.f<22?Math.abs(Math.cos(a)):1,flip:c.f<22&&Math.cos(a)<0,tail:-10,tw:-.35*(1-e)}}
+  case'jump':{const u=Math.abs(v);return{...b,lean:.04+.1*v,lF:mix(1.15,v>0?.1:.55,u),lB:mix(.45,v>0?-.35:-.1,u),uF:(1-u)*8,uB:(1-u)*8,aF:[mix(-.55,.15,Math.max(0,v)),35],aB:[mix(-2.6,-2.9,Math.max(0,v)),34],tail:mix(-6,v>0?18:-24,u),tw:-.3*v,head:-.1*v}}
+  case'air':{const k=q(1,5),e=q(12,22);return{...b,lean:mix(.02,.4,k)-.2*e,lF:1.1,lB:.5,uB:6,aF:[mix(-.6,.72,k),mix(44,50,k)-14*e],aB:[mix(-2.3,2.5,k*.2),30],arc:c.f>=2&&c.f<13?3:0,fade:1-q(8,13),tail:-16,tw:.25*k,head:-.1}}
+  case'pounce':{const e=q(24,30),d=q(13,24);return{...b,lean:mix(1.15*q(-1,5),.1,e),lF:mix(-.55,.75,d),lB:mix(-.95,.15,d),aF:[mix(-.72+.45*d,.1,e),mix(50,29,e)],aB:[mix(-.95+.35*d,.3,e),mix(50,27,e)],arc:c.f>4&&c.f<24?4:0,fade:1-q(16,24),tail:mix(14,-8,d),tw:mix(-.55,.2,d),bob:-5*Math.sin(e*Math.PI)}}
+  // The net goes up and back, comes down over the mouse, and bounces once
+  case'net':{const w=q(0,5),k=q(6,12),z=k*k*(3-2*k),e=c.f>12?Math.sin((c.f-12)*.7)*Math.exp(-(c.f-12)*.3):0;return{...b,lean:-.2*w+.5*z,bob:-4*w*(1-k),lF:mix(.4,.75,z),lB:-.5,net:mix(-1.7-.65*w,.2-e*.14,z),aF:[mix(-2.45,.12,z),mix(38,40,z)],aB:[mix(-2.2,.3,z),mix(36,46,z)],tail:-10*w+14*z,tw:.2*w-.5*z,head:-.12*z}}
+  case'hurt':{const k=1-q(6,18),z=wave(c.f,1.1,.05)*k;return{...b,lean:-.4*k+z,hurt:1,bob:5*Math.sin(q(0,9)*Math.PI),aF:[mix(.1,-.3,k),mix(29,40,k)],aB:[mix(.3,-2.75,k),mix(27,36,k)],lF:mix(.32,.85,k),lB:mix(-.32,.15,k),uF:8*k,tail:-16*k,tw:.35*k,head:-.12*k}}
+  // Flat on his back, paws in the air, after one small bounce
+  case'down':{const k=q(0,14),z=k*k,h=Math.sin(q(14,22)*Math.PI)*5;return{...b,lean:-1.62*z,hurt:1,aF:[mix(-.3,.5,z)+wave(t,3,.05)*z,mix(38,28,z)],aB:[mix(-2.6,.05,z),27],lF:mix(.3,.45,z),lB:mix(-.1,-.05,z),uF:4*z,bob:-13*z+h,tail:mix(-10,6,z),tw:mix(.3,.75,z),head:-.05*z}}
+  case'win':{const s=wave(t,6),k=Math.abs(s);return{...b,happy:1,lean:s*.07,bob:k*10-3*(1-k)**3,aF:[-.72-k*.12,42+k*6],aB:[-2.45+k*.12,40+k*6],lF:.3+k*.25,lB:-.3-k*.2,uF:k*4,uB:k*4,tail:-8*k,tw:s*.22,head:s*.09}}}
+  return{...b,shut:blinks(t)}}
+// The game asks for the same cat again and again, so one pose can flow into the next. A copy of him shares his list of hits
+const dotWas=new WeakMap();
+function poseOf(c,t){const P=stanceOf(c,t),was=dotWas.get(c)||c.hit&&dotWas.get(c.hit)||{};dotWas.set(c,was);if(c.hit)dotWas.set(c.hit,was);const net=P.net,turn=P.turn;settle(was,c.st+(c.run?'r':''),t,P,MOVES_FAST.has(c.st)?34:19,0);if(net!==undefined)P.net=net;if(turn!==undefined)P.turn=turn;return P}
+const MOVES_FAST=new Set(['swipe1','swipe2','swipe3','air','hurt','spin','net']);

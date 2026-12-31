@@ -13,8 +13,8 @@ export function play(seed,{skill=.6,net=true,max=60*480,level='coop',view=960,de
     const hen=g.hen&&!g.hen.eat&&!g.hen.happy&&g.hen.f>25&&Math.abs(g.hen.z-c.z)<36;
     // The other two bosses: keep out of the way of a paw or a chisel, and go for the flashlight or a stuck Carpenter
     const b=g.boss,bell=b?.bells?.find(q=>q.roll?Math.sign(q.roll)===Math.sign(c.x-q.x)&&Math.abs(q.x-c.x)<200&&Math.abs(q.z-c.z)<34:q.f<G.FLY&&Math.abs(q.tx-c.x)<80&&Math.abs(q.z-c.z)<36),danger=b&&(bell?bell:b.k==='royal'&&g.love===1&&['wind','charge'].includes(b.st)&&Math.abs(b.z-c.z)<36?b:b.paw&&!b.paw.down&&Math.abs(b.paw.x-c.x)<90&&Math.abs(b.paw.z-c.z)<44?b.paw:b.st==='wind'&&Math.abs(b.z-c.z)<40&&Math.abs(b.x-c.x)<190?b:null),goal=b&&(b.lamp?.st==='on'&&b.st==='lurk'?b.lamp:b.st==='stuck'?b:null);
-    // hint: {avoid:{x,z}} is something to step away from, {hit:{x,z}} something to swipe, {go:{x,z}} somewhere to be, and {jump:1} jumps
-    const hint=g.L.hint?.(g)||{};if(hint.jump&&r()<skill+.2)I.jump=1;
+    // hint: {avoid:{x,z}} is something to step away from, {hit:{x,z}} something to swipe, {go:{x,z}} somewhere to be, {jump:1} jumps, and {net:1} presses the net button
+    const hint=g.L.hint?.(g)||{};if(hint.jump&&r()<skill+.2)I.jump=1;if(hint.net&&r()<skill*.05)I.net=1;
     if(hint.avoid&&(g.wave+Math.floor(g.t/90))%10<skill*10+1)go(c.x+(Math.sign(c.x-hint.avoid.x)||1)*(hint.avoid.side?40:0),hint.avoid.z>deep/2?0:deep);
     else if(hint.go&&!threat)go(hint.go.x,hint.go.z);
     else if(hint.hit&&!threat){const q=hint.hit,n=Math.abs(q.x-c.x)<84&&Math.abs(q.z-c.z)<20;if(!n||Math.sign(q.x-c.x)!==c.face)go(q.x,q.z);else if(g.t%9===0)I.swipe=1}

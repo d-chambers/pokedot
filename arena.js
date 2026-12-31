@@ -55,7 +55,7 @@ const LV=(q=>SCENES[q]?q:'coop')(new URLSearchParams(location.search).get('level
 const small=()=>cv.clientWidth<620,scale=()=>cv.clientWidth/VIEW;
 function drawThink(c,t){const k=G.think,q=still.matches?1:Math.min(1,k.f/9+(k.page?.6:0));c.fillStyle='#2b1d3388';c.fillRect(0,TOP,VIEW,EDGE-TOP);const[x,y]=at(G.cat.x,G.cat.z),cxx=Math.max(270,Math.min(x+190,VIEW-255-150/scale()));
   // Dot stays bright under the bubble
-  const s=near(G.cat.z);c.save();c.translate(x,y);c.scale(s*G.cat.face,s);drawFighter(c,poseOf({...G.cat,st:'idle'},t));c.restore();
+  const s=near(G.cat.z);c.save();c.translate(x,y);c.scale(s*G.cat.face,s);{const k={...G.cat,st:'idle'},p=poseOf(k,t);if(scene.hero)scene.hero(c,k,t,p,G);else drawFighter(c,p)}c.restore();
   c.save();c.translate(cxx,TOP+146);c.scale(q*.88,q*.88);const talk=scene.talks[k.n],page=talk[k.page];if(page.who){for(const[g,col]of[[5,INK],[0,'#fffdf6']]){c.fillStyle=col;c.beginPath();c.roundRect(-270-g,-136-g,540+g*2,272+g*2,34);c.fill()}c.save();c.beginPath();c.roundRect(-268,-134,536,268,32);c.clip()}else{thoughtCloud(c);c.save()}page.art(c,t);c.restore();
   for(let i=0;i<talk.length;i++)el(c,-18+i*18,124,5,5,i===k.page?'#ffc933':'#d8cdbd',INK,2);c.restore();
   if(page.who)return;const hx=x+46*Math.sign(cxx-x),hy=y-112;for(const[u,r]of[[0,6],[.45,10],[.95,14]])el(c,hx+(cxx-hx)*u*.35,hy+(TOP+262-hy)*u,r,r*.85,'#fffdf6',INK,4)}
@@ -106,7 +106,7 @@ ouch:e=>{pop(e,'MROW!','#ff9fb8');shakeT=10;beep(620,170,.24,'sawtooth',.06)},
 dizzy:e=>{beep(900,500,.3,'sine',.05);if(!G.caught.length)tell(`It is dizzy! ${touchy?'Tap the net':'Press L'} to scoop it up.`,600)},
 flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed&&!FOES[e.s]?.no){G.shooed=1;tell('Bugs just run away. Dot only catches rodents.',360)}},nobug:e=>{pop(e,FOES[e.s]?.no||'No bugs!','#c4ecf2');beep(200,150,.12,'square',.04)},
 early:e=>{pop(e,'Not dizzy yet!','#c4ecf2');beep(200,150,.12,'square',.04)},
-caught:e=>{pop(e,'GOTCHA!','#b5e0a4',1);burst(e,10,'#b5e0a4',{star:1});[520,660,880].forEach((f,i)=>beep(f,f,.1,'square',.05,i*.08));if(G.caught.length===1)tell(G.foes.some(f=>f.st!=='caught')?'Got one!':'Got one! Now head right.',300)},
+caught:e=>{pop(e,'GOTCHA!','#b5e0a4',1);burst(e,10,'#b5e0a4',{star:1});[520,660,880].forEach((f,i)=>beep(f,f,.1,'square',.05,i*.08));if(G.caught.length===1)tell(G.boss||G.foes.some(f=>f.st!=='caught')?'Got one!':'Got one! Now head right.',300)},
 woke:e=>{pop(e,'It woke up!','#ffc933');if(!G.caught.length)tell('Too slow! Bop it again, then use the net.',400);beep(300,700,.15,'square',.04)},
 milk:e=>{pop(e,'+'+e.n,'#b5e0a4');beep(440,880,.25,'sine',.07)},
 wave:e=>tell(scene.tips(touchy)[e.n],520),
@@ -147,7 +147,7 @@ const goFull=()=>{const d=document.documentElement;if(touchy&&d.requestFullscree
 const onEnd=matchMedia('(orientation:portrait) and (max-width:620px)');onEnd.addEventListener('change',()=>{if(onEnd.matches&&touchy&&mode==='play'&&!G.over)pause()});
 $('turn').addEventListener('click',goFull);
 speakers();function setMute(){flipSound();if(mute)hush();if(speaker)speaker.gain.value=mute?0:1}
-function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);size();const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];
+function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);size();const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:scene.lost?[...scene.lost(G),'Try again']:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];
   // After a win the way home comes first, through the scene that follows this level if there is one. At the start there is only Play
   const won=mode==='won',home=$('home');home.hidden=mode==='title';home.textContent=won&&scene.after?'Go on':'Home';home.setAttribute('href',won&&scene.after?'scene.html?'+scene.after:'index.html?home');home.classList.toggle('main',won);$('go').classList.toggle('main',!won);if(won)$('go').before(home);else $('go').after(home);(won?home:$('go')).focus({preventScroll:true})}
 // From the Dev page a level can start at its last fight, and uses only the tools found this time

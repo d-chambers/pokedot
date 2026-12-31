@@ -29,7 +29,8 @@ const newBarks=()=>({t:0,at:-999,still:0,hello:0,low:0,seen:{},last:{}});
 function barkStep(B,G,level,ev,busy,rand){B.t++;const c=G.cat;B.still=c.st==='idle'&&Math.abs(c.vx)<.2&&!G.think?B.still+1:0;if(c.hp>50)B.low=0;if(B.t<=60||G.think||G.over||c.hp<=0||busy)return null;
   const want=[];if(!B.hello)want.push(B.again?'again':level);if(c.hp<=WORN&&!B.low)want.push('low');
   for(const f of G.foes)if(BARKS[f.k]&&!B.seen[f.k]&&f.st==='come'&&f.x>G.cam+50&&f.x<G.cam+VIEW-50)want.push(f.k);
-  for(const e of ev)if(BARKS[e.k]&&(e.k!=='crate'||level==='shop')&&rand()<(OFTEN[e.k]??1))want.push(e.k);
+  // The remarks about bugs are not for ducks and other animals that are no bugs (no, see fight.js)
+  for(const e of ev)if(BARKS[e.k]&&!(['flee','nobug'].includes(e.k)&&e.s&&FOES[e.s]?.no)&&(e.k!=='crate'||level==='shop')&&rand()<(OFTEN[e.k]??1))want.push(e.k);
   if(B.still>600)want.push('idle');
   const k=want.find(k=>FIRST.includes(k))||want[0];if(!k||B.t-B.at<(k===level||FIRST.includes(k)||!OFTEN[k]&&G.foes.some(f=>f.k===k)?SOON:GAP))return null;
   if(k===level||k==='again')B.hello=1;if(k==='low')B.low=1;if(k==='idle')B.still=-600;B.seen[k]=1;B.at=B.t;

@@ -13,7 +13,7 @@ charge:t=>{const s=hopStep(t,15,24,17);return{x:4,y:5+s.bob,lean:.5,head:-.26,f:
 // Scrapes the floor with one foot before he runs
 paw:t=>{const s=wave(t,9);return{x:-6,y:7,lean:.32,head:-.22,f:[43,-50],b:[-26,-48],F:[20,0],B:[-22+s*9,-Math.max(0,s)*5],ear:.16}},
 wind:t=>({x:-7,y:4,lean:-.2,head:.16,f:[37,-116+wave(t,14,1.5)],b:[-50,-60],F:[25,-6],B:[-19,0],ear:-.12,up:1}),
-hit:()=>({x:9,y:5,lean:.32,head:-.14,f:[70,-66],b:[-36,-62],F:[29,0],B:[-25,-3],ear:-.35}),
+hit:()=>({x:9,y:5,lean:.32,head:-.14,f:[94,-66],b:[-36,-62],F:[29,0],B:[-25,-3],ear:-.35}),
 // Out of breath, with his hands on his knees
 puff:t=>{const b=wave(t,5.4);return{x:-8,y:6+b*1.5,lean:.44+b*.035,head:.1+b*.05,f:[27,-31],b:[-5,-30],F:[20,0],B:[-18,0],ear:.2+b*.07}},
 hurt:t=>({x:-8,y:2,lean:-.32,head:-.2,f:[38,-104+wave(t,17,4)],b:[-54,-88-wave(t,17,4)],F:[25,-5],B:[-15,0],ear:-.3}),

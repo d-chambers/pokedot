@@ -1,4 +1,4 @@
-// The cooks in Grandma's Pantry, for a level that is not built yet. They are rodents, so they can all be caught. dev.html shows them.
+// The cooks in Grandma's Pantry, see rules-pantry.js. They are rodents, so they can all be caught. dev.html shows them.
 // They stand up like the bosses, see upright() in bosses.js
 "use strict";
 // ---------- What they hold. The hand is at 0,0 ----------
@@ -28,12 +28,13 @@ pin:cookFrom('mouse',{item:TOOLS.pin,hat:paperHat,high:2,tail:thinTail('#efe2d6'
 pan:cookFrom('mouse',{fur:'#d8c3a5',item:TOOLS.pan,hat:kerchief('#4f9bb5'),tail:thinTail('#efe2d6'),over:apron('#fff4dc','#4f9bb5','stripes'),dropped:c=>at0(c,-66,-7,0,.8,TOOLS.pan)}),
 knife:cookFrom('rat',{w:27,sn:9,item:TOOLS.knife,hat:kerchief('#e0435e'),tail:thinTail('#c9bccb'),over:apron('#fff','#8e9bab','stripes'),dropped:c=>at0(c,-66,-6,0,.8,TOOLS.knife)}),
 pot:cookFrom('molerat',{w:28,sn:7,item:TOOLS.ladle,hat:potHat,high:2.2,es:5.5,ear:()=>{},tail:thinTail('#f6cfc5'),over:apron('#9ccf8a','#4f8a45'),dropped:c=>at0(c,-66,-6,0,.8,TOOLS.ladle)}),
-roll:cookFrom('hamster',{w:29,r:25,hat:paperHat,high:2,ear:(c,x,y,k)=>{el(c,x,y+3,10*k,10*k,'#e9a55a');el(c,x+1,y+4,5*k,5*k,'#f2a9a6',null)},over:apron('#fff','#e0432f','dots')})};
+roll:cookFrom('hamster',{w:29,r:25,hat:paperHat,high:2,ear:(c,x,y,k)=>{el(c,x,y+3,10*k,10*k,'#e9a55a');el(c,x+1,y+4,5*k,5*k,'#f2a9a6',null)},over:apron('#fff','#e0432f','dots'),pose:{wind:{x:-10,aF:1.35,aB:1.25,len:1,lenB:1.1,lean:-.2},hit:{x:12,aF:1.5,aB:1.3,len:1.3,lenB:1.4,lean:.38}}})};
 const cook=k=>(c,st,t)=>upright(c,COOKS[k],st,t);
 // The hamster: push = running behind the food, hit = has let go of it, and it rolls on by itself
-const roller=(c,st,t,food='tomato')=>{const push=st==='walk'||st==='push',go=still.matches?0:t;upright(c,COOKS.roll,push?'push':st,t);
+const roller=(c,st,t,food='tomato')=>{const push=st==='walk'||st==='push',go=still.matches?0:t;const P=upright(c,COOKS.roll,push?'push':st,t);
   if(st==='end'){splat(c,64,-8,1);return}if(st==='hurt'){splat(c,8,-104,.8);return}
-  const x=st==='hit'?96+(go*1.1%1)*40:st==='wind'?44:66,a=push?go*5:st==='hit'?go*9:0;shade0k(c,x);at0(c,x,-28,a,1,FOODS[food])};
+  // He pulls it back first. Once he has let go it rolls out of the picture
+  const k=st!=='hit'?0:P.age>=9?go*1.1%1:Math.min(1,P.age/.55),{x}=glide(c,'food'+food,st==='hit'?'hit':st,t,{x:st==='hit'?52:st==='wind'?44:66},10,.3),X=x+k*120,a=push?go*5:(X-66)/28;if(k>=1)return;c.save();c.globalAlpha*=Math.min(1,(1-k)*4);shade0k(c,X);at0(c,X,-28,a,1,FOODS[food]);c.restore()};
 const shade0k=(c,x)=>el(c,x,1,26,5,'#2b1d3322',null);
 // [name for links, what it is called, what it does, how it is drawn, its poses]
 const KITCHEN=[

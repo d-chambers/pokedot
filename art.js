@@ -11,6 +11,24 @@ function curve(c,d,fill,line,w){const p=new Path2D(d);if(fill){c.fillStyle=fill;
 function rr(c,x,y,w,h,r,fill,line,lw){c.beginPath();c.roundRect(x,y,w,h,r);fs(c,fill,line,lw)}
 const rope=(c,d,col,w)=>{curve(c,d,null,INK,w+5);curve(c,d,null,col,w)};
 
+// ---------- Nothing jumps ----------
+// Most animals have one drawing for each pose. When the pose changes, whatever is different fades away in a moment instead of jumping.
+// P = numbers, and lists of numbers, that say where everything is. was = an object that remembers this animal from one picture to the next. age = how many seconds it has had this pose, or 9 if nobody knows
+const blinks=t=>!still.matches&&(t%3.7<.12||t%8.3<.12);
+function settle(was,name,t,P,rate=11,spring=.7){P.age=9;if(still.matches||!was)return P;const flat={};for(const k in P)if(k!=='age'){if(typeof P[k]==='number')flat[k]=P[k];else if(Array.isArray(P[k])&&typeof P[k][0]==='number')P[k].forEach((v,i)=>flat[k+' '+i]=v)}
+  if(!was.now||!(t>=was.at)||t-was.at>.4){was.off=null;was.from=-1}else if(was.name!==name){was.off={};for(const k in flat)was.off[k]=(was.now[k]??flat[k])-flat[k];was.from=was.at}
+  if(was.from>=0){const k=t-was.from;P.age=k;if(was.off){const m=Math.exp(-rate*k)*(Math.cos(rate*spring*k)+spring*Math.sin(rate*spring*k));for(const q in flat)flat[q]+=(was.off[q]||0)*m;if(k>1.2)was.off=null}}
+  for(const q in flat){const[k,i]=q.split(' ');if(i===undefined)P[k]=flat[q];else P[k][i]=flat[q]}
+  was.now=flat;was.at=t;was.name=name;return P}
+// The same for somebody who is drawn without such an object: finds out who it is by where it was a moment ago, on this canvas. So there can be two of a kind
+const SEEN=new WeakMap();
+function glide(c,who,name,t,P,rate,spring){const m=still.matches?null:c.getTransform?.();if(!m)return settle(null,name,t,P);let all=SEEN.get(c);if(!all)SEEN.set(c,all=[]);
+  const size=Math.hypot(m.a,m.b)||1;let was=null,low=150;for(const q of all){const dt=t-q.at;if(q.who!==who||!(dt>0)||dt>.4)continue;const d=Math.hypot(m.e-q.x,m.f-q.y)/size+Math.abs(dt-q.dt)*400;if(d<low){low=d;was=q}}
+  if(was)was.dt=t-was.at;else{if(all.length>30)all.splice(0,all.length,...all.filter(q=>Math.abs(t-q.at)<1).slice(-30));all.push(was={who,dt:1/60})}
+  was.x=m.e;was.y=m.f;return settle(was,name,t,P,rate,spring)}
+// How strong something is that only shows right after a pose begins: 1, and gone after d seconds
+const flash=(age,d=.3)=>age>=9?1:Math.max(0,1-age/d);
+
 // ---------- Hats, worn at the top of the head ----------
 const HATS={
 straw:c=>{el(c,0,0,21,6,'#e9c25c');curve(c,'M-11-1C-10-16 10-16 11-1Z','#f5d67c');curve(c,'M-11-3C-4 0 4 0 11-3',null,'#d9415d',4)},
@@ -25,8 +43,8 @@ crown:c=>{poly(c,[[-14,2],[-17,-15],[-7,-7],[0,-19],[7,-7],[17,-15],[14,2]],'#ff
 // ---------- Rodents ----------
 // o: t = time, walk = legs moving, sleep, dizzy, guard, hat, hurt
 function drawRodent(c,s,o={}){
-  const L=SPECIES[s].look,{w,h}=L,t=o.t||0,line=INK,step=o.walk?wave(t,14,5):0,breathe=wave(t,o.sleep?1.6:3,o.sleep?1.1:.7),leg=o.sleep||o.guard?2:6,by=-h-leg+2-breathe*.5,dark=shade(L.c,-.22),sw=wave(t,2.4,5);
-  c.save();if(o.walk)c.translate(0,-Math.abs(wave(t,14,2.5)));
+  const L=SPECIES[s].look,{w,h}=L,t=o.t||0,line=INK,go=still.matches?0:t*17,step=o.walk?wave(t,17,8):0,hop=o.walk?Math.abs(wave(t,17,3)):0,breathe=wave(t,o.sleep?1.6:3,o.sleep?1.1:.7),leg=o.sleep||o.guard?2:6,by=-h-leg+2-breathe*.5-hop,dark=shade(L.c,-.22),sw=o.walk?wave(t,8.5,7):wave(t,2.4,5);
+  c.save();if(o.walk){c.translate(0,by);c.rotate(wave(t,17,.05));c.translate(0,-by)}
   // Tail
   if(L.tail==='thin')rope(c,`M${-w*.8} ${by+h*.4}C${-w-22} ${by+h},${-w-20} ${by-14+sw},${-w-38} ${by-8+sw}`,L.b,4);
   if(L.tail==='tuft'){rope(c,`M${-w*.8} ${by+h*.4}C${-w-18} ${by+h},${-w-22} ${by-10+sw},${-w-36} ${by-20+sw}`,L.b,4);el(c,-w-38,by-23+sw,8,5,dark,line,3,.7)}
@@ -35,8 +53,8 @@ function drawRodent(c,s,o={}){
   if(L.tail==='paddle'){c.save();c.translate(-w+4,by+h*.7);c.rotate(-.12+wave(t,2.4,.1));el(c,-20,0,24,9,'#5b4038');for(let i=-34;i<-6;i+=8)curve(c,`M${i}-6L${i+5} 6`,null,'#3f2b2a',2);c.restore()}
   if(L.tail==='chip'){curve(c,`M-26 ${by+12}C-52 ${by+16} -58 ${by-22+sw} -44 ${by-42+sw}C-34 ${by-46+sw} -32 ${by-28+sw} -36 ${by-16+sw}C-38 ${by-4} -28 ${by} -20 ${by-2}Z`,L.c);curve(c,`M-32 ${by+8}C-46 ${by+4} -49 ${by-18+sw} -43 ${by-34+sw}`,null,'#4a2f28',4)}
   if(L.tail==='long')rope(c,`M-34 ${by+16}C-54 ${by+28} -62 ${by+16+sw} -84 ${by+20+sw}`,'#2f2628',6);
-  // Legs
-  if(!o.sleep){for(const[x,k]of[[-w*.55,1],[w*.42,-1]])el(c,x+step*k,-3,8,5,L.tail==='thin'||L.teeth?L.b:dark);}
+  // Legs. A foot on the floor goes back, and the other one is lifted and swings ahead
+  if(!o.sleep){const foot=L.tail==='thin'||L.teeth?L.b:dark;for(const[x,k]of[[-w*.55,1],[w*.42,-1]]){const X=x+step*k,Y=-3-(o.walk?Math.max(0,Math.cos(go)*k)*7:0);if(o.walk)rope(c,`M${x} ${by+h*.55}L${X-2} ${Y-3}`,foot,5);el(c,X,Y,8,5,foot)}}
   // Quills stand behind the body
   if(L.quills)for(let i=0;i<13;i++){const a=Math.PI*(1.02+i*.062),q=(o.guard?1.25:1)*(i%2?1.42:1.6);const x=-6+Math.cos(a)*w*.8,y=by+Math.sin(a)*h*.7,X=-10+Math.cos(a-.1)*w*q,Y=by+2+Math.sin(a-.1)*h*q;poly(c,[[x-4,y+3],[X,Y],[x+5,y-1]],i%2?'#efe3cf':'#3b2d38',line,2)}
   el(c,0,by,w,h+breathe,L.c);
@@ -56,7 +74,7 @@ function drawRodent(c,s,o={}){
   el(c,hx+r+sn-1,hy+r*.22,3.6,3.2,s==='molerat'?'#d9717c':INK,null);
   for(const k of[-3,3])curve(c,`M${hx+r*.7} ${hy+r*.38}l${sn+13} ${k*1.4}`,null,'#2b1d3388',1.3);
   const ex=hx+r*.36,ey=hy-r*.14,e=4.6*(L.eye||1);
-  if(o.sleep)curve(c,`M${ex-5} ${ey}q5 5 10 0`,null,INK,2.6);else if(o.dizzy)curve(c,`M${ex-5} ${ey-5}l10 10m0-10l-10 10`,null,INK,3);else{el(c,ex,ey,e,e*1.15,INK,null);el(c,ex+e*.3,ey-e*.4,e*.36,e*.36,'#fff',null)}
+  if(o.sleep||!o.dizzy&&!o.walk&&blinks(t))curve(c,`M${ex-5} ${ey}q5 5 10 0`,null,INK,2.6);else if(o.dizzy)curve(c,`M${ex-5} ${ey-5}l10 10m0-10l-10 10`,null,INK,3);else{el(c,ex,ey,e,e*1.15,INK,null);el(c,ex+e*.3,ey-e*.4,e*.36,e*.36,'#fff',null)}
   if(o.boss&&!o.sleep&&!o.dizzy)curve(c,`M${ex-8} ${ey-10}L${ex+7} ${ey-5}`,null,INK,4);
   const hat=o.hat||(o.boss?'crown':'');if(hat){c.save();c.translate(hx-r*.05,hy-r*.85);c.scale(r/18,r/18);HATS[hat](c);c.restore()}
   if(o.dizzy)for(let i=0;i<3;i++){const a=t*3+i*TAU/3;star(c,hx+Math.cos(a)*r*1.3,hy-r*1.35+Math.sin(a)*5,5,'#ffc233')}
@@ -71,9 +89,9 @@ function catHead(c,hx,hy,o={},sw=0){const fur='#3a3145',dot='#fff8ea';
   for(const[x,y]of[[-25,4],[-22,12],[25,5]])poly(c,[[hx+x,hy+y-5],[hx+x*1.36,hy+y+3],[hx+x*.9,hy+y+6]],fur);
   el(c,hx,hy,25,21.5,fur);
   c.save();c.beginPath();c.ellipse(hx,hy,23.5,20,0,0,TAU);c.clip();el(c,hx+4,hy+19,7,4,dot,null);c.restore();
-  const eye=x=>{if(o.happy||o.hurt){curve(c,o.happy?`M${x-5} ${hy}q5-8 10 0`:`M${x-4} ${hy-5}l8 5l-8 5`,null,INK,3);return}el(c,x,hy-1,6,o.crouch?4.5:7,'#b5e0a4',INK,2.4);el(c,x+.8,hy-1,3.9,o.crouch?3.6:5.4,INK,null);el(c,x+2.3,hy-3.3,1.7,1.7,'#fff',null)};eye(hx-7);eye(hx+12);
+  const eye=x=>{if(o.happy||o.hurt||o.shut){curve(c,o.shut&&!o.hurt&&!o.happy?`M${x-5} ${hy}q5 4 10 0`:o.happy?`M${x-5} ${hy}q5-8 10 0`:`M${x-4} ${hy-5}l8 5l-8 5`,null,INK,3);return}el(c,x,hy-1,6,o.crouch?4.5:7,'#b5e0a4',INK,2.4);el(c,x+.8,hy-1,3.9,o.crouch?3.6:5.4,INK,null);el(c,x+2.3,hy-3.3,1.7,1.7,'#fff',null)};eye(hx-7);eye(hx+12);
   poly(c,[[hx+1,hy+7],[hx+7,hy+7],[hx+4,hy+10.5]],'#75647f',INK,1.5);curve(c,`M${hx+4} ${hy+11}q-4 5-8 2m8-2q4 5 8 2`,null,dot,2);
-  for(const[a,b]of[[-12,-28],[18,34]])for(const k of[-2,3])curve(c,`M${hx+a} ${hy+8+k*.6}L${hx+b} ${hy+7+k*1.8}`,null,'#fff',1.4);
+  for(const[a,m,b]of[[-11,-26,-39],[18,31,45]])for(const k of[-4,0,4])curve(c,`M${hx+a} ${hy+8+k*.5}Q${hx+m} ${hy+5+k} ${hx+b} ${hy+7+k*2.2-Math.abs(sw)*.1}`,null,'#fff',1.7);for(const k of[-1,1])curve(c,`M${hx+3+k*9} ${hy-9}Q${hx+3+k*12} ${hy-22} ${hx+3+k*19} ${hy-27}`,null,'#ffffffcc',1.4);
   curve(c,`M${hx-20} ${hy+15}Q${hx} ${hy+30} ${hx+17} ${hy+15}L${hx+15} ${hy+22}Q${hx-2} ${hy+34} ${hx-19} ${hy+23}Z`,'#d9415d');curve(c,`M${hx-17} ${hy+21}l-13 ${11+sw*.4}l13 1l5-9Z`,'#d9415d');}
 
 // ---------- Polkadot: a black long-haired cat with a white bib, white paws and a red scarf ----------
