@@ -9,7 +9,7 @@ function readNotes(){let t;try{t=localStorage.getItem(NOTES_AT)}catch{return}let
 let notesLost=false;const keepAll=()=>{try{localStorage.setItem(NOTES_AT,JSON.stringify(jotted));notesLost=false}catch{notesLost=true}};
 readNotes();const keepNote=(id,text)=>{readNotes();if(text.trim())jotted.notes[id]={text,commit:COMMIT};else delete jotted.notes[id];keepAll()};
 // what = the thing the notes are about, like level:coop or scene:playdough
-const noteBox=(what,name)=>`<textarea rows="1" data-note="${what}" placeholder="Notes" aria-label="Notes: ${name.replace(/"/g,'')}">${(jotted.notes[what]?.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>`;
+const noteBox=(what,name)=>withMic(`<textarea rows="1" data-note="${what}" placeholder="Notes" aria-label="Notes: ${name.replace(/"/g,'')}">${(jotted.notes[what]?.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>`,'Notes: '+name);
 // A scene is {id,n,lines:[{k,who,s}]}. Its changed script is kept whole, and forgotten once it is the same as the game's again
 const plain=a=>a.map(({k,who,s})=>({k,who,s})),sameScript=(a,b)=>JSON.stringify(plain(a))===JSON.stringify(plain(b));
 const scriptOf=s=>jotted.scripts[s.id]?.lines||s.lines,wasOf=s=>jotted.scripts[s.id]?.was||s.lines,isEdited=s=>!sameScript(scriptOf(s),wasOf(s))&&!sameScript(scriptOf(s),s.lines);
