@@ -182,7 +182,7 @@ function goose(c,st,t){const brown='#8f7a66',pale='#d9c9b2',blk='#2f2a35',end=st
 // ---------- 9. The mouse chef ----------
 const ladle=c=>{rr(c,-24,-3,58,6,3,'#c98d4c');el(c,45,0,14,10,'#c98d4c');el(c,46,-1,8.5,5.5,'#e6b67a',null)};
 const toque=(c,r)=>at0(c,-1,-r*.8,-.08,1.45,c=>{curve(c,'M-14-9C-30-12-29-33-14-31C-10-44 10-44 14-31C29-33 30-12 14-9Z','#fff',INK,2.2);for(const x of[-6,5])curve(c,`M${x}-13V-23`,null,'#cfc8d8',2);curve(c,'M-15-11V2Q0 6 15 2V-11Q0-7-15-11Z','#fff',INK,2.2)});
-const CHEF={fur:'#c9a386',belly:'#fff',w:25,r:24,sn:6,item:ladle,hat:toque,high:2.7,sleeve:'#ffffff',tail:thinTail('#eab3a8'),eye:{lid:.2},muzzle:'#f3e0cf',
+const CHEF={fur:'#c9a386',belly:'#fff',w:25,r:24,sn:6,item:ladle,hat:toque,high:2.7,sleeve:'#ffffff',tail:thinTail('#eab3a8'),eye:{lid:.34,fur:'#cda3dd'},muzzle:'#f3e0cf',
   ear:(c,x,y,k)=>{el(c,x*1.35,y-4,19*k,21*k,'#c9a386');el(c,x*1.35+1,y-3,12*k,14*k,'#f2a9a6',null)},
   // A white jacket with two rows of buttons, and an apron
   wear:(c,w,sh)=>{c.fillStyle='#fff';c.fillRect(-60,sh-20,120,90);curve(c,`M4 ${sh}V-10`,null,'#cfc8d8',2);for(const x of[-3,12])for(let y=sh+14;y<sh+32;y+=9)el(c,x,y,2.3,2.3,'#4a3b57',null)},
@@ -289,7 +289,7 @@ const BOSSES=[
 {n:'The owl',at:'6. The She Shed',d:'Silent, patient and wide awake. Cannot be captured.',bg:'#9fb0cf',p:big(owl,1.16),rows:[['',owl,.6,POSES({walk:'Fly',hit:'Swoop'}),20]]},
 {n:'The stuck squirrel',at:'7. The bird feeders',d:'Ate so many seeds that he is wedged in the feeder. Still will not share.',bg:'#a9d6ea',p:big(feeder,.96),rows:[['',feeder,.62,POSES({walk:'Wiggle',wind:'Cheeks full',hit:'Seed spray'})]]},
 {n:'The goose',at:'8. The duck pond',d:'The meanest goose in the park, and proud of it.',bg:'#a5d3b4',p:big(goose,1.12,-4),rows:[['',goose,.57,POSES({hit:'Honk and bite'}),48]]},
-{n:'The mouse chef',at:'9. Grandma’s Pantry',d:'Runs the pantry from the top of a cookie jar, and calls in more mice.',bg:'#cdbcf0',p:big(mouseChef,.93),rows:[['',mouseChef,.65,POSES({idle:'On the cookie jar',walk:'Hop down',hit:'Calls more mice'})]]},
+{n:'The mouse chef',at:'9. Grandma’s Pantry',d:'Runs the pantry from the top of her cookie jar, and calls in more mice.',bg:'#cdbcf0',p:big(mouseChef,.93),rows:[['',mouseChef,.65,POSES({idle:'On her cookie jar',walk:'Hop down',hit:'Calls more mice'})]]},
 {n:'The Venus flytrap',at:'10. Poppy’s Garden Shed',d:'A giant, hungry plant in a cracked pot. Somebody has put a bonnet on it.',bg:'#f3c6a5',p:big(flytrap,.9,-4),rows:[['',flytrap,.56,POSES({walk:'Pot hop',wind:'Opens wide',hit:'Chomp',end:'Wilted'}),42]]},
 {n:'Poppy',avoid:1,at:'10. Poppy’s Garden Shed',d:'Like Bessie, there is no beating her. Just stay out of her way.',bg:'#f7b7bd',p:(c,t)=>CAST.poppy.draw(c,t),rows:[['',poppyRun,.78,POSES({walk:'Chase',wind:'Spots you',hit:'Grab',hurt:'You got away',end:'Caught you'})]]},
 {n:'The capybara',at:'11. Grandpa’s basement',d:'The largest rodent of all, and the calmest. Maybe it attacks by sitting down.',bg:'#c9b2a0',p:big(capybara,.98,-16),rows:[['',capybara,.56,POSES({wind:'Hop',hit:'Sits on you',hurt:'Barely hurt',end:'Worn out'}),6]]},
