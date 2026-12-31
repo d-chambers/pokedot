@@ -29,7 +29,7 @@ function keep(lost){if(!DEV&&!kept().done.length)return;const w=TOWN.pack(S);if(
 const put=(id,n)=>{const e=$(id).querySelector('b');if(e.textContent!==String(n)){const up=e.textContent!==''&&+e.textContent<n;e.textContent=n;if(up){$(id).classList.remove('up');void $(id).offsetWidth;$(id).classList.add('up')}}};
 function hud(){const night=S.phase==='night',real=TOWN.real(S);document.body.classList.toggle('night',night);put('food',S.food-Math.round(showFood));$('food').classList.toggle('low',S.food<1);$('books').hidden=!TOWN.one(S,'school');put('books',S.books);put('folk',S.folk.filter(p=>p.h>=0).length);
   $('hammer').hidden=!TOWN.shelf(S).length;$('moon').classList.toggle('glow',real&&!lines.length&&$('shelf').hidden);$('moon').querySelector('small').hidden=real;$('out').classList.toggle('glow',!night&&!real&&!S.party&&S.nights>0)}
-function shelfNow(){const e=$('shelf');if(e.hidden)return;e.innerHTML=TOWN.shelf(S).map(k=>{const full=TOWN.left(S,k)<1;return`<button data-k="${k}" class="${TOWN.can(S,k)?'':'no'}" aria-label="${{house:'House',lamp:'Lamp',flowers:'Flowers',spring:'Bedspring',caps:'Hubcaps',hose:'Leaky hose',horn:'Record player'}[k]}"><img class="pic" alt="" src="${LOOK.card(k)}"><span>${full?'Full':`<img alt="food" src="${LOOK.badge('food')}">${TOWN.price(S,k)}`}</span></button>`}).join('')}
+function shelfNow(){const e=$('shelf');if(e.hidden)return;e.innerHTML=TOWN.shelf(S).map(k=>{const full=TOWN.left(S,k)<1;return`<button data-k="${k}" class="${TOWN.can(S,k)?'':'no'}" aria-label="${{house:'House',lamp:'Lamp',flowers:'Flowers',spring:'Bedspring',caps:'Hubcaps',hose:'Leaky hose',horn:'Record player',statue:'Statue of Dot'}[k]}"><img class="pic" alt="" src="${LOOK.card(k)}"><span>${full?'Full':`<img alt="food" src="${LOOK.badge('food')}">${TOWN.price(S,k)}`}</span></button>`}).join('')}
 const openShelf=v=>{$('shelf').hidden=!v;setTimeout(()=>$('shelf').classList.toggle('wide',$('shelf').scrollWidth>$('shelf').clientWidth+2));$('hammer').setAttribute('aria-expanded',v);shelfNow();if(v){$('say').hidden=true;lines=[];sayTill=0}};
 // ---------- Things that fly off ----------
 const fx=(k,x,y,d,more)=>{o.fx.push({k,x,y,d,t:now,s:1,...more});if(o.fx.length>60)o.fx.shift()},word=(p,s,col,z)=>fx('word',p.x,p.y,1.1,{s,col,z});
@@ -37,6 +37,7 @@ const OOH=['Ooh!','Whoa.','I can do that!','Again!'],TRY=['Oof.','Almost!','Did 
 const ON={
 leap:()=>{snd('leap');buzz(8)},notyet:p=>{fx('tap',p.x,p.y,.35,{col:'#ffb3c8'});S.dot.no=.3;snd('no')},ready:c=>{fx('tap',c.x,c.y,.4,{col:'#a8ef74'});snd('ooh')},
 pow:(c,n)=>{fx('ring',c.x,c.y,.5,{r:TOWN.LAND});fx('puff',c.x,c.y,.45);if(n){fx('pow',c.x,c.y,.7,{n});snd('pow');buzz([18,26,18]);stop=still.matches?0:.07;o.shake=still.matches?0:3+Math.min(5,n)}else snd('miss')},
+again:c=>{word(c,'Again!','#a8ef74',26);setTimeout(()=>snd('ooh'),90)},wool:c=>{fx('puff',c.x,c.y,.35,{s:.6});snd('drop');const h=TOWN.one(S,'hen');if(h&&TOWN.far(h,c)<110){h.bawk=1;word(h,'Bawk!');snd('cluck')}once('wool')},
 ooh:p=>{word(p,pick(OOH));p.cheer=.8;snd('ooh')},aha:p=>{fx('ears',p.x,p.y,.7);p.cheer=.6;snd('ooh')},
 learned:p=>{fx('ears',p.x,p.y,1.1);p.cheer=2.2;p.fresh=2.6;snd('learned');word(p,p.l>=TOWN.BEST?'Like Dot!':TOWN.trickOf(p.k).w+'!','#ffe07a',23);keep()},
 flop:p=>{word(p,pick(TRY));fx('puff',p.x,p.y,.4,{s:.6});snd('flop')},trick:p=>{fx(p.k==='beaver'?'slam':p.k==='guinea'?'ring':'puff',p.x,p.y,p.k==='beaver'||p.k==='guinea'?.6:.35,{s:.6,r:155});snd(p.k==='guinea'?'squeak':'trick')},
@@ -47,15 +48,16 @@ wonback:f=>{const h=TOWN.one(S,'school');if(h)fx('home',f.x,f.y,.8,{i:'book',X:h
 grab:(p,f)=>{snd('grab');buzz([30,40,30])},taken:(p,f)=>{tell(`That ${{spider:'spider',big:'giant spider'}[f.k]||'bug'} has ${TOWN.nameOf(p.n)}!`,'bad',99);snd('grab');buzz([60,40,60]);slow=still.matches?0:1.3;o.thief=now},
 saved:p=>{tell(`${TOWN.nameOf(p.n)} is safe!`,'good');p.cheer=2;p.fresh=2.4;fx('ears',p.x,p.y,1);snd('saved');slow=0},
 lost:p=>{tell(`${TOWN.nameOf(p.n)} was carried off.`,'bad',5);snd('lost');keep([p.k])},homeagain:p=>{tell(`Only practice. ${TOWN.nameOf(p.n)} walks home.`,'',4);p.cheer=1},gotaway:f=>{fx('word',L-20,f.y,.9,{s:f.has==='book'?'Hey!':'Mine!',z:16})},
-honk:b=>{b.honk=1.4;fx('word',b.x,b.y,1.2,{s:'HONK!',z:26,col:'#ffe07a'});snd('honk')},chew:t=>{fx('puff',t.x,t.y,.3,{s:.4});snd('hit')},broke:t=>{fx('puff',t.x,t.y,.6);snd('miss')},egg:h=>{h.bawk=1;word(h,'Bawk!');snd('egg')},
+honk:b=>{b.honk=1.4;fx('word',b.x,b.y,1.2,{s:'HONK!',z:26,col:'#ffe07a'});snd('honk')},chew:t=>{fx('puff',t.x,t.y,.3,{s:.4});snd('hit')},broke:t=>{fx('puff',t.x,t.y,.6);snd('miss')},egg:h=>{once('egg');h.bawk=1;word(h,'Bawk!');snd('egg')},
 boing:(t,n,hard)=>{fx('slam',t.x,t.y,.5);fx('word',t.x,t.y,.9,{s:'BOING!',z:hard?30:21,col:'#ffe07a'});snd('boing');buzz(24);if(hard&&!still.matches){o.shake=5;stop=.05}},song:t=>{for(let i=0;i<9;i++)fx('notes',t.x,t.y,1.1,{t:now+i*.5});snd('song')},ladle:t=>{word(t,'BONK!');snd('ladle')},light:()=>{tell('Almost morning!');snd('cluck')},home:p=>{p.fresh=3;p.cheer=1.2},dawn:morning};
 // ---------- Night and morning ----------
 function night(){if(S.phase==='night')return;cancel();wake();openShelf(false);say();S.ev=[];const at=S.folk.map(p=>[p.x,p.y]);TOWN.nightfall(S);S.folk.forEach((p,i)=>{if(p.h>=0){[p.x,p.y]=at[i];p.st='back'}});LOOK.forget();teach=!S.nights&&once('townWatch')?1:0;tell(S.practice?'Practice. Nothing can be lost.':'','',4);snd('dusk');hud()}
 // Everything is saved before anything is said
 function morning(s){keep();snd('dawn');o.thief=0;hold=null;o.held=null;const self=s.town+s.junk;for(const p of S.folk)if(s.learned.includes(p.n))p.fresh=5;
   if(s.pay){const h=TOWN.one(S,'heap');showFood=s.pay;for(let i=0;i<Math.min(12,s.pay);i++)fx('home',30+i*22,20,.8,{t:now+1.2+i*.08,i:'food',X:h.x,Y:h.y})}
-  const own=`The town threw out ${self} of ${s.total} without you.`,k=s.lost.length?'townLost':s.saved&&once('townSaved')?'townSaved':s.wonBack&&once('townWonBack')?'townWonBack':!S.told.includes('townCopy')&&S.folk.some(p=>p.l)&&once('townCopy')?'townCopy':s.learned.length&&once('townLearned')?'townLearned':s.books<0||s.books>0&&once('townStolen')?s.books>0?'townStolen':'':self>=s.total*.8&&once('townSelf')?'townSelf':'';
-  if(s.lost.length)tell(`${TOWN.nameOf(S.gone.at(-1).n)} was carried off. The town will not forget.`,'',7);else tell(s.practice?'Good practice.':own+(s.first?' A new best!':''),s.first?'good':'',6);if(k)say(k);keep();hud()}
+  // Somebody is praised, not a number
+  const who=S.folk.filter(p=>s.learned.includes(p.n)),best=who.find(p=>p.l>=TOWN.BEST),own=best?`${TOWN.nameOf(best.n)} pounces just like Dot!`:who.length>1?`${who.length} rodents can pounce now!`:who.length?`${TOWN.nameOf(who[0].n)} can pounce now!`:s.saved?'Everybody came home safely!':s.first?`The town threw out ${self} bugs. A new best!`:self?`The town threw out ${self} bug${self>1?'s':''}!`:'Good morning!',k=s.lost.length?'townLost':s.books>2?'townStolen':s.saved&&once('townSaved')?'townSaved':s.wonBack&&once('townWonBack')?'townWonBack':!S.told.includes('townCopy')&&S.folk.some(p=>p.l)&&once('townCopy')?'townCopy':s.learned.length&&once('townLearned')?'townLearned':s.books<0||s.books>0&&once('townStolen')?s.books>0?'townStolen':'':self>=s.total*.8&&once('townSelf')?'townSelf':'';
+  if(s.lost.length)tell(`${TOWN.nameOf(S.gone.at(-1).n)} was carried off. The town will not forget.`,'',7);else tell(s.practice&&!who.length?'Good practice.':own,who.length||s.first||s.saved?'good':'',6);if(k)say(k);keep();hud()}
 // ---------- Fingers ----------
 const Z=()=>LOOK.V.z,near=(x,y,X,Y,up,r)=>{const[a,b]=LOOK.at(x,y);return Math.hypot(a-X,(b-up*Z()-Y))<Math.max(r*Z(),22)};
 const palAt=(X,Y)=>S.folk.filter(p=>p.h>=0&&p.st!=='taken').map(p=>{const[a,b]=LOOK.at(p.x,p.y);return[Math.hypot(a-X,b-18*Z()-Y),p]}).filter(q=>q[0]<Math.max(26*Z(),24)).sort((a,b)=>a[0]-b[0])[0]?.[1];
@@ -83,20 +85,23 @@ function up(){$('shelf').classList.remove('faint');const h=hold,q=o.held;hold=nu
   const nest=TOWN.one(S,'nest');if(over){const p=TOWN.moveIn(S,q.p||null,over,q.k);if(p){over.pop=.35;snd('yes');buzz(14);o.named=p;o.namedTill=now+3.2;const w=LOOK.from(h.X,h.Y);if(q.p){p.x=Math.max(10,Math.min(L-60,w[0]));p.y=Math.max(14,Math.min(D-10,w[1]))}else fx('ears',p.x=over.x+20,p.y=Math.min(D-12,over.y+44),.8);once('drag');tell(`${TOWN.nameOf(p.n)} moves in. ${TOWN.trickOf(p.k).w} at night.`,'good',4);keep()}}
   else if(q.p){if(nest&&near(nest.x,nest.y,h.X,h.Y,14,60)){TOWN.toBed(S,q.p);snd('drop');keep();return}const w=LOOK.from(h.X,h.Y),p=q.p;p.x=Math.max(10,Math.min(L-60,w[0]));p.y=Math.max(14,Math.min(D-10,w[1]));
     // Put down next to a place, somebody goes to work there
-    const job=S.things.filter(t=>['heap','school','gym','shop','kitchen','den','pond','flowers','tower'].includes(t.k)&&TOWN.far(t,p)<T[t.k].r+46).sort((a,b)=>TOWN.far(a,p)-TOWN.far(b,p))[0];p.go={x:p.x,y:p.y,t:job?14:3,at:job?.k};p.st='walk';p.cheer=.4;snd('drop')}else snd('no')}
+    const job=S.things.filter(t=>['heap','school','gym','shop','kitchen','den','pond','flowers','tower','statue'].includes(t.k)&&TOWN.far(t,p)<T[t.k].r+46).sort((a,b)=>TOWN.far(a,p)-TOWN.far(b,p))[0];p.go={x:p.x,y:p.y,t:job?14:3,at:job?.k};p.st='walk';p.cheer=.4;snd('drop')}else snd('no')}
 const dropped=t=>{t.pop=.35;fx('puff',t.x,t.y,.4);snd('drop');buzz([12,40,18]);keep();shelfNow();hud()},bought=t=>{dropped(t);setTimeout(()=>snd('yes'),120);openShelf(!$('shelf').hidden)};
 // A card that is only tapped builds the thing in a good free place
-function place(k){if(!TOWN.can(S,k)){snd('no');tell(TOWN.left(S,k)<1?'No more of those.':'Not enough food yet.');return}const at=TOWN.free(S,{k,id:0},...{house:[560,230],lamp:[600,230],flowers:[330,300],spring:[770,210],caps:[850,210],hose:[690,210],horn:[740,210]}[k]);const t=at&&TOWN.buy(S,k,...at);if(t)bought(t);else snd('no')}
+function place(k){if(!TOWN.can(S,k)){snd('no');tell(TOWN.left(S,k)<1?'No more of those.':'Not enough food yet.');return}const at=TOWN.free(S,{k,id:0},...{house:[560,230],lamp:[600,230],flowers:[330,300],spring:[770,210],caps:[850,210],hose:[690,210],horn:[740,210],statue:[450,120]}[k]);const t=at&&TOWN.buy(S,k,...at);if(t)bought(t);else snd('no')}
 const blink=w=>{if(w===o.eyes){o.eyes=-1;o.eyesBack=now+7;snd('squeak')}};
 function tapped({p,t,X,Y}){if(p){p.cheer=.8;snd('squeak');o.named=p;o.namedTill=now+4.5;tell(TOWN.habitOf(p.n),'',4.5);return}
   const lost=LOOK.portraitAt(S,X,Y);if(lost){tell(`${TOWN.nameOf(lost.n)}. ${TOWN.habitOf(lost.n)}`,'',5);snd('ooh');return}
   const d=LOOK.at(S.dot.x,S.dot.y);if(Math.hypot(d[0]-X,d[1]-26*Z()-Y)<34*Z()){o.nap=!o.nap;fx('word',S.dot.x,S.dot.y,1.2,{s:'Prrr.'});snd('purr');return}
   if(t){t.pop=.35;if(t.k==='hen'){t.bawk=1;word(t,'Bawk?');snd('cluck');return}if(t.k==='nest'){snd('squeak');const n=TOWN.asleep(S).reduce((a,e)=>a+e[1],0);tell(n?'Drag a sleeper onto a house.':'Everybody has moved out.');return}if(t.k==='goose'){t.honk=.8;snd('honk')}if(t.k==='house'){const w=TOWN.living(S,t);tell(w.length?w.map(p=>TOWN.nameOf(p.n)).join(', ')+' live here.':'Nobody lives here yet.');for(const p of w)p.cheer=.7;snd('squeak');return}if(t.k==='heap'){tell(`${S.food} food. Quests and nights bring more.`);snd('back');return}snd('drop');if(PLACE[t.k])say(PLACE[t.k]);return}
-  const w=windowAt(X,Y);if(w>=0){snd('ooh');return}const q=LOOK.from(X,Y);if(inFloor(X,Y))fx('tap',q[0],q[1],.4)}
+  const w=windowAt(X,Y);if(w>=0){snd('ooh');return}const q=LOOK.from(X,Y);if(inFloor(X,Y))TOWN.play(S,...q)}
 // ---------- What the ghost hand shows ----------
 function hint(){o.hint=null;if(hold)return;
-  if(S.phase==='night'){if(teach===2){const f=target();if(f)o.hint={at:LOOK.at(f.x-24,f.y)}}else if(!S.told.includes('thief')&&o.thief){const f=S.foes.find(f=>f.has==='pal');if(f)o.hint={at:LOOK.at(f.x-20,f.y)}}return}
-  const free=TOWN.all(S,'house').find(h=>TOWN.living(S,h).length<TOWN.BEDS);if(!S.told.includes('drag')&&S.nights>0&&free&&TOWN.asleep(S).length){const n=TOWN.one(S,'nest');o.hint={from:LOOK.at(n.x-30,n.y),to:LOOK.at(free.x,free.y)}}}
+  if(S.phase==='night'){if(teach===2){const f=target();if(f)o.hint={at:LOOK.at(f.x-24,f.y)}}else if(o.thief){const f=S.foes.find(f=>f.has==='pal');if(f)o.hint={at:LOOK.at(f.x-20,f.y)}}
+    // Bessie's egg, explained once
+    else if(S.egg&&!S.told.includes('egg')&&S.foes.some(f=>f.has)){const h=TOWN.one(S,'hen');o.hint={at:LOOK.at(h.x+20,h.y-10)};if(!o.eggTold){o.eggTold=1;tell('Tap Bessie!','good',5)}}return}
+  const free=TOWN.all(S,'house').find(h=>TOWN.living(S,h).length<TOWN.BEDS);if(!S.told.includes('drag')&&S.nights>0&&free&&TOWN.asleep(S).length){const n=TOWN.one(S,'nest');o.hint={from:LOOK.at(n.x-30,n.y),to:LOOK.at(free.x,free.y)}}
+  else if(!S.told.includes('wool')&&S.nights>0&&$('say').hidden&&$('shelf').hidden)o.hint={at:LOOK.at(560,250)}}
 // The first lesson: everything slows down once the ants are where the class can see them
 const target=()=>S.foes.filter(f=>f.st==='come'&&!f.enter).sort((a,b)=>a.x-b.x)[0];
 function lesson(){if(teach!==1)return;const f=target();if(f&&S.folk.some(p=>TOWN.far(p,f)<92)){teach=2;tell('Tap the ants!','good',99);say('townWatch')}}
@@ -105,7 +110,7 @@ function run(dt){now+=dt;if(slow>0)slow-=dt;if(stop>0){stop-=dt;dt=0}const game=
   lesson();const night=S.phase==='night',want=night?1:0;o.dark+=(want-o.dark)*Math.min(1,dt*3.2);if(Math.abs(want-o.dark)<.01)o.dark=want;o.clock=night?Math.min(1,S.nt/((S.plan.at(-1)?.t||30)+18)):o.clock;
   if(o.shake>0)o.shake=Math.max(0,o.shake-dt*26);if(showFood>0&&now>1)showFood=Math.max(0,showFood-dt*4);for(const p of S.folk){if(p.cheer>0)p.cheer-=dt;if(p.fresh>0)p.fresh-=dt;if(p.hello>0&&(p.hello-=dt)<=0&&S.phase==='day'){p.fresh=1.8;p.cheer=.8;snd('squeak')}}for(const t of S.things)for(const k of['pop','bong','honk','bawk'])if(t[k]>0)t[k]-=dt*(k==='bong'?2.4:1);
   if(o.named&&now>o.namedTill)o.named=null;if(o.aim&&(now>o.aimTill||S.phase!=='night'))o.aim=null;if(o.eyes<0&&now>o.eyesBack)o.eyes=Math.floor(Math.random()*LOOK.panes().length);if(sayTill&&now>sayTill)nextLine();if(tellTill&&now>tellTill){tell('');tellTill=0}
-  if(night&&!S.taken&&o.thief){o.thief=0;if(S.score.saved)once('thief')}o.fx=o.fx.filter(f=>now<f.t+f.d);o.busy=!!o.held;hint();music(dt);hud()}
+  if(night&&!S.taken&&o.thief){o.thief=0;if(S.score.saved)once('thief')}o.fx=o.fx.filter(f=>now<f.t+f.d);o.busy=!!o.held;o.plan=o.held?.b||!$('shelf').hidden;hint();music(dt);hud()}
 const paint=()=>LOOK.draw(cx,S,now,o);
 function size(){const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1),s=getComputedStyle(document.documentElement),q=k=>parseFloat(s.getPropertyValue('--s'+k))||0;cv.width=w*d;cv.height=h*d;LOOK.fit(w,h,d,{l:q('l'),r:q('r'),t:q('t'),b:q('b')});if(S)paint()}
 let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;run(dt);paint();requestAnimationFrame(frame)}

@@ -9,7 +9,7 @@ townCrawl:['Playdough','Mayor Playdough here! We have a school. The silverfish h
 townShop:['Carpenter','Need something built? Take the hammer. Measure twice, then ask me.','A calm, dry old carpenter rat.'],
 townRoyal:['Royal','Bro! The gym is open. Everybody here is about to hit way harder.','A cheerful meathead, loud and kind.'],
 townTed:['Cousin Buck','One more thing, neighbor! Hold that bedspring down, then let go.','Friendly and a bit lonely, showing off his favorite junk.'],
-townFeeders:['Chestnut','I’m out of the feeder! And from up here, I can see everybody coming.','A chubby squirrel, cheerful and proud of his new job as lookout.'],
+townFeeders:['Chestnut','I moved back in! From up here, I can see everybody coming.','A chubby squirrel, cheerful and proud of his new job as lookout.'],
 townSheshed:['Luna','I am up all night anyway. You have mail.','A wise old owl, soft and a little mysterious.'],
 townPantry:['The mouse chef','Whoever touches my cheese meets the ladle.','A small, fierce chef. She means it.'],
 townBasement:['Arlow','Dot made me a pond. I brought the duck. No rush, everybody.','Slow, warm and completely relaxed.'],
