@@ -1,8 +1,27 @@
 // Every line in the game that has a recording, and who says it. Only the Dev page uses this. The words come from the game's own files where they can
 "use strict";
-// The words of the recordings in voice.js, in the same order. The game has them in intro.js
-const INTRO_WORDS=['Polkadot! You have been staring at that thing all morning.','You are getting so fat and lazy. You need to find a job!','I’m turning the chicken coop into my art studio.','It’s full of mice. Go clear it out!','(Mice? How nice for you.)','(I love mice! So tasty!)',
-'(But I already have a job. I am a philosopher. I think deep thoughts, and you feed me.)','(All right. If Sisyphus can find meaning in tedious manual labor, maybe I can too.)','(But I doubt he had to do it before his nap.)','Most cats eat mice...','Yuck!','Thomas More said that first we make thieves, and then punish them.','We say rodents are thieves, and pests. But we haven’t given them any other path.','Millie thinks I need a job. Maybe that’s all they need, too.','Plus, a little education and society, and we could build a real Utopia!','But I will have to catch and teach them first.'];
+// The script of the opening: who, the words, and which recording of voice.js it is, if any. The game has them in intro.js
+const INTRO_SCRIPT=[
+['Polkadot','Mrow?'],
+['Millie','Polkadot! You have been staring at that thing all morning.',0],
+['Millie','You are getting so fat and lazy. You need to find a job!',1],
+['Polkadot','Mrow?!'],
+['Polkadot','(But I already have a job. I am a philosopher. I think deep thoughts, and you feed me.)',6],
+['Millie','I’m turning the chicken coop into my art studio.',2],
+['Millie','It’s full of mice. Go clear it out!',3],
+['Ivy','Purrrrr...'],
+['Ivy','(Mice? How nice for you.)',4],
+['Ivy','(I love mice! So tasty!)',5],
+['Polkadot','Mrow.'],
+['Polkadot','(All right. If Sisyphus can find meaning in tedious manual labor, maybe I can too.)',7],
+['Polkadot','(But I doubt he had to do it before his nap.)',8],
+['Polkadot','Most cats eat mice...',9],
+['Polkadot','Yuck!',10],
+['Polkadot','Thomas More said that first we make thieves, and then punish them.',11],
+['Polkadot','We say rodents are thieves, and pests. But we haven’t given them any other path.',12],
+['Polkadot','Millie thinks I need a job. Maybe that’s all they need, too.',13],
+['Polkadot','Plus, a little education and society, and we could build a real Utopia!',14],
+['Polkadot','But I will have to catch and teach them first.',15]];
 // What the bosses shout in the middle of a fight
 const SHOUTS={eek2:['playdough','Not again!'],eek3:['playdough','Oh no!'],ow1:['carpenter','Ow!'],ow2:['carpenter','Ouch! Hey!'],stuck:['carpenter','Aw, nuts! It’s stuck!']};
 // The words of concepts/voice-mayor.js
@@ -12,7 +31,7 @@ const SPEAKER_OF={Polkadot:'polkadot',Millie:'millie',Ivy:'ivy','???':'playdough
 const BARK_WHEN={again:'After a nap',caught:'Catching somebody',flee:'A bug runs away',ouch:'Getting hurt',milk:'Drinking milk',low:'Low on health',woke:'It woke up',nobug:'Netting a bug',rush:'More arrive',go:'A fight is won',crate:'Breaking a crate',tool:'Finding a tool',glue:'Stuck in glue',idle:'Standing still'};
 // who = the character, s = the words, at = where in the game, v = the recording, or nothing if there is none yet
 const ALL_LINES=(()=>{const L=[],add=(who,s,at,v)=>L.push({who,s,at,v});
-SPOKEN.forEach((v,i)=>add(SPEAKER_OF[v.who],INTRO_WORDS[i],'The opening',v));
+for(const[who,s,i]of INTRO_SCRIPT)if(i!==undefined)add(SPEAKER_OF[who],s,'The opening',SPOKEN[i]);
 for(const k in GRANDPA)add('grandpa',QUEST_GIVERS[1][k]||QUEST_GIVERS[1].missions.find(m=>m.id===k)?.say||giverSays(QUEST_GIVERS[1],['crawl','shop']),'The signpost',GRANDPA[k]);
 for(const k in STAGES){const name=SCENES[k]?.n||'The chicken coop',talks=SCENES[k]?.talks||THOUGHTS.map(a=>a.map(s=>({s})));talks.forEach((talk,n)=>talk.forEach((p,i)=>add(p.who?SPEAKER_OF[p.who]:'polkadot',p.s,name,p.v?BOSS_SAYS[p.v]:DOT_THINKS[k+n+i])))}
 for(const k in SHOUTS)add(...SHOUTS[k],'In the fight',BOSS_SAYS[k]);

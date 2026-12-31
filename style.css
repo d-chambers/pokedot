@@ -72,4 +72,5 @@ button{font-size:16px;line-height:1.1;color:var(--ink);background:var(--cream);b
 #line b{white-space:nowrap}#line.thinks{min-width:290px;text-align:center}#line.thinks b{text-align:left}
 @media (orientation:landscape) and (min-height:301px) and (max-height:400px){.story #line.thinks{font-size:13.5px;bottom:4px;padding:10px 14px 5px}.story #line.thinks b{font-size:12px;top:-14px}}
 @media (orientation:portrait) and (max-height:520px){.story #game{margin-bottom:36px}.story #line{top:calc(100% + 17px);font-size:14px;padding:11px 14px 6px}.story #line b{font-size:13px;top:-14px}}
-#dev{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));font-size:14px;padding:5px 14px;min-height:44px;display:inline-flex;align-items:center}
+/* Small, but as easy to tap as the others */
+#dev{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));font-size:13px;line-height:1;height:32px;padding:0 10px;border-width:2px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}#dev::after{content:'';position:absolute;inset:-8px}

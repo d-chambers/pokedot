@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8').replace('"use strict";','');
 const src=read('fight.js')+read('levels.js');
-export const G=vm.runInNewContext(src+';({newFight,stepFight,under,steamAt,WAVES,STAGES,FOES,DIZZY,HP,DEPTH,VIEW,LEVEL,setView,resizeFight})',{Math});
+export const G=vm.runInNewContext(src+';({newFight,stepFight,under,steamAt,WAVES,STAGES,FOES,DIZZY,HP,THINK_TIME,DEPTH,VIEW,LEVEL,setView,resizeFight})',{Math});
 export const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // A bot that plays like a person: walks up, swipes, nets the dizzy ones, and dodges as well as `skill` allows
 export function play(seed,{skill=.6,net=true,max=60*480,level='coop',view=960,deep=130}={}){G.setView(view,deep);const g=G.newFight(seeded(seed),null,level),r=seeded(seed+999);let hits=0;

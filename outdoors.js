@@ -13,3 +13,18 @@ function drawCoop(c,x,y,o={}){c.save();c.translate(x,y);rr(c,-118,-150,236,140,4
   if(o.studio){c.save();c.translate(0,-184);c.rotate(-.05);rr(c,-78,-20,156,36,5,'#fff8ea',INK,4);c.fillStyle='#e0435e';c.font='800 19px Grandstander,sans-serif';c.textAlign='center';c.fillText('ART STUDIO',0,-1);c.fillStyle=INK;c.font='800 11px Grandstander,sans-serif';c.fillText('opening soon!',0,11);c.restore()}
   // Somebody small is watching from the doorway
   if(o.eyes)for(const[a,b]of[[-12,-52],[8,-34]])if(((o.t||0)+a)%2.3>.15)for(const d of[-4,4])el(c,a+d,b,2.6,3,'#ffe79a',null);c.restore()}
+// Millie's place, drawn after a real house: white boards, a dark green roof, a red door on the porch, and big spruces beside it.
+// It stands on y=0, about 250 wide. The hatch to the crawl space is under the gable, and somebody in there is blinking
+function spruce(c,x,h){rr(c,x-6,-16,12,18,2,'#6b4a35',INK,3.5);for(let i=0;i<4;i++){const y=-12-i*h*.21,w=h*(.3-i*.055),d=h*.34;curve(c,`M${x} ${y-d}L${x+w} ${y}Q${x+w*.6} ${y+7} ${x+w*.34} ${y}Q${x} ${y+9} ${x-w*.34} ${y}Q${x-w*.6} ${y+7} ${x-w} ${y}Z`,i%2?'#3f6b46':'#356040',INK,4)}}
+function millieHouse(c,t){const wall='#f6f3ec',board='#d9d4c8',trim='#fffdf6',green='#4d6350',pane=(x,y,w,h)=>{rr(c,x,y,w,h,2,'#f3e2b4',INK,3.2);curve(c,`M${x+w/2} ${y}V${y+h}M${x} ${y+h*.45}H${x+w}`,null,trim,3)};
+  spruce(c,-150,176);spruce(c,-112,142);
+  // The long part, and the porch under its roof
+  rr(c,-96,-64,140,62,1,wall,INK,4.5);for(let y=-52;y<-4;y+=10)curve(c,`M-93 ${y}H40`,null,board,2);pane(-74,-50,50,27);rr(c,2,-52,23,48,2,'#a93a40',INK,3.5);el(c,20,-27,1.9,1.9,'#ffc933',null);for(const y of[-44,-26])rr(c,7,y,8,12,1.5,'#8f2f36',null);
+  poly(c,[[-112,-60],[-90,-122],[74,-122],[60,-60]],green,INK,4.5);curve(c,'M-103-76H62M-97-92H66M-92-107H70',null,'#5f7862',2.5);
+  for(const x of[-98,-36])rr(c,x,-60,7,56,1,trim,INK,3);rr(c,-104,-7,140,9,2,'#cfc9be',INK,3.5);
+  // The gable, with its round green vent
+  poly(c,[[34,0],[34,-62],[78,-112],[122,-62],[122,0]],wall,INK,4.5);for(let y=-62;y<-4;y+=10)curve(c,`M37 ${y}H119`,null,board,2);for(const y of[-82,-72]){const w=(y+112)*.86;curve(c,`M${78-w} ${y}H${78+w}`,null,board,2)}
+  curve(c,'M24-54L78-116L132-54',null,INK,13);curve(c,'M24-54L78-116L132-54',null,trim,6.5);el(c,78,-84,8,8,green,INK,3);pane(58,-60,40,27);
+  // The crawl space
+  rr(c,53,-25,50,27,3,'#1d1218',INK,4);for(const d of[-6,6])el(c,78+d,-12,3,3.5,(t%3.4)<.15?'#1d1218':'#ffe79a',null);
+  for(const x of[42,112,122])el(c,x,-3,10,8,'#6f9a45',INK,3)}
