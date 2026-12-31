@@ -104,21 +104,26 @@ const possum=o=>({fur:'#a8a2a8',belly:'#e6e0e0',head:'#f7f2ec',muzzle:'#fff',ski
   face:(c,r)=>{el(c,-r*.75,-r*.1,r*.5,r*1.1,'#a8a2a8',null);el(c,r*.14,-r*.14,r*.46,r*.5,'#8a828c',null);el(c,r*.8,-r*.12,r*.34,r*.42,'#8a828c',null)},...o});
 const bandana=(c,w,sh)=>{curve(c,`M${-w*.62} ${sh-5}Q0 ${sh+9} ${w*.7} ${sh-5}L${w*.5} ${sh+7}L4 ${sh+22}L${-w*.45} ${sh+7}Z`,'#d9415d');for(const[x,y]of[[-7,5],[5,8],[13,3],[3,15]])el(c,x,sh+y,1.9,1.9,'#fff',null)};
 const wrench=c=>{rr(c,-10,-4.5,48,9,4,'#9aa7b4');curve(c,'M36-6L46-14L60-11L51-4V4L60 11L46 14L36 6Z','#9aa7b4');curve(c,'M-4-1H32',null,'#dfe7ee',2.4)};
-const forkIt=c=>{rr(c,-14,-3.5,44,7,3,'#dfe7ee');curve(c,'M30-10H56M30 0H58M30 10H56M31-10V10',null,INK,8);curve(c,'M30-10H56M30 0H58M30 10H56M31-10V10',null,'#dfe7ee',3.4)};
 const hubcap=c=>{el(c,0,0,26,26,'#b9c4ce');el(c,0,0,17,17,'#dfe7ee',INK,2.4);el(c,0,0,6,6,'#8b98a6',INK,2.4);for(let i=0;i<8;i++){const a=i*TAU/8;el(c,Math.cos(a)*21.5,Math.sin(a)*21.5,1.8,1.8,INK,null)}};
 const tinHat=(c,r)=>{const y=-r*.68;curve(c,`M${-r*.62} ${y+4}V${y-23}H${r*.56}V${y+4}Z`,'#c3ccd6');rr(c,-r*.6,y-17,r*1.14,13,0,'#4f9e8f',null);curve(c,`M${-r*.62} ${y+4}V${y-23}H${r*.56}V${y+4}Z`,null);curve(c,`M${r*.56} ${y-23}l13-11`,null,INK,9);curve(c,`M${r*.56} ${y-23}l13-11`,null,'#dfe7ee',4.5)};
+// They are two women from the hills: a cotton dress, eyelashes, and curlers or a bow in the hair
+const frock=(col,trim,plaid)=>(c,w,sh)=>{const d=`M${-w*.58} ${sh-2}Q${w*.05} ${sh+13} ${w*.62} ${sh-2}C${w*1.05} ${sh+18} ${w*.98} -34 ${w*1.32} -13Q${w*.7} -3 ${w*.1} -8Q${-w*.6} -2 ${-w*1.3} -12C${-w*1.02} -34 ${-w*1.05} ${sh+18} ${-w*.58} ${sh-2}Z`;curve(c,d,col,INK,2.8);c.save();c.clip(new Path2D(d));
+  if(plaid)for(let k=-70;k<70;k+=13)curve(c,`M${k} ${sh-10}V0M-70 ${sh+k}H70`,null,trim+'99',4);else for(let k=0;k<22;k++){const x=-w*1.2+k%6*w*.48+(k/6|0)%2*w*.22,y=sh+12+(k/6|0)*15;for(let a=0;a<4;a++)el(c,x+Math.cos(a*1.57)*2.8,y+Math.sin(a*1.57)*2.8,2,2,trim,null);el(c,x,y,1.6,1.6,'#ffd84d',null)}
+  curve(c,`M${-w*1.4} -15Q0 -4 ${w*1.4} -16`,null,trim,5);c.restore();curve(c,d,null,INK,2.8);bandana(c,w*.8,sh)};
+const lashes=(c,r,st)=>{if(st==='hurt'||st==='end')return;for(const[x,k]of[[r*.12,1],[r*.78,.86]])curve(c,`M${x-7*k} ${-r*.16-6}l-5-5M${x+1} ${-r*.16-9}l0-6M${x+7*k} ${-r*.16-6}l5-4`,null,INK,2.6);el(c,r*.62,r*.36,4.6,3.2,'#f58aa0aa',null)};
+const curler=(c,x,y,a)=>at0(c,x,y,a,1,c=>{rr(c,-9,-5.5,18,11,4,'#ff9fb8',INK,2.4);curve(c,'M-4-5V5M0-5V5M4-5V5',null,'#d9637f',1.6)});
+const hairBow=(c,x,y,k=1)=>at0(c,x,y,-.15,k,c=>{poly(c,[[0,0],[-17,-10],[-15,10]],'#ffc933');poly(c,[[0,0],[17,-10],[15,10]],'#ffc933');el(c,0,0,5,5,'#eda823',INK,2.4)});
 const POSSUMS={
-leader:possum({w:27,r:23,item:wrench,hat:tinHat,high:2.6,sleeve:'#5b4a6e',wear:(c,w,sh)=>{curve(c,`M-40 ${sh-10}H-1Q-9-40 0-6H-40ZM40 ${sh-10}H17Q25-40 20-6H40Z`,'#5b4a6e',INK,2.6)},over:bandana,dropped:c=>at0(c,-50,-6,0,.8,wrench)}),
-lookout:possum({w:18,r:21,sn:24,limb:7,arm:33,item:forkIt,over:bandana,high:2.1,hat:(c,r)=>{curve(c,`M${-r*1.02} ${-r*.42}Q${-r*.1} ${-r*.95} ${r*.86} ${-r*.4}`,null,INK,4.5);const x=r*.14,y=-r*.16;const p=[];for(let i=0;i<24;i++){const a=i*TAU/24;p.push([x+Math.cos(a)*(i%2?9:11),y+Math.sin(a)*(i%2?9:11)])}poly(c,p,'#e9b949',INK,2.4);star(c,x,y,5.5,'#fff7c9',null)}}),
-muscle:possum({w:42,r:27,sn:17,limb:14,arm:36,off:hubcap,item:c=>{},over:bandana,wear:(c,w,sh)=>{for(const y of[-52,-38,-24])curve(c,`M-60 ${y}Q0 ${y+9} 60 ${y}`,null,'#7a6b80',5)}})};
+leader:possum({w:27,r:23,item:wrench,high:2.6,dress:'#b48cf0',over:frock('#b48cf0','#fff'),hat:(c,r,t,st)=>{curler(c,-r*.98,-r*.42,-1);curler(c,-r*.86,-r*.02,-1.3);tinHat(c,r);curler(c,r*.62,-r*.86,.5);lashes(c,r,st)},dropped:c=>at0(c,-50,-6,0,.8,wrench)}),
+muscle:possum({w:40,r:27,sn:17,limb:14,arm:36,off:hubcap,item:c=>{},high:2.2,dress:'#f7a35c',over:frock('#f7a35c','#c9502f',1),hat:(c,r,t,st)=>{el(c,-r*.1,-r*1.2,16,13,'#8a828c');curve(c,`M${-r*.4} ${-r*1.25}q9-9 17 0t-6 9`,null,'#6d6570',2.4);hairBow(c,-r*.06,-r*.86,1.05);lashes(c,r,st)}})};
 // Beaten possums play dead, flat on their backs
 function possumBoss(who,k=1){return(c,st,t)=>{c.save();c.scale(k,k);if(st==='end'){const L=POSSUMS[who],w=L.w;
     limb(c,'M-38-10C-66 2-84-10-98-4',6,'#f0b3b4');for(const x of[-22,16]){limb(c,`M${x}-24L${x-3} ${-24-w*.5-19}`,L.limb||9,'#a8a2a8');el(c,x-3,-24-w*.5-23,7,9,'#f0b3b4')}
-    el(c,-4,-w*.72,42,w*.74,'#a8a2a8');el(c,-4,-w*.98,29,w*.38,'#e6e0e0',null);
+    el(c,-4,-w*.72,42,w*.74,L.dress);el(c,-4,-w*.98,29,w*.38,'#ffffff44',null);
     curve(c,'M28-14C26-38 54-42 66-32L88-46Q98-45 94-35L78-8C64 2 32 4 28-14Z','#f7f2ec');possumEar(c,35,-3,.8);el(c,94,-42,5,4.6,'#ee8a9a');curve(c,'M55-28l9 9m0-9l-9 9',null,INK,3.4);curve(c,'M80-10Q94 0 88 11Q79 12 74-4Z','#ee6f86',INK,2.6);curve(c,`M34-18Q30-6 40-1`,null,'#d9415d',8);
-    if(who==='leader')at0(c,-66,2,-.3,.8,c=>tinHat(c,23));if(who==='muscle')at0(c,-62,-13,0,.85,hubcap)}
+    if(who==='leader'){curler(c,33,-24,-1.1);curler(c,30,-8,-1.5);at0(c,-66,2,-.3,.8,c=>tinHat(c,23))}if(who==='muscle'){hairBow(c,40,-29,.9);at0(c,-62,-13,0,.85,hubcap)}}
   else{if(st==='hit')zoom(c,-46,-92);upright(c,POSSUMS[who],st,t)}c.restore()}}
-const possumGang=(c,t)=>{c.save();c.translate(8,0);c.scale(.88,.88);for(const[who,x,y,k]of[['muscle',-44,-12,1.24],['lookout',58,-10,1.22],['leader',4,6,1.2]]){c.save();c.translate(x,y);possumBoss(who,k)(c,'idle',t+x);c.restore()}c.restore()};
+const possumGang=(c,t)=>{c.save();c.translate(8,0);c.scale(.88,.88);for(const[who,x,y,k]of[['muscle',-46,-8,1.24],['leader',44,6,1.24]]){c.save();c.translate(x,y);possumBoss(who,k)(c,'idle',t+x);c.restore()}c.restore()};
 
 // ---------- 6. The owl, facing us ----------
 function owl(c,st,t){const f='#8a5f3f',pale='#ecd2a4',dk='#5d3d2c',fly=st==='walk',b=fly?-46+wave(t,7,7):st==='hit'?-30:st==='wind'?-34:0,end=st==='end';
@@ -287,7 +292,7 @@ const BOSSES=[
   rows:[['',(c,st,t)=>{if(st==='mayor'){c.save();c.scale(.72,.72);mayor(c,'idle',t);c.restore();return}if(st!=='shadow')return tinyMouse(c,st,t);c.save();c.scale(.56,.56);bigShadow(c,t);c.restore()},1.25,[['shadow','In the shadows'],...POSES({idle:'In the light'}),['mayor','As mayor']]]]},
 {n:'Carpenter',at:'3. Grandpa’s Shop',d:'“I got Grampa’s thumb twice with this, so watch out!”',bg:'#e8c08a',p:(c,t)=>{c.save();c.translate(-14,0);c.scale(1.5,1.5);carpenter(c,'idle',t);c.restore();shavings(c,[[-86,4,0],[74,8,1],[92,0,2.4],[-66,12,3]])},rows:[['',carpenter,.88,POSES(),36]]},
 {n:'Royal',at:'4. Royal’s Rabbit House',d:'“Come at me, bro. This will be a good workout.” Dot is the first one who ever beat him, so he joins you, and starts the gym.',bg:'#cdbcf0',p:(c,t)=>{c.save();c.translate(-6,0);c.scale(1.36,1.36);royalFight(c,'idle',t);c.restore()},rows:[['',royalFight,.84,[...POSES(),['join','Joins you']],22]]},
-{n:'The possum gang',at:'5. Ted’s Place',d:'Three of them, dressed in whatever the junkyard had. Maybe they play dead when beaten.',bg:'#b9c98a',p:possumGang,rows:[['The leader',possumBoss('leader'),.86,POSES({end:'Plays dead'}),34],['The lookout',possumBoss('lookout'),.86,POSES({end:'Plays dead'}),34],['The muscle',possumBoss('muscle',1.12),.8,POSES({end:'Plays dead'}),14]]},
+{n:'The possum gang',at:'5. Ted’s Place',d:'Two women from the hills, dressed up with whatever the junkyard had. They play dead when beaten.',bg:'#b9c98a',p:possumGang,rows:[['The leader',possumBoss('leader'),.86,POSES({end:'Plays dead'}),34],['The muscle',possumBoss('muscle',1.12),.8,POSES({end:'Plays dead'}),14]]},
 {n:'The owl',at:'6. The She Shed',d:'Silent, patient and wide awake. Cannot be captured.',bg:'#9fb0cf',p:big(owl,1.16),rows:[['',owl,.6,POSES({walk:'Fly',hit:'Swoop'}),20]]},
 {n:'The stuck squirrel',at:'7. The bird feeders',d:'Ate so many seeds that he is wedged in the feeder. Still will not share.',bg:'#a9d6ea',p:big(feeder,.96),rows:[['',feeder,.62,POSES({walk:'Wiggle',wind:'Cheeks full',hit:'Seed spray'})]]},
 {n:'The goose',at:'8. The duck pond',d:'The meanest goose in the park, and proud of it.',bg:'#a5d3b4',p:big(goose,1.12,-4),rows:[['',goose,.57,POSES({hit:'Honk and bite'}),48]]},
