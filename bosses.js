@@ -203,7 +203,7 @@ const jar=c=>{curve(c,'M-48-78C-74-60-70-2-44 0H44C70-2 74-60 48-78Z','#7fc4d8')
 function mouseChef(c,st,t){const on=st==='idle'||st==='wind'||st==='hit';if(on)jar(c);c.save();c.translate(0,on?-88:0);if(on)c.scale(.92,.92);upright(c,CHEF,st==='hit'?'hit':st,t);c.restore();
   if(st==='hit')for(const[i,x]of[[0,-96],[1,78],[2,124]]){c.save();c.translate(x,-Math.abs(wave(t*1.1+i,9,9)));c.scale(.62,.62);drawRodent(c,'mouse',{t:t+i,walk:true});c.restore()}}
 
-// ---------- 10. The raccoon in the park, who likes video games ----------
+// ---------- 10. Epicurus, the raccoon in the park, who likes video games ----------
 const gamepad=c=>{curve(c,'M-4 0C-22 4-30-6-46 2',null,'#4a4450',3);curve(c,'M2-9C10-15 34-15 42-9C52-6 54 14 45 15C38 15 36 7 30 7H14C8 7 6 15-1 15C-10 14-8-6 2-9Z','#6f5bd0');curve(c,'M8-6v10M3-1h10',null,'#fff8ea',3.4);el(c,33,-4,3,3,'#ff7043',null);el(c,40,1,3,3,'#ffd83d',null)};
 const RACCOON={fur:'#8b8794',belly:'#d9d5dc',head:'#a9a5b0',muzzle:'#fffaf4',skin:'#4a4450',nose:INK,w:36,r:28,sn:13,limb:12,arm:33,es:8.5,high:2.3,eye:{browC:'#fffaf4',line:'#fffaf4'},
   ear:(c,x,y,k)=>{el(c,x*1.1,y,14*k,16*k,'#6f6b78');el(c,x*1.1+1,y+2,8*k,10*k,'#d9d5dc',null)},face:(c,r)=>{el(c,r*.45,-r*.12,r*1.05,r*.42,'#3a3442',null);el(c,r*.3,-r*.7,r*.8,r*.16,'#fffaf4',null)},
@@ -320,7 +320,7 @@ const BOSSES=[
 {n:'Luna',at:'7. The She Shed',d:'An owl. Silent, patient and wide awake. Cannot be captured. Later she carries the city’s mail.',bg:'#9fb0cf',p:big(owl,1.16),rows:[['',owl,.6,POSES({walk:'Fly',hit:'Swoop'}),20]]},
 {n:'The mouse chef',at:'8. Grandma’s Pantry',d:'Runs the pantry from the top of her cookie jar, and calls in more mice.',bg:'#cdbcf0',p:big(mouseChef,.93),rows:[['',mouseChef,.65,POSES({idle:'On her cookie jar',walk:'Hop down',hit:'Calls more mice'})]]},
 {n:'The capybara',at:'9. Grandpa’s basement',d:'The largest rodent of all, and the calmest. Maybe it attacks by sitting down.',bg:'#c9b2a0',p:big(capybara,.98,-16),rows:[['',capybara,.56,POSES({wind:'Hop',hit:'Sits on you',hurt:'Barely hurt',end:'Worn out'}),6]]},
-{n:'The raccoon',at:'10. The park',d:'Lives in the dumpster, and would rather be playing video games.',bg:'#b7c7e8',p:(c,t)=>{dumpster(c);c.save();c.translate(-4,6);c.scale(1.2,1.2);raccoon(c,'idle',t);c.restore()},rows:[['',raccoon,.86,POSES({idle:'Playing',hit:'Swings the controller',end:'Game over'}),36]]},
+{n:'Epicurus',at:'10. The park',d:'A raccoon who lives in the dumpster. Snacks, friends, a video game: what else is there?',bg:'#b7c7e8',p:(c,t)=>{dumpster(c);c.save();c.translate(-4,6);c.scale(1.2,1.2);raccoon(c,'idle',t);c.restore()},rows:[['',raccoon,.86,POSES({idle:'Playing',hit:'Swings the controller',end:'Game over'}),36]]},
 {n:'The goose',at:'11. The duck pond',d:'The meanest goose in the park, and proud of it.',bg:'#a5d3b4',p:big(goose,1.12,-4),rows:[['',goose,.57,POSES({hit:'Honk and bite'}),48]]},
 {n:'Prince',at:'12. Poppy’s House',d:'Prince, the Feared. He is raising a kingdom of creepy-crawlies, and thinks it’s better to be feared than loved.',bg:'#8f7fb5',p:(c,t)=>{CAST.prince.draw(c,t)},rows:[['',princeFight,.76,POSES({walk:'Prowl',end:'Caught by Poppy'}),42]]},
 {n:'Venus flytrap',foe:1,at:'12. Poppy’s House',d:'A hungry plant in a cracked pot. Somebody has put a bonnet on it.',bg:'#f3c6a5',p:big(flytrap,.9,-4),rows:[['',flytrap,.56,POSES({walk:'Pot hop',wind:'Opens wide',hit:'Chomp',end:'Wilted'}),42]]},
