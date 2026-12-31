@@ -179,17 +179,18 @@ function goose(c,st,t){const brown='#8f7a66',pale='#d9c9b2',blk='#2f2a35',end=st
   if(end)dizzyStars(c,0,-32,28,t);c.restore();c.restore();
   if(st==='hit')for(const[a,b,d,e]of[[186,-118,24,-10],[190,-97,28,0],[186,-76,24,10]])curve(c,`M${a} ${b}l${d} ${e}`,null,'#fffaf0',6)}
 
-// ---------- 9. The Mouse Queen ----------
-const spoon=c=>{rr(c,-24,-3,58,6,3,'#ffc933');el(c,45,0,14,10,'#ffc933');el(c,46,-1,8.5,5.5,'#ffe9a3',null)};
-const crown=(c,r)=>{at0(c,-1,-r*.82,-.08,1.5,c=>{curve(c,'M-15 2L-18-17L-8-8L0-21L8-8L18-17L15 2Q0 6-15 2Z','#ffc933',INK,2.2);for(const[x,y,k]of[[-18,-18,'#e0435e'],[0,-22,'#7fb2e5'],[18,-18,'#e0435e']])el(c,x,y,3,3,k,INK,1.6);el(c,0,-4,3,3,'#e0435e',INK,1.4)})};
-const QUEEN={fur:'#efe6e0',belly:'#fff',w:25,r:24,sn:6,item:spoon,hat:crown,high:2.7,sleeve:'#8a4fb0',tail:thinTail('#eab3a8'),eye:{iris:'#fff',lid:.34,fur:'#cda3dd'},
-  ear:(c,x,y,k)=>{el(c,x*1.35,y-4,19*k,21*k,'#efe6e0');el(c,x*1.35+1,y-3,12*k,14*k,'#f2a9a6',null)},
-  cape:(c,st,t)=>{const s=st==='hit'||st==='walk'?-22:0,q=wave(t,2.6,3);curve(c,`M-14-74C-34-54 ${-50+s} -28 ${-52+s+q} -4Q-24 4 8-8L14-70Z`,'#d9415d');curve(c,`M${-52+s+q} -4Q-24 4 8-8`,null,INK,12);curve(c,`M${-52+s+q} -4Q-24 4 8-8`,null,'#fff',7)},
-  skirt:(c,t)=>{curve(c,'M-15-48C-26-34-37-18-38-3Q0 6 38-3C36-18 27-34 16-48Z','#8a4fb0');curve(c,'M-35-11Q0-1 35-11',null,'#ffc933',4);for(const[x,y]of[[-14,-24],[3,-31],[17,-20],[0,-16]])el(c,x,y,2.4,2.4,'#ffe07a',null)},
-  over:(c,w,sh)=>{for(let i=0;i<6;i++)el(c,-14+i*6.4,sh+2+Math.sin(i/5*Math.PI)*6,5.5,5.5,'#fff',INK,2)},
-  dropped:c=>at0(c,-64,-6,0,.8,spoon)};
+// ---------- 9. The mouse chef ----------
+const ladle=c=>{rr(c,-24,-3,58,6,3,'#c98d4c');el(c,45,0,14,10,'#c98d4c');el(c,46,-1,8.5,5.5,'#e6b67a',null)};
+const toque=(c,r)=>at0(c,-1,-r*.8,-.08,1.45,c=>{curve(c,'M-14-9C-30-12-29-33-14-31C-10-44 10-44 14-31C29-33 30-12 14-9Z','#fff',INK,2.2);for(const x of[-6,5])curve(c,`M${x}-13V-23`,null,'#cfc8d8',2);curve(c,'M-15-11V2Q0 6 15 2V-11Q0-7-15-11Z','#fff',INK,2.2)});
+const CHEF={fur:'#c9a386',belly:'#fff',w:25,r:24,sn:6,item:ladle,hat:toque,high:2.7,sleeve:'#ffffff',tail:thinTail('#eab3a8'),eye:{lid:.2},muzzle:'#f3e0cf',
+  ear:(c,x,y,k)=>{el(c,x*1.35,y-4,19*k,21*k,'#c9a386');el(c,x*1.35+1,y-3,12*k,14*k,'#f2a9a6',null)},
+  // A white jacket with two rows of buttons, and an apron
+  wear:(c,w,sh)=>{c.fillStyle='#fff';c.fillRect(-60,sh-20,120,90);curve(c,`M4 ${sh}V-10`,null,'#cfc8d8',2);for(const x of[-3,12])for(let y=sh+14;y<sh+32;y+=9)el(c,x,y,2.3,2.3,'#4a3b57',null)},
+  skirt:(c,t)=>{const q=wave(t,2.6,1.5);curve(c,`M-19-38C-25-26-29-14-28-3Q${q} 5 28-3C28-14 24-26 19-38Q0-32-19-38Z`,'#8fc4e0');curve(c,'M-26-10Q0-2 26-10',null,'#fff',3.5);rr(c,-9,-27,20,12,3,'#7ab2d1',INK,2.2)},
+  over:(c,w,sh)=>{poly(c,[[-13,sh-2],[15,sh-2],[3,sh+12]],'#e0435e',INK,2.6);el(c,2,sh+4,4.5,4,'#e0435e',INK,2.2)},
+  dropped:c=>at0(c,-64,-6,0,.8,ladle)};
 const jar=c=>{curve(c,'M-48-78C-74-60-70-2-44 0H44C70-2 74-60 48-78Z','#7fc4d8');curve(c,'M-50-60C-58-42-54-20-46-12',null,'#c4ecf2',7);rr(c,-56,-90,112,15,7,'#4f9bb5');rr(c,-41,-52,82,25,6,'#fff4dc',INK,2.4);c.save();c.fillStyle=INK;c.font='800 17px Grandstander,sans-serif';c.textAlign='center';c.fillText('COOKIES',0,-34);c.restore()};
-function queen(c,st,t){const on=st==='idle'||st==='wind'||st==='hit';if(on)jar(c);c.save();c.translate(0,on?-88:0);if(on)c.scale(.92,.92);upright(c,QUEEN,st==='hit'?'hit':st,t);c.restore();
+function mouseChef(c,st,t){const on=st==='idle'||st==='wind'||st==='hit';if(on)jar(c);c.save();c.translate(0,on?-88:0);if(on)c.scale(.92,.92);upright(c,CHEF,st==='hit'?'hit':st,t);c.restore();
   if(st==='hit')for(const[i,x]of[[0,-96],[1,78],[2,124]]){c.save();c.translate(x,-Math.abs(wave(t*1.1+i,9,9)));c.scale(.62,.62);drawRodent(c,'mouse',{t:t+i,walk:true});c.restore()}}
 
 // ---------- 10. The giant Venus flytrap ----------
@@ -288,7 +289,7 @@ const BOSSES=[
 {n:'The owl',at:'6. The She Shed',d:'Silent, patient and wide awake. Cannot be captured.',bg:'#9fb0cf',p:big(owl,1.16),rows:[['',owl,.6,POSES({walk:'Fly',hit:'Swoop'}),20]]},
 {n:'The stuck squirrel',at:'7. The bird feeders',d:'Ate so many seeds that he is wedged in the feeder. Still will not share.',bg:'#a9d6ea',p:big(feeder,.96),rows:[['',feeder,.62,POSES({walk:'Wiggle',wind:'Cheeks full',hit:'Seed spray'})]]},
 {n:'The goose',at:'8. The duck pond',d:'The meanest goose in the park, and proud of it.',bg:'#a5d3b4',p:big(goose,1.12,-4),rows:[['',goose,.57,POSES({hit:'Honk and bite'}),48]]},
-{n:'The Mouse Queen',at:'9. Grandma’s Pantry',d:'Rules from the top of a cookie jar, and calls in more mice.',bg:'#cdbcf0',p:big(queen,.93),rows:[['',queen,.65,POSES({idle:'On her jar',walk:'Hop down',hit:'Calls more mice'})]]},
+{n:'The mouse chef',at:'9. Grandma’s Pantry',d:'Runs the pantry from the top of a cookie jar, and calls in more mice.',bg:'#cdbcf0',p:big(mouseChef,.93),rows:[['',mouseChef,.65,POSES({idle:'On the cookie jar',walk:'Hop down',hit:'Calls more mice'})]]},
 {n:'The Venus flytrap',at:'10. Poppy’s Garden Shed',d:'A giant, hungry plant in a cracked pot. Somebody has put a bonnet on it.',bg:'#f3c6a5',p:big(flytrap,.9,-4),rows:[['',flytrap,.56,POSES({walk:'Pot hop',wind:'Opens wide',hit:'Chomp',end:'Wilted'}),42]]},
 {n:'Poppy',avoid:1,at:'10. Poppy’s Garden Shed',d:'Like Bessie, there is no beating her. Just stay out of her way.',bg:'#f7b7bd',p:(c,t)=>CAST.poppy.draw(c,t),rows:[['',poppyRun,.78,POSES({walk:'Chase',wind:'Spots you',hit:'Grab',hurt:'You got away',end:'Caught you'})]]},
 {n:'The capybara',at:'11. Grandpa’s basement',d:'The largest rodent of all, and the calmest. Maybe it attacks by sitting down.',bg:'#c9b2a0',p:big(capybara,.98,-16),rows:[['',capybara,.56,POSES({wind:'Hop',hit:'Sits on you',hurt:'Barely hurt',end:'Worn out'}),6]]},
