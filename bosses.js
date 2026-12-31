@@ -17,10 +17,10 @@ function eyes(c,x,y,gap,s,st,o={}){
 
 // ---------- A rodent (or possum) on its hind legs ----------
 // aF, aB: front and back arm, 0 is down and 1.57 is straight ahead. held: angle of the thing in the hand
-const STANCE={idle:{aF:.95,aB:-.35,held:-1.15,lean:0},walk:{aF:.95,aB:-.35,held:-1.05,lean:.06},wind:{aF:3.5,aB:.9,held:-2.5,lean:-.2},hit:{aF:1.5,aB:-1.1,held:.12,lean:.26},hurt:{aF:2.4,aB:-2.1,held:-.6,lean:-.3},end:{aF:.35,aB:-.5,held:0,lean:0}};
+const STANCE={idle:{aF:.95,aB:-.35,held:-1.15,lean:0},walk:{aF:.95,aB:-.35,held:-1.05,lean:.06},wind:{aF:3.5,aB:.9,held:-2.5,lean:-.2},hit:{aF:1.5,aB:-1.1,held:.12,lean:.26},hurt:{aF:2.4,aB:-2.1,held:-.6,lean:-.3},end:{aF:.35,aB:-.5,held:0,lean:0},push:{aF:1.45,aB:1.25,held:0,lean:.2}};
 function upright(c,L,st,t=0){
-  const P=STANCE[st],{fur,w=27,r=24,sn=9,skin='#eab3a8'}=L,belly=L.belly||shade(fur,.45),end=st==='end',step=st==='walk'?wave(t,11,13):st==='hit'?11:0,bob=st==='walk'?-Math.abs(wave(t,11,4)):wave(t,3,1),sit=end?15:0;
-  const dark=shade(fur,-.2),swing=st==='walk'?wave(t,11,.25):wave(t,2.6,.05),sh=-68,limbW=L.limb||9;
+  const run=st==='walk'||st==='push',P=STANCE[st],{fur,w=27,r=24,sn=9,skin='#eab3a8'}=L,belly=L.belly||shade(fur,.45),end=st==='end',step=run?wave(t,11,13):st==='hit'?11:0,bob=run?-Math.abs(wave(t,11,4)):wave(t,3,1),sit=end?15:0;
+  const dark=shade(fur,-.2),swing=st==='push'?0:st==='walk'?wave(t,11,.25):wave(t,2.6,.05),sh=-68,limbW=L.limb||9;
   c.save();c.translate(st==='hit'?8:0,bob+sit);
   L.tail?.(c,t,sit);
   // Legs. Sitting down, they stick out in front
