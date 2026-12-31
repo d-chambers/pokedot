@@ -32,3 +32,8 @@ function millieHouse(c,t){const wall='#f6f3ec',board='#d9d4c8',trim='#fffdf6',gr
   // The crawl space
   rr(c,53,-25,50,27,3,'#1d1218',INK,4);for(const d of[-6,6])el(c,78+d,-12,3,3.5,(t%3.4)<.15?'#1d1218':'#ffe79a',null);
   for(const x of[42,112,122])el(c,x,-3,10,8,'#6f9a45',INK,3)}
+// Inside the coop, once it has been cleared
+function coopRoom(c){c.fillStyle='#a8663f';flood(c,0,360);for(let x=-FAR+20;x<960+FAR;x+=60)curve(c,`M${x} 0V360`,null,'#8a4f30',4);c.fillStyle='#d9a964';flood(c,360,180);curve(c,'M-320 360H1280',null,INK,5);rr(c,-330,60,1620,22,2,'#7c4a2e',INK,4);
+  for(let i=-2;i<7;i++){const x=70+i*170;rr(c,x,190,140,110,6,'#7c4a2e',INK,5);rr(c,x+12,202,116,86,4,'#4a2c26',INK,3);curve(c,`M${x+12} 288Q${x+24} 252 ${x+70} 260T${x+128} 288Z`,'#ffd98a',INK,3)}
+  curve(c,'M-440 84Q-210 150 20 84Q250 150 480 88T940 84Q1170 150 1400 84',null,INK,3);for(let i=-5;i<17;i++){const x=60+i*76,y=92+Math.abs(Math.sin((x-20)/460*Math.PI))*24;el(c,x,y+9,8,11,['#ffc933','#7ed8c3','#ff9fb8'][(i+6)%3],INK,2.5)}
+  for(let i=0;i<64;i++){const x=i*211%1600-FAR,y=374+i*67%160;curve(c,`M${x} ${y}l${14+i%3*6} ${i%2?-5:5}`,null,'#f3cf80',3)}}

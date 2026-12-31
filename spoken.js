@@ -37,7 +37,7 @@ for(const[who,s,i]of INTRO_SCRIPT)if(i!==undefined)add(SPEAKER_OF[who],s,'The op
 for(const k in GRANDPA)add('grandpa',QUEST_GIVERS[1][k]||QUEST_GIVERS[1].missions.find(m=>m.id===k)?.say||giverSays(QUEST_GIVERS[1],['crawl','shop']),'The signpost',GRANDPA[k]);
 for(const k in STAGES){const name=SCENES[k]?.n||'The chicken coop',talks=SCENES[k]?.talks||THOUGHTS.map(a=>a.map(s=>({s})));talks.forEach((talk,n)=>talk.forEach((p,i)=>add(p.who?SPEAKER_OF[p.who]:'polkadot',p.s,name,p.v?BOSS_SAYS[p.v]:DOT_THINKS[k+n+i])))}
 for(const k in SHOUTS)add(...SHOUTS[k],'In the fight',BOSS_SAYS[k]);
-for(const k in STORY)for(const l of STORY[k].lines)add(SPEAKER_OF[l.who],l.s,'Scene: '+STORY[k].n,TOLD[l.k]);
+for(const k in STORY)for(const l of STORY[k].lines)if(!l.sound)add(SPEAKER_OF[l.who],l.s,'Scene: '+STORY[k].n,TOLD[l.k]);
 for(const k in BARKS)BARKS[k].forEach((s,i)=>add('polkadot',s,STAGES[k]?'Starting a level':BARK_WHEN[k]||'Meeting a new animal',DOT_BARKS[k+i]));
 for(const k in MAYOR_SAYS)add('playdough',MAYOR_WORDS[k],'City mock-up 8',MAYOR_SAYS[k]);
 return L})();

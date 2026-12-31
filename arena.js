@@ -45,7 +45,7 @@ function thoughtArt(c,n,page,t){const hen=(x,y,s,dir=1)=>{c.save();c.translate(x
   else if(!page){hen(60,96,1.12);c.font='800 74px Grandstander,sans-serif';c.textAlign='center';c.fillStyle='#ffc933';c.strokeStyle=INK;c.lineWidth=12;c.lineJoin='round';c.strokeText('?',-140,44+wave(t,3,5));c.fillText('?',-140,44+wave(t,3,5))}
   else if(page===1){dot(-150,92,.72,{lean:.2,aF:[-.1,44]});seedSack(c,-18,90,.9);seeds(c,110,84,1.15);star(c,-66,44,20,'#ffe07a')}
   else{lane(-230,66,460);seeds(c,-60,84,1);hen(100-(t*30%60),90-step,.84);dot(-168,40-Math.abs(wave(t,5,22)),.56,{aF:[-1.3,30],aB:[-2,30],lF:.9});for(let i=0;i<3;i++)loveHeart(c,-50+i*44,-80,.9,1)}}
-SCENES.coop={n:'The chicken coop',blurb:'Clear it out for Millie. Knock the rodents dizzy and net them, and chase off the bugs.',alt:'Polkadot in the chicken coop',wall,back(){},items(){},over(){},
+SCENES.coop={after:'bessie',n:'The chicken coop',blurb:'Clear it out for Millie. Knock the rodents dizzy and net them, and chase off the bugs.',alt:'Polkadot in the chicken coop',wall,back(){},items(){},over(){},
 talks:THOUGHTS.map((a,n)=>a.map((s,page)=>({s,art:(c,t)=>thoughtArt(c,n,page,t)}))),goal:G=>G.L.waves[G.wave].boss?'Win Bessie over with seeds!':'',
 tips:touch=>[TIPS(touch)[0],'Ants! They can’t be caught, but you can bop them. When anybody flashes a !, step aside.',`Rats are tougher. Push forward twice to run, then ${touch?'tap Pounce':'press K'} for a big leap.`,'','Surrounded? Swipe, Swipe, Pounce spins and hits both sides.','Bessie is back! Watch the floor. And something is after the eggs...',''],
 won:G=>['Coop cleared!',`Dot caught ${G.caught.length} rodents and made one very large friend.`]};

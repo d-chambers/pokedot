@@ -61,21 +61,21 @@ function tunnelWall(c,cam,room,been,t){const[base,deep,lite]=DIRT[room],[lo,hi]=
 function earth(c,cam,room){const[lo,hi]=STAGES.royal.rooms[room],[a,b]=[lo-cam,hi-cam];c.fillStyle='#2f2125';c.strokeStyle=INK;c.lineWidth=6;for(const[x,s]of[[a,-1],[b,1]]){if(s<0?x<=0:x>=VIEW)continue;c.beginPath();const far=s<0?-60:VIEW+60;c.moveTo(far,TOP-60);for(let i=0;i<=8;i++)c.lineTo(x-s*(hash(i+lo)*22),TOP-60+i*(EDGE-TOP+120)/8);c.lineTo(far,EDGE+60);c.closePath();c.fill();c.stroke()}}
 const royalWall=(c,cam,room,been=[],t=0)=>{room===PEN?penWall(c,cam,t):tunnelWall(c,cam,room,been,t);earth(c,cam,room)};
 // ---------- Royal at work ----------
-STANCE.press={aF:2.95,aB:3.3,held:0,lean:0};STANCE.puff={aF:.5,aB:.15,held:0,lean:.1};
-const LIFTER={...ROYAL,arm:68,item:undefined,off:undefined},THROWER={...ROYAL,item:c=>at0(c,0,0,1.57,.8,c=>dumbbell(c))};
 const drink=c=>{rr(c,-9,-26,20,32,5,'#7fd0e8');rr(c,-7,-33,16,8,3,'#fff')};
 const sweat=(c,t,x=0,y=-150)=>{for(let i=0;i<4;i++){const k=(t*1.1+i*.27)%1,s=i%2?1:-1;c.globalAlpha=1-k;at0(c,x+s*(26+k*30),y-10+k*k*46-k*30,0,.8,c=>curve(c,'M0-9Q9 3 0 7Q-9 3 0-9Z','#7fd0e8',INK,2.4));c.globalAlpha=1}};
 // On the bench, with the bar on his chest. push goes from 0 to 1 while Dot helps
-function pinned(c,t,push=0){const shake=still.matches?0:wave(t,26,1.6),up=push*34;for(const x of[-54,52])curve(c,`M${x}-24V0`,null,INK,9);rr(c,-96,-36,176,15,6,'#e0435e');
-  at0(c,48,-40,-Math.PI/2,1,c=>upright(c,LIFTER,push>.55?'press':'hurt',t));
-  at0(c,-14+shake,-104-up,.05,1,c=>{at0(c,34,-16,0,1,c=>plateOf(c,33,'#3a3550'));curve(c,'M34-16L-26 12',null,INK,13);curve(c,'M34-16L-26 12',null,'#c3ccd6',7);at0(c,-26,12,0,1,c=>plateOf(c,40))});sweat(c,t,-60,-96)}
-function royalAct(c,b,t){const st=b.st;if(b.pin){pinned(c,t,b.lift/SPOT);return}
-  if(st==='lift'){if(b.up===undefined){upright(c,LIFTER,'walk',t);return}const k=(b.f%80)/80,down=still.matches?0:Math.max(0,Math.cos(k*TAU))*24;upright(c,{...LIFTER,arm:68-down*.8},'press',t);at0(c,2,-128+down,wave(t,3,.03),1,c=>barbell(c));sweat(c,t);return}
-  if(st==='water'){upright(c,{...ROYAL,item:drink,off:undefined},'idle',t);return}
-  if(st==='stuck'){upright(c,ROYAL,'puff',t*1.6);sweat(c,t);return}
-  if(st==='wind'||st==='hit'){upright(c,G.love?ROYAL:st==='wind'?THROWER:{...ROYAL,item:undefined},st,t);return}
-  if(st==='charge'){zoom(c,-46,-92);upright(c,ROYAL,'push',t*1.5);return}
-  upright(c,ROYAL,st==='hurt'?'hurt':st==='end'?'idle':'walk',t)}
+function pinned(c,t,push=0){const shake=still.matches?0:wave(t,26,1.6),up=push*30;for(const x of[-54,52])curve(c,`M${x}-24V0`,null,INK,9);rr(c,-96,-36,176,15,6,'#e0435e');
+  at0(c,44,-42,-Math.PI/2,1,c=>buffRabbit(c,'bench',t,{k:push,bare:1}));
+  at0(c,-18+shake,-102-up,.05,1,c=>{at0(c,34,-16,0,1,c=>plateOf(c,33,'#3a3550'));curve(c,'M34-16L-26 12',null,INK,13);curve(c,'M34-16L-26 12',null,'#c3ccd6',7);at0(c,-26,12,0,1,c=>plateOf(c,40))});sweat(c,t,-60,-96)}
+// He remembers his last pose here, so that the next one starts from it
+const royalWas={},pageWas={},weight=c=>at0(c,0,0,1.57,.8,c=>dumbbell(c));
+function royalAct(c,b,t){const st=b.st,go=(name,o)=>buffRabbit(c,name,t,{was:royalWas,...o});if(b.pin){royalWas.now=null;pinned(c,t,b.lift/SPOT);return}
+  if(st==='lift'){if(b.up===undefined)go('walk',{bare:1});else{go('press',{bare:1,bar:1,k:still.matches?0:.5+.5*Math.cos((b.f%80)/80*TAU)});sweat(c,t)}return}
+  if(st==='water'){go('drink',{hand:drink});return}
+  if(st==='stuck'){go('puff');sweat(c,t,16);return}
+  if(st==='wind'){G.love?go('paw'):go('wind',{hand:weight});return}
+  if(st==='charge'){zoom(c,-52,-92);go('charge');return}
+  go(st==='end'?'flex':st==='hit'||st==='hurt'?st:'walk',{happy:st==='end'})}
 // ---------- The level ----------
 const dotAnd=(c,t,x,o={},dir=1,k=.78)=>pageDot(c,t,x,94,k,o,dir);
 SCENES.royal={after:'royal',n:'Royal’s Rabbit House',blurb:'Only a concrete pen, a heating lamp and a food bowl. And a hole...',alt:'Polkadot in Royal’s tunnels',crate:'#c9a274',
@@ -109,11 +109,11 @@ talks:[
 [{s:'Tunnels! In an old story, Theseus got lost in a maze just like this one.',art:(c,t)=>{rr(c,-46,-96,232,186,14,'#a98468',INK,5);curve(c,'M-46 58H-10M-10 58V-62H40M-10 0H36V34M80-96V-30H120M150-62V22H76V-0M36 62H150V90M-10-30H20M112 58V22',null,INK,8);yarn(c,150,-76,9);dotAnd(c,t,-170,{aF:[-.5,38]})}},
  {s:'He found his way out with a ball of yarn. Luckily, I never leave home without mine.',art:(c,t)=>{dotAnd(c,t,-90,{happy:1,aF:[-.6,40]},1,.9);yarn(c,60+wave(t,2,6),62,34);curve(c,`M${88+wave(t,2,6)} 82q40 18 70 0t60 6`,null,INK,7);curve(c,`M${88+wave(t,2,6)} 82q40 18 70 0t60 6`,null,'#e0435e',3.5)}},
  {s:'So if there’s yarn in a hole, I’ve already been that way.',art:(c,t)=>{for(const[x,b]of[[10,1],[170,0]])pageAt(c,x,98,1,c=>{c.translate(0,2-FLOOR);holeIn(c,0,{},b)});dotAnd(c,t,-150,{aF:[-.1,44],lean:.15},1,.72)}}],
-[{who:'Royal',v:'hey',s:'Ninety-eight, ninety-nine, one hundred! Oh, hey, bro!',art:(c,t)=>{pageAt(c,0,116,1.05,c=>{const d=Math.max(0,wave(t,4,20));upright(c,{...LIFTER,arm:68-d*.8},'press',t);at0(c,2,-128+d,0,1,c=>barbell(c))})}},
+[{who:'Royal',v:'hey',s:'Ninety-eight, ninety-nine, one hundred! Oh, hey, bro!',art:(c,t)=>{pageAt(c,0,116,1.05,c=>buffRabbit(c,'press',t,{bare:1,bar:1}))}},
  {s:'I don’t want to fight you. I only came for the rodents.',art:(c,t)=>{dotAnd(c,t,-110,{lean:-.1,aF:[-.2,34],aB:[-.6,34]},1,.9);pageAt(c,120,70,1.3,c=>{c.scale(-1,1);drawRodent(c,'gerbil',{t,hat:'band'})})}},
- {who:'Royal',v:'comeat',s:'Come at me, bro! This will be a good workout.',art:(c,t)=>pageAt(c,-10,118,1.2,c=>upright(c,ROYAL,t%1.6<.8?'idle':'wind',t))},
- {s:'He has to rest after every set. That’s when I swipe!',art:(c,t)=>{pageAt(c,96,104,1,c=>{c.scale(-1,1);upright(c,ROYAL,'puff',t*1.6);sweat(c,t)});dotAnd(c,t,-120,{lean:.2,aF:[-.1,44]},1,.76);star(c,-10,30,20,'#ffe07a')}}],
-[{who:'Royal',v:'spot',s:'You spotted me, bro! Nobody ever spots me.',art:(c,t)=>pageAt(c,-6,118,1.18,c=>{upright(c,ROYAL,'idle',t);heart(c,70,-120+wave(t,2.4,4),1.2)})},
+ {who:'Royal',v:'comeat',s:'Come at me, bro! This will be a good workout.',art:(c,t)=>pageAt(c,-10,118,1.2,c=>buffRabbit(c,t%3<1.5?'point':'flex',t,{was:pageWas}))},
+ {s:'He has to rest after every set. That’s when I swipe!',art:(c,t)=>{pageAt(c,96,104,1,c=>{c.scale(-1,1);buffRabbit(c,'puff',t);sweat(c,t,16)});dotAnd(c,t,-120,{lean:.2,aF:[-.1,44]},1,.76);star(c,-10,30,20,'#ffe07a')}}],
+[{who:'Royal',v:'spot',s:'You spotted me, bro! Nobody ever spots me.',art:(c,t)=>pageAt(c,-6,118,1.18,c=>{buffRabbit(c,'ask',t,{happy:1});heart(c,70,-120+wave(t,2.4,4),1.2)})},
  {s:'You were turning purple.',art:(c,t)=>dotAnd(c,t,0,{happy:1,aF:[-.4,34]},1,1)}]],
 hear:{fork:e=>{tell(scene.forks[e.n]||'',600);[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12))},hole:()=>beep(320,90,.4,'sine',.09),room:e=>tell(e.d.n==='SHORTCUT'?'That was a very long shortcut.':scene.rooms[e.n]||'',300),
  // Louder and louder, the closer he is

@@ -37,7 +37,7 @@ const card=(id,h,p,buttons,note,unmade)=>`<div class="card${unmade?' soon':''}">
 const inside=n=>n.replace(/^The /,'the ');
 // Every level in the story, in order: its boss, and the scene that follows. Those without a page are not built yet
 const STAGE_LIST=[
-{id:'coop',n:'The chicken coop',d:'Clear out the mice, and win over Bessie.',boss:'bessie',page:1,after:'Bessie is won over, and the coop is ready for the city.'},
+{id:'coop',n:'The chicken coop',d:'Clear out the mice, and win over Bessie.',boss:'bessie',page:1,scene:'bessie'},
 {id:'crawl',n:SCENES.crawl.n,d:SCENES.crawl.blurb,boss:'playdough',page:1,scene:'playdough'},
 {id:'shop',n:SCENES.shop.n,d:SCENES.shop.blurb,boss:'carpenter',page:1,scene:'carpenter'},
 {id:'royal',n:SCENES.royal.n,d:'A concrete pen with a hole in it, and a maze of tunnels full of rodents who are hiding from leg day. Royal’s gym is at the end.',boss:'royal',page:1,scene:'royal'},

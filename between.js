@@ -1,7 +1,7 @@
 // Plays a scene from story.js. Every line lasts as long as its recording, or as long as it takes to read if it has none yet. A tap goes on to the next one
 "use strict";
 const $=i=>document.getElementById(i),cv=$('stage'),cx=cv.getContext('2d'),TALE=STORY[Object.keys(STORY).find(k=>location.search.slice(1).split('&')[0]===k)||'playdough'];
-const START=1.3,GAP=.4,FADE=.9;let sum=START;const BEATS=TALE.lines.map(l=>{const v=TOLD[l.k],d=v?.d??Math.max(1.3,l.s.length*.062),b={...l,t:sum,d,mouth:v?.mouth||'36251'.repeat(Math.ceil(d*4))};sum+=b.d+(l.hold||GAP);return b}),END=sum;
+const START=1.3,GAP=.4,FADE=.9;let sum=START;const BEATS=TALE.lines.map(l=>{const v=TOLD[l.k],d=v?.d??l.d??Math.max(1.3,l.s.length*.062),b={...l,t:sum,d,mouth:v?.mouth||'36251'.repeat(Math.ceil(d*4))};sum+=b.d+(l.hold||GAP);return b}),END=sum;
 const part=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),smooth=k=>k*k*(3-2*k),blend=(a,b,k)=>a+(b-a)*k;
 let T=0,on=false,ink=1,now=-1,ac=null,bus=null,src=null,last=0,woke=0;const clips={};
 // ---------- The picture ----------
@@ -54,21 +54,44 @@ function yard(c,t){const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,'#
   c.save();c.translate(214,392);c.rotate(-.022);for(const x of[-120,96])pageAt(c,x,6,1,c=>{el(c,0,0,25,25,'#3a3540');el(c,0,0,11,11,'#b9c4ce',INK,3)});rr(c,-216,-178,432,172,30,'#e8dcc0',INK,5);c.fillStyle='#7fa9a0';c.fillRect(-213,-92,426,30);curve(c,'M-214-92H214M-214-62H214',null,INK,3);rr(c,-216,-178,432,172,30,null,INK,5);
   rr(c,-176,-150,92,50,6,'#ffe07a',INK,4);curve(c,'M-130-150V-100M-176-136q46 12 92 0',null,INK,3);rr(c,98,-150,78,50,6,'#5b6b8c',INK,4);curve(c,'M100-148L174-102M174-148L100-102',null,'#c98d4c',7);rr(c,-28,-152,72,146,6,'#b9793f',INK,4);el(c,32,-76,4,4,'#ffc933',INK,2);curve(c,'M-190-178q30-34 60 0',null,INK,4);for(const[x,y]of[[-60,-34],[70,-30],[190,-44]])el(c,x,y,11,5,'#b9793f99',null);c.restore();
   curve(c,'M-320 408Q100 386 520 404T1280 398V540H-320Z','#b7a566',INK,4);for(let i=0;i<44;i++){const x=-310+(i*173)%1590,y=424+(i*61)%110;curve(c,`M${x} ${y}q3-12 6 0q4-9 7 1`,null,i%2?'#8f9a55':'#97854c',3)}}
-function junkScene(c,b,i,k,t,talk){yard(c,t);c.save();c.translate(0,-UP);const was=TALE.lines[Math.max(0,i-1)],off=b.tarp==='gone'?1:b.tarp==='off'?smooth(part(k,b.d*.55,b.d*.55+.7)):0;
+// A garden hose, played like a trumpet
+function horn(c,t,loud){const q=loud?wave(t,34,2.4):0,d=`M-4-113Q40-72 70-84C104-118 116-44 78-46C44-48 60-108 ${118+q} ${-112+q}`;curve(c,d,null,INK,16);curve(c,d,null,'#4f9a58',10);curve(c,d,null,'#8fd08a',2.6);at0(c,122+q,-114+q,-.55,loud?1.16:1,c=>{curve(c,'M-8-8L34-26V26L-8 8Z','#ffc933');el(c,34,0,8,26,'#c98a1e')});if(loud)for(let n=0;n<3;n++){const a=(t*2.2+n/3)%1;c.globalAlpha=1-a;at0(c,168+a*90,-140-a*52,-.55,1,c=>curve(c,`M0 ${-18-a*40}Q${14+a*18} 0 0 ${18+a*40}`,null,'#fff7c9',7));c.globalAlpha=1}}
+function junkScene(c,b,i,k,t,talk){const din=b.hose==='play'&&k<b.d*.8&&!still.matches;yard(c,t);c.save();c.translate(din?wave(t,47,2.5):0,-UP+(din?wave(t,39,2):0));const was=TALE.lines[Math.max(0,i-1)],off=b.tarp==='gone'?1:b.tarp==='off'?smooth(part(k,b.d*.55,b.d*.55+.7)):0;
   // The present
   el(c,870,424,205,16,'#2b1d3344',null);pageAt(c,870,420,1,c=>{if(off>0)pile(c);if(off<1){c.save();c.translate(off*330,-off*170);c.rotate(off*.9);c.globalAlpha=1-off*off;curve(c,TARP,'#4b7fb5',INK,5);curve(c,'M-120-116Q-70-60-96-8M0-214Q14-110-8-4M104-150Q86-80 118-8',null,'#3a6796',4);c.restore();c.globalAlpha=1}});if(off>.9)for(let n=0;n<4;n++)star(c,[730,850,960,1010][n],[260,196,250,330][n]+wave(t+n,3,3),9+wave(t*1.4+n*2,3,3),'#fff7c9',null);
-  const buck=[486,430],say=b.who==='Cousin Buck';el(c,buck[0],buck[1]+3,74,12,'#2b1d3344',null);pageAt(c,buck[0],buck[1]-(say?talk*5:0),1.02,c=>{if(say)c.rotate(wave(t,5,.02));CAST.buck.draw(c,t)});
+  const buck=[486,430],say=b.who==='Cousin Buck';el(c,buck[0],buck[1]+3,74,12,'#2b1d3344',null);pageAt(c,buck[0],buck[1]-(say?talk*5:0),1.02,c=>{if(say)c.rotate(wave(t,5,.02));CAST.buck.draw(c,t);if(b.hose)horn(c,t,b.hose==='play'&&k<b.d*.8)});
   standing(c,b,t,talk,[262,452]);
   // Lying down, looking up with one eye, or on their feet again
   const one=(who,x,y,now,before,name,z)=>{const up=now==='up'?before==='up'?1:smooth(part(k,.05,.45)):0,mine=b.who===name?talk:0;el(c,x,y+3,58,10,'#2b1d3344',null);if(up<.5)pageAt(c,x,y-mine*2,z,c=>{c.scale(-1,1);possumBoss(who)(c,'end',t);if(now==='peek'&&k>.15){el(c,59,-23,6.5,7,'#fff',INK,2.6);el(c,60,-23,3,4,INK,null)}});else pageAt(c,x,y-mine*4+(1-up)*30,z,c=>{c.scale(-1,1);possumBoss(who)(c,'idle',t)})};
   one('muscle',846,474,b.pal,was.pal,'The other possum',1.02);one('leader',650,484,b.lead,was.lead,'Possum',1.12);c.restore();
   const g=c.createRadialGradient(520,280,300,520,280,820);g.addColorStop(0,'#3a1f4400');g.addColorStop(1,'#3a1f4488');c.fillStyle=g;flood(c)}
 // ---------- Royal's gym ----------
-function gymScene(c,b,i,k,t,talk){c.save();c.translate(-SIDE,0);royalWall(c,10420-SIDE,GYM,[],t);c.restore();c.save();c.translate(0,-UP);
+const gymWas={};function gymScene(c,b,i,k,t,talk){c.save();c.translate(-SIDE,0);royalWall(c,10420-SIDE,GYM,[],t);c.restore();c.save();c.translate(0,-UP);
   // His class. They have all been hiding from leg day
   for(const[x,y,s,z,o]of[[836,418,'gerbil',1.15,0],[914,436,'guinea',1.35,.9],[800,456,'mouse',1.2,1.8]]){const up=Math.max(0,wave(t*1.1+o,3,14));el(c,x,y+3,38*z,7,'#2b1d3344',null);pageAt(c,x,y,z,c=>{c.scale(-1,1);drawRodent(c,s,{t:t+o,hat:'band'});at0(c,20,-64-up,0,.62,c=>{rr(c,-24,-3,48,6,2,'#c98a52');for(const q of[-26,26])el(c,q,0,12,11,'#b98a4f')})})}
-  standing(c,b,t,talk,[300,440]);el(c,650,443,72,12,'#2b1d3344',null);const R=b.roy||{};pageAt(c,650,440-(b.who==='Royal'?talk*4:0),1.62,c=>{c.scale(R.dir||-1,1);upright(c,R.st==='press'?{...ROYAL,arm:50}:ROYAL,R.st==='wind'&&k>b.d*.75?'idle':R.st||'idle',t)});c.restore()}
-const BACKDROPS={gym:gymScene,crawl:crawlScene,shop:shopScene,junk:junkScene};
+  standing(c,b,t,talk,[300,440]);el(c,650,443,72,12,'#2b1d3344',null);const R=b.roy||{};pageAt(c,650,440,1.62,c=>{c.scale(R.dir||-1,1);buffRabbit(c,R.st||'idle',t,{was:gymWas,happy:b.k==='r6'})});c.restore()}
+// ---------- Bessie at home ----------
+// Where everybody is: in Dot's basket, out of it, near her, petting her, and at home. [kind, how big, and then x and y for each, and dir]
+const BASKET=[404,464],PALS=[['mouse',1.05,{out:[528,482,1],near:[490,492,1],pet:[528,484,1],home:[528,484,1]}],['rat',1.05,{out:[486,448,1],near:[506,446,1],pet:[540,444,1],home:[500,446,1]}],['mouse',.95,{out:[466,512,1],near:[560,512,1],pet:[590,512,1],home:[748,366,-1]}],['rat',.95,{out:[572,452,1],near:[872,468,-1],pet:[838,470,-1],home:[846,474,-1]}],['mouse',.85,{out:[640,506,-1],near:[840,492,-1],pet:[790,512,-1],home:[800,502,-1]}]];
+const straw=(c,x,y,w,front)=>{for(let i=0;i<w/5;i++){const a=i*2.4,q=x-w+((i*53)%100)/50*w,Y=y-(front?4:10)-Math.abs(Math.sin(a))*10;curve(c,`M${q} ${Y}l${18+i%4*5} ${i%2?-7:7}`,null,INK,6.5);curve(c,`M${q} ${Y}l${18+i%4*5} ${i%2?-7:7}`,null,i%3?'#f0cb6a':'#dcb04c',3.4)}};
+function nestScene(c,b,i,k,t,talk){c.save();coopRoom(c);c.restore();c.save();c.translate(0,-UP);const was=TALE.lines[Math.max(0,i-1)],sitting=x=>x!=='cross'&&x!=='calm',down=blend(+sitting(was.hen),+sitting(b.hen),smooth(part(k,.1,.9))),cross=b.hen==='cross',glad=b.hen==='happy',hen=[672,456];
+  el(c,hen[0],hen[1]+4,128,17,'#2b1d3344',null);straw(c,hen[0],hen[1]+2,130);
+  // She sinks into the straw, and swells a little with every breath
+  const puffed=cross?wave(t,17,.02):0,breath=wave(t,glad?2.2:3,.014);c.save();if(down>.3){c.beginPath();c.rect(-400,-400,1800,426+hen[1]);c.clip()}pageAt(c,hen[0],hen[1]+down*44-(cross?Math.abs(wave(t,8,9)):0),1.32,c=>{c.rotate(puffed+(glad?wave(t,2.2,.018):0));c.scale(1+breath+down*.05,1-breath-down*.05);CAST.bessie.draw(c,t,true)});c.restore();
+  if(cross)for(const[x,y,a]of[[520,250,-.4],[820,230,.4],[800,190,.1]])at0(c,x+wave(t+x,9,3),y,a,1,c=>curve(c,'M0-16V6M0 14V16',null,'#e0435e',7));
+  const seat=(name,p)=>name==='basket'?[...BASKET,1]:p[2][name];
+  const pal=(p,n)=>{const from=seat(was.them,p),to=seat(b.them,p),same=was.them===b.them||i===0,wait=n*.16,g=same?1:smooth(part(k,.15+wait,.95+wait)),moving=g>0&&g<1,hid=b.them==='basket'||(was.them==='basket'&&g===0);if(hid)return;
+    const high=to[1]<400||from[1]<400,hop=was.them==='basket'?Math.sin(g*3.14)*64:high?Math.sin(g*3.14)*90:0,x=blend(from[0],to[0],g),y=blend(from[1],to[1],g)-hop,dir=moving?Math.sign(to[0]-from[0])||to[2]:to[2],pets=b.them==='pet'&&!moving,asleep=b.them==='home'&&!moving&&(n===2||n===4);
+    if(!high||moving)el(c,x,blend(from[1],to[1],g)+2,32*p[1],6,'#2b1d3333',null);
+    pageAt(c,x,y,p[1],c=>{c.scale(dir,1);if(pets)c.rotate(-.05+wave(t+n,5,.04));drawRodent(c,p[0],{t:t+n*.7,walk:moving,sleep:asleep});
+      if(pets){const s=wave(t+n*.9,5,9),f=shade(SPECIES[p[0]].color||'#b9a69a',0);limb(c,`M20-24Q32-34 ${44+s*.4} ${-34+s}`,6,f);el(c,44+s*.4,-34+s,5,5,'#f2b8ae',INK,2.4)}})};
+  PALS.forEach((p,n)=>{if(n<2||(n===2&&b.them==='home'))pal(p,n)});if(down>0){c.globalAlpha=Math.min(1,down*1.6);curve(c,`M${hen[0]-136} ${hen[1]+26}Q${hen[0]-124} ${hen[1]-14} ${hen[0]-84} ${hen[1]-8}Q${hen[0]} ${hen[1]+12} ${hen[0]+84} ${hen[1]-8}Q${hen[0]+124} ${hen[1]-14} ${hen[0]+136} ${hen[1]+26}Q${hen[0]} ${hen[1]+46} ${hen[0]-136} ${hen[1]+26}Z`,'#e3b64f');straw(c,hen[0]-8,hen[1]+30,116,1);straw(c,hen[0]-4,hen[1]+18,104,1);c.globalAlpha=1}PALS.forEach((p,n)=>{if(n>2||(n===2&&b.them!=='home'))pal(p,n)});
+  if(glad)for(let n=0;n<3;n++){const q=(t*.45+n*.34)%1;c.globalAlpha=Math.min(1,(1-q)*2);heart(c,700+n*38+wave(t+n*2,2,7),240-q*78,.9+n*.12);c.globalAlpha=1}
+  // The basket they came in
+  const eyesIn=b.them==='basket'||(was.them==='basket'&&k<.15);el(c,BASKET[0],BASKET[1]+4,50,9,'#2b1d3344',null);pageAt(c,...BASKET,1,c=>{curve(c,'M-34-40Q0-96 34-40',null,INK,11);curve(c,'M-34-40Q0-96 34-40',null,'#b9793f',5);el(c,0,-40,42,12,'#4a2c26');if(eyesIn)for(const x of[-22,-2,18])bugEyes(c,x,-42+wave(t+x,3,1.5),4,false);curve(c,'M-42-40Q-38 0-26 2H26Q38 0 42-40Q0-24-42-40Z','#d9a05c');curve(c,'M-38-24Q0-8 38-24M-33-10Q0 4 33-10M-20-32L-14 1M0-29V2M20-32L14 1',null,'#8c5a34',3)});
+  standing(c,b,t,talk,[288,456]);c.restore();
+  const g=c.createRadialGradient(600,300,260,600,300,800);g.addColorStop(0,'#ffcf7a22');g.addColorStop(1,'#4a241f77');c.fillStyle=g;flood(c)}
+const BACKDROPS={coop:nestScene,gym:gymScene,crawl:crawlScene,shop:shopScene,junk:junkScene};
 function draw(t){const i=Math.max(0,BEATS.findLastIndex(b=>t>=b.t)),b=BEATS[i],k=t-b.t,was=BEATS[Math.max(0,i-1)].cam,m=smooth(part(k,-.1,.6)),[x,y,z]=b.cam.map((v,n)=>blend(was[n],v,m)),drift=1+Math.max(0,k)*.006,Z=z*drift,talk=(+b.mouth[Math.floor(k*20)]||0)/9;
   wholeStage(cx,ink);setView(960+SIDE*2);cx.save();const w=480/Z,X=Math.max(w,Math.min(960-w,x)),h=270/Z,Y=Math.max(h,Math.min(540-h,y));cx.translate(480,270);cx.scale(Z,Z);cx.translate(-X,-Y);BACKDROPS[TALE.where](cx,b,i,Math.max(0,k),t,still.matches?0:talk);cx.restore();
   const dark=Math.max(1-part(t,0,FADE),part(t,END-FADE,END));if(dark>0){cx.fillStyle=`rgba(21,15,36,${dark})`;flood(cx)}}
@@ -78,8 +101,13 @@ function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)()
 const quiet=()=>{try{src?.stop()}catch{}src=null};
 // The recordings are quieter than the instruments, so they go around the volume knob of the music
 let voice=null,effects=null;function speak(){quiet();const b=BEATS[now],from=T-b?.t;if(!b||!on||!running()||!clips[b.k]||from>b.d-.05)return;if(!voice){voice=ac.createGain();voice.connect(ac.destination)}voice.gain.value=mute?0:1;src=ac.createBufferSource();src.buffer=clips[b.k];src.connect(voice);src.start(0,Math.max(0,from))}
+// Lines without words
+const NOISES={coming:(g,t)=>{cluck(ac,g,t,'coming');cluck(ac,g,t+.75,'love')},peck:(g,t)=>cluck(ac,g,t+.35,'peck',.08),squeak:(g,t)=>{tone(ac,g,t+.15,1500,.09,{type:'sine',v:.06,to:2300});tone(ac,g,t+.32,1900,.16,{type:'sine',v:.06,to:2700})},
+  // A hen's purr: a low trill
+  purr:(g,t)=>{for(let n=0;n<26;n++)tone(ac,g,t+.1+n*.085,250+(n%9)*5,.07,{v:.045,to:215,cut:900})},
+  hose:(g,t)=>{for(const[f,v]of[[98,.16],[147,.08],[196,.05]]){tone(ac,g,t+.1,f*.8,.2,{type:'sawtooth',v,to:f,cut:1500});tone(ac,g,t+.28,f,1.75,{type:'sawtooth',v,to:f*.93,attack:.03,cut:1300})}noise(ac,g,t+.1,1.8,{v:.05,f:500,q:.8});[.55,.85].forEach(q=>noise(ac,g,t+q,.14,{v:.2,f:170,q:1}))}};
 // The noises belong to their line: they fade away when somebody taps on to the next one
-function chimeIn(b){effects?.gain.setTargetAtTime(0,ac.currentTime,.05);effects=null;if(!running()||mute)return;const t=ac.currentTime+.02,g=effects=ac.createGain();g.connect(bus);if(b.shadow==='scary')tone(ac,g,t+.5,70,1.4,{v:.05,to:58});if(b.crash>0){noise(ac,g,t+b.crash+.1,.22,{v:.22,f:700,q:.8});[180,140,210].forEach((f,i)=>tone(ac,g,t+b.crash+.14+i*.09,f,.12,{type:'square',v:.04,to:f*.6}))}if(b.tarp==='off'){noise(ac,g,t+b.d*.55,.6,{v:.08,f:900,to:2600,q:.7});[67,71,74,79].forEach((n,i)=>pluck(ac,g,t+b.d*.55+.35+i*.11,n,.05,.6))}if(b.hat==='flies')tone(ac,g,t+.5,320,.7,{type:'sine',v:.03,to:760});if(b.pd?.hat&&!b.shadow)[72,79].forEach((n,i)=>pluck(ac,g,t+i*.09,n,.05));if(b.shadow==='mayor')[60,64,67,72,76,79,84].forEach((n,i)=>pluck(ac,g,t+.3+i*.16,n,.045,.6))}
+function chimeIn(b){effects?.gain.setTargetAtTime(0,ac.currentTime,.05);effects=null;if(!running()||mute)return;const t=ac.currentTime+.02,g=effects=ac.createGain();g.connect(bus);if(b.shadow==='scary')tone(ac,g,t+.5,70,1.4,{v:.05,to:58});NOISES[b.sound]?.(g,t);if(b.crash>0){noise(ac,g,t+b.crash+.1,.22,{v:.22,f:700,q:.8});[180,140,210].forEach((f,i)=>tone(ac,g,t+b.crash+.14+i*.09,f,.12,{type:'square',v:.04,to:f*.6}))}if(b.tarp==='off'){noise(ac,g,t+b.d*.55,.6,{v:.08,f:900,to:2600,q:.7});[67,71,74,79].forEach((n,i)=>pluck(ac,g,t+b.d*.55+.35+i*.11,n,.05,.6))}if(b.hat==='flies')tone(ac,g,t+.5,320,.7,{type:'sine',v:.03,to:760});if(b.pd?.hat&&!b.shadow)[72,79].forEach((n,i)=>pluck(ac,g,t+i*.09,n,.05));if(b.shadow==='mayor')[60,64,67,72,76,79,84].forEach((n,i)=>pluck(ac,g,t+.3+i*.16,n,.045,.6))}
 // ---------- Playing it ----------
 const leave=()=>{location.href=passOn(TALE.next)};
 function show(){const more=T>0;$('veil').hidden=on;$('bar').hidden=!on;$('vh').textContent=more?'Pawzed':TALE.n;$('start').textContent=more?'Keep watching':'Watch';if(!on)$('start').focus({preventScroll:true})}

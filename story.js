@@ -2,6 +2,18 @@
 // k = the recording in voice-between.js. cam = where the camera looks, and how close. dot and pd = how they stand (see between.js)
 "use strict";
 const STORY={
+// After the chicken coop. Epicurus taught in a garden, with his friends. sound = a noise and no recording, d = how long it takes
+bessie:{n:'Softer than she looks',next:'index.html?home',where:'coop',lines:[
+{k:'h1',who:'Bessie',s:'BAWK! Bawk-bawk-BAWK!',sound:'coming',d:1.5,cam:[640,330,1.45],hen:'cross',them:'basket'},
+{k:'s1',who:'Polkadot',s:'Easy, Bessie. The fighting is over.',cam:[370,310,1.5],hen:'calm',them:'basket',dot:{aF:[-.3,40]}},
+{k:'h2',who:'Bessie',s:'...Buk.',sound:'peck',d:1.7,cam:[640,340,1.35],hen:'sit',them:'basket'},
+{k:'s2',who:'Polkadot',s:'You can all come out now. Nobody here is going to eat you.',cam:[430,330,1.3],hen:'sit',them:'out',dot:{lean:.16,aF:[.5,40]}},
+{k:'h3',who:'A mouse',s:'Squeak?',sound:'squeak',d:1.3,cam:[560,380,1.65],hen:'sit',them:'out'},
+{k:'s3',who:'Polkadot',s:'Go on. She’s softer than she looks.',cam:[430,330,1.35],hen:'sit',them:'near',dot:{aF:[-.1,44]}},
+{k:'h4',who:'Bessie',s:'Brrrrrrrrr...',sound:'purr',d:2.6,cam:[650,360,1.5],hen:'happy',them:'pet'},
+{k:'s4',who:'Polkadot',s:'She likes it.',cam:[330,310,1.7],hen:'happy',them:'pet',dot:{happy:1,aF:[-.4,34]}},
+{k:'s5',who:'Polkadot',s:'Epicurus said that all you need to be happy is a garden, good friends, and time to think.',cam:[520,320,1.2],hen:'happy',them:'home',dot:{happy:1,aF:[-1,36]}},
+{k:'s6',who:'Polkadot',s:'I think he forgot the chicken.',cam:[600,330,1.3],hen:'happy',them:'home',dot:{happy:1,aF:[-.3,34]},hold:2.4}]},
 playdough:{n:'The right mouse for the job',next:'index.html?home',where:'crawl',lines:[
 {k:'p1',who:'Playdough',s:'So... you’re really not going to eat me?',cam:[610,398,2],pd:{at:'behind'}},
 {k:'d1',who:'Polkadot',s:'No. I’m a philosopher. I’m building a city for rodents, in the chicken coop.',cam:[470,320,1.25],pd:{at:'behind'},dot:{aF:[-.5,38]}},
@@ -37,17 +49,17 @@ carpenter:{n:'Somebody with a chisel',next:'index.html?home',where:'shop',lines:
 {k:'e7',who:'Polkadot',s:'And take that with you. Grandpa’s thumb can’t take any more chiseling.',cam:[560,350,1.35],rat:{},dot:{aF:[-.4,42]},crash:-1,hold:2.2}]},
 // After Royal's Rabbit House. Plato was a wrestler, or so they say
 royal:{n:'Nobody skips leg day',next:'index.html?home',where:'gym',lines:[
-{k:'r1',who:'Royal',s:'Bro. BRO. Nobody has ever beaten me.',cam:[630,285,1.25],roy:{}},
-{k:'g1',who:'Polkadot',s:'Nobody?',cam:[350,300,1.7],roy:{},dot:{aF:[-.3,32]}},
-{k:'r2',who:'Royal',s:'Nobody! And you’re a bit... flabby.',cam:[480,320,1.2],roy:{st:'wind'}},
-{k:'g2',who:'Polkadot',s:'I prefer “philosophical”.',cam:[340,300,1.8],roy:{},dot:{aF:[-.8,30]}},
-{k:'r3',who:'Royal',s:'What’s your secret? How do you train?',cam:[630,285,1.25],roy:{st:'puff'}},
-{k:'g3',who:'Polkadot',s:'I nap.',cam:[340,305,1.85],roy:{st:'puff'},dot:{happy:1}},
-{k:'r4',who:'Royal',s:'Rest day. EVERY day. Bro, that’s genius!',cam:[630,280,1.22],roy:{st:'press'}},
+{k:'r1',who:'Royal',s:'Bro. BRO. Nobody has ever beaten me.',cam:[630,285,1.25],roy:{st:'wow'}},
+{k:'g1',who:'Polkadot',s:'Nobody?',cam:[350,300,1.7],roy:{st:'wow'},dot:{aF:[-.3,32]}},
+{k:'r2',who:'Royal',s:'Nobody! And you’re a bit... flabby.',cam:[480,320,1.2],roy:{st:'point'}},
+{k:'g2',who:'Polkadot',s:'I prefer “philosophical”.',cam:[340,300,1.8],roy:{st:'point'},dot:{aF:[-.8,30]}},
+{k:'r3',who:'Royal',s:'What’s your secret? How do you train?',cam:[630,285,1.25],roy:{st:'ask'}},
+{k:'g3',who:'Polkadot',s:'I nap.',cam:[340,305,1.85],roy:{st:'ask'},dot:{happy:1}},
+{k:'r4',who:'Royal',s:'Rest day. EVERY day. Bro, that’s genius!',cam:[630,280,1.22],roy:{st:'wow'}},
 {k:'g4',who:'Polkadot',s:'They say Plato was a wrestler, you know.',cam:[450,310,1.2],roy:{},dot:{aF:[-1.1,38]}},
-{k:'r5',who:'Royal',s:'Plato LIFTS?',cam:[665,280,1.45],roy:{st:'hit'}},
+{k:'r5',who:'Royal',s:'Plato LIFTS?',cam:[665,280,1.45],roy:{st:'ask'}},
 {k:'g5',who:'Polkadot',s:'I’m building a city for rodents. They could use somebody to train them.',cam:[520,280,1],roy:{dir:1},dot:{aF:[-.2,44]}},
-{k:'r6',who:'Royal',s:'I’m in, bro. But nobody skips leg day.',cam:[600,280,1.2],roy:{st:'press'},hold:2.2}]},
+{k:'r6',who:'Royal',s:'I’m in, bro. But nobody skips leg day.',cam:[600,280,1.2],roy:{st:'flex'},hold:2.2}]},
 // After Ted's Place. The two possums are only called by what they are
 buck:{n:'One cat’s junk',next:'index.html?home',where:'junk',lines:[
 {k:'b1',who:'Cousin Buck',s:'You did it, cousin! You whupped ’em both!',cam:[400,350,1.4],buck:1},
@@ -64,4 +76,7 @@ buck:{n:'One cat’s junk',next:'index.html?home',where:'junk',lines:[
 {k:'f4',who:'Polkadot',s:'That is a very big pile of junk.',cam:[700,250,1.15],lead:'up',pal:'up',tarp:'gone'},
 {k:'b5',who:'Cousin Buck',s:'Nine hubcaps, a hose, and a real good stick. It’s all yours!',cam:[430,350,1.5],lead:'up',pal:'up',tarp:'gone',buck:1},
 {k:'f5',who:'Polkadot',s:'Hmm. One cat’s junk is another mouse’s city wall.',cam:[290,310,1.7],lead:'up',pal:'up',tarp:'gone',dot:{happy:1,aF:[-1,36]}},
-{k:'b6',who:'Cousin Buck',s:'Aw, you goin’ already? I got one more thing to show ya!',cam:[540,280,1],lead:'up',pal:'up',tarp:'gone',buck:1,dot:{aF:[.7,28]},hold:2}]}};
+{k:'b6',who:'Cousin Buck',s:'Aw, you goin’ already? I got one more thing to show ya!',cam:[540,280,1],lead:'up',pal:'up',tarp:'gone',buck:1,dot:{aF:[.7,28]}},
+{k:'b7',who:'Cousin Buck',s:'Watch this! I learned to play the hose!',cam:[500,330,1.45],lead:'up',pal:'up',tarp:'gone',buck:1,hose:'ready'},
+{k:'b8',who:'Cousin Buck',s:'HOOOOOOOONK!',sound:'hose',d:2.6,cam:[590,320,1.15],lead:'down',pal:'down',tarp:'gone',hose:'play',dot:{hurt:1,lean:-.12}},
+{k:'f6',who:'Polkadot',s:'Now I see why they play dead.',cam:[470,330,1.2],lead:'down',pal:'down',tarp:'gone',hose:'ready',dot:{lean:-.05},hold:2.4}]}};

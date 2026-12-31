@@ -18,24 +18,8 @@ function eyes(c,x,y,gap,s,st,o={}){
 // ---------- A rodent (or possum) on its hind legs ----------
 // aF, aB: front and back arm, 0 is down and 1.57 is straight ahead. held: angle of the thing in the hand
 const STANCE={idle:{aF:.95,aB:-.35,held:-1.15,lean:0},walk:{aF:.95,aB:-.35,held:-1.05,lean:.06},wind:{aF:3.5,aB:.9,held:-2.5,lean:-.2},hit:{aF:1.5,aB:-1.1,held:.12,lean:.26},hurt:{aF:2.4,aB:-2.1,held:-.6,lean:-.3},end:{aF:.35,aB:-.5,held:0,lean:0},push:{aF:1.45,aB:1.25,held:0,lean:.2}};
-function upright(c,L,st,t=0){
-  const run=st==='walk'||st==='push',P=STANCE[st],{fur,w=27,r=24,sn=9,skin='#eab3a8'}=L,belly=L.belly||shade(fur,.45),end=st==='end',step=run?wave(t,11,13):st==='hit'?11:0,bob=run?-Math.abs(wave(t,11,4)):wave(t,3,1),sit=end?15:0;
-  const dark=shade(fur,-.2),swing=st==='push'?0:st==='walk'?wave(t,11,.25):wave(t,2.6,.05),sh=-68,limbW=L.limb||9;
-  c.save();c.translate(st==='hit'?8:0,bob+sit);
-  L.tail?.(c,t,sit);
-  // Legs. Sitting down, they stick out in front
-  const leg=(x,s,col)=>{if(end){limb(c,`M${x} -24L${x+22} -20`,limbW+2,col);el(c,x+29,-23,7,10,skin)}else{limb(c,`M${x} -26L${x+s} ${-6-bob}`,limbW+2,col);el(c,x+s+5,-5-bob,12,6,skin)}};
-  leg(L.buff?-17:-10,-step,dark);if(L.buff)leg(17,step,fur);
-  c.translate(0,-22);c.rotate(L.buff&&(st==='idle'||st==='walk')?-.06:P.lean);c.translate(0,22);
-  const arm=(x,a,col,item)=>{const len=L.arm||31,X=x+Math.sin(a)*len,Y=sh+7+Math.cos(a)*len,mx=x+Math.sin(a-.45)*len*.55,my=sh+7+Math.cos(a-.45)*len*.55;limb(c,`M${x} ${sh+7}Q${mx} ${my} ${X} ${Y}`,limbW,col);if(L.buff){const bx=x+Math.sin(a)*len*.4,by=sh+7+Math.cos(a)*len*.4;c.save();c.translate(bx,by);c.rotate(-a);el(c,0,0,limbW*.86,len*.36,col);el(c,0,0,limbW*.86-1.4,len*.36-1.4,col,null);curve(c,`M${limbW*.3} ${-len*.16}q${limbW*.36} ${len*.13} 0 ${len*.26}`,null,L.buff,3);c.restore()}if(item&&!end)at0(c,X,Y,P.held+(st==='idle'?wave(t,3,.05):0),1,item);el(c,X,Y,7,7,skin)};
-  L.cape?.(c,st,t);
-  arm(-w*(L.buff?.66:.5),P.aB-swing,L.sleeve?shade(L.sleeve,-.15):dark,L.off);
-  const body=L.buff?`M${-w*.42} ${sh-9}C${-w*1.02} ${sh-5} ${-w*1.02} ${sh+12} ${-w*.86} ${sh+24}Q${-w*.7} ${sh+34} ${-w*.7} ${sh+42}L${-w*.74} -15Q0 -6 ${w*.74} -15L${w*.7} ${sh+38}C${w*1.24} ${sh+24} ${w*1.5} ${sh-10} ${w*.5} ${sh-8}Z`:`M${-w*.55} ${sh-6}C${-w*1.12} ${sh+12} ${-w*1.25} -22 ${-w*.72} -14Q0 -6 ${w*.72} -14C${w*1.25} -22 ${w*1.12} ${sh+12} ${w*.55} ${sh-6}Z`;
-  curve(c,body,fur);c.save();c.clip(new Path2D(body));el(c,w*.28,-34,w*.72,29,belly,null);L.wear?.(c,w,sh);c.restore();curve(c,body,null);
-  if(!L.skirt&&!L.buff)leg(10,step,fur);L.skirt?.(c,t);L.over?.(c,w,sh);
-  // Head
-  const hx=L.buff?1:5,hy=sh-r*.98+wave(t,3,.7)+(end?3:0);
-  c.save();c.translate(hx,hy);if(st==='hurt')c.rotate(-.16);if(end)c.rotate(wave(t,2.4,.07));
+// The head, around its own middle. look = other eyes than the ones that go with st
+function headOf(c,L,st,t,look){const{fur,r=24,sn=9}=L,belly=L.belly||shade(fur,.45),end=st==='end';
   const ear=(x,y,k)=>L.ear?L.ear(c,x,y,k):(el(c,x,y,r*.62*k,r*.68*k,fur),el(c,x+1,y+1,r*.4*k,r*.46*k,'#f2a9a6',null));
   ear(r*.55,-r*.92,.84);
   const head=`M${-r} 0C${-r} ${-r*1.2} ${r*.6} ${-r*1.25} ${r*.95} ${-r*.15}L${r+sn} ${r*.22}C${r+sn+4} ${r*.68} ${r*.4} ${r} 0 ${r}C${-r*.6} ${r} ${-r} ${r*.6} ${-r} 0Z`;
@@ -46,9 +30,28 @@ function upright(c,L,st,t=0){
   else{curve(c,end?`M${r*.4} ${r*.72}q5-6 9 0t9-1`:`M${r*.3} ${r*.52}Q${r*.62} ${r*.84} ${r*1.02} ${r*.52}`,null,INK,2.8);if(!L.fangs)rr(c,r*.72,r*.62,7,8,1.5,'#fffdf2',INK,1.8)}
   if(L.fangs)for(const x of[.55,.86])poly(c,[[r*x-3,r*.62],[r*x+3,r*.6],[r*x+.5,r*.62+8]],'#fffdf2',INK,1.6);
   el(c,r+sn-1,r*.2,5,4.4,L.nose||'#d9717c');
-  eyes(c,r*.12,-r*.16,r*.66,L.es||7.5,st,{lid:.18,fur:L.head||fur,...L.eye});
-  L.hat?.(c,r,t,st);if(end)dizzyStars(c,0,-r*(L.high||1.8),r*1.25,t);c.restore();
-  arm(w*(L.buff?.74:.42),P.aF+swing,L.sleeve||fur,L.item);
+  eyes(c,r*.12,-r*.16,r*.66,L.es||7.5,look||st,{lid:.18,fur:L.head||fur,...L.eye});
+  L.hat?.(c,r,t,st);if(end)dizzyStars(c,0,-r*(L.high||1.8),r*1.25,t);}
+function upright(c,L,st,t=0){
+  const run=st==='walk'||st==='push',P=STANCE[st],{fur,w=27,r=24,sn=9,skin='#eab3a8'}=L,belly=L.belly||shade(fur,.45),end=st==='end',step=run?wave(t,11,13):st==='hit'?11:0,bob=run?-Math.abs(wave(t,11,4)):wave(t,3,1),sit=end?15:0;
+  const dark=shade(fur,-.2),swing=st==='push'?0:st==='walk'?wave(t,11,.25):wave(t,2.6,.05),sh=-68,limbW=L.limb||9;
+  c.save();c.translate(st==='hit'?8:0,bob+sit);
+  L.tail?.(c,t,sit);
+  // Legs. Sitting down, they stick out in front
+  const leg=(x,s,col)=>{if(end){limb(c,`M${x} -24L${x+22} -20`,limbW+2,col);el(c,x+29,-23,7,10,skin)}else{limb(c,`M${x} -26L${x+s} ${-6-bob}`,limbW+2,col);el(c,x+s+5,-5-bob,12,6,skin)}};
+  leg(-10,-step,dark);
+  c.translate(0,-22);c.rotate(P.lean);c.translate(0,22);
+  const arm=(x,a,col,item)=>{const len=L.arm||31,X=x+Math.sin(a)*len,Y=sh+7+Math.cos(a)*len,mx=x+Math.sin(a-.45)*len*.55,my=sh+7+Math.cos(a-.45)*len*.55;limb(c,`M${x} ${sh+7}Q${mx} ${my} ${X} ${Y}`,limbW,col);if(item&&!end)at0(c,X,Y,P.held+(st==='idle'?wave(t,3,.05):0),1,item);el(c,X,Y,7,7,skin)};
+  L.cape?.(c,st,t);
+  arm(-w*.5,P.aB-swing,L.sleeve?shade(L.sleeve,-.15):dark,L.off);
+  const body=`M${-w*.55} ${sh-6}C${-w*1.12} ${sh+12} ${-w*1.25} -22 ${-w*.72} -14Q0 -6 ${w*.72} -14C${w*1.25} -22 ${w*1.12} ${sh+12} ${w*.55} ${sh-6}Z`;
+  curve(c,body,fur);c.save();c.clip(new Path2D(body));el(c,w*.28,-34,w*.72,29,belly,null);L.wear?.(c,w,sh);c.restore();curve(c,body,null);
+  if(!L.skirt)leg(10,step,fur);L.skirt?.(c,t);L.over?.(c,w,sh);
+  // Head
+  const hx=5,hy=sh-r*.98+wave(t,3,.7)+(end?3:0);
+  c.save();c.translate(hx,hy);if(st==='hurt')c.rotate(-.16);if(end)c.rotate(wave(t,2.4,.07));
+  headOf(c,L,st,t);c.restore();
+  arm(w*.42,P.aF+swing,L.sleeve||fur,L.item);
   c.restore();
   if(end&&L.dropped)L.dropped(c)}
 const thinTail=(col,w=5)=>(c,t,sit)=>{const s=wave(t,2.4,6);limb(c,`M-17 -20C-46 ${-4-sit} -58 -34 ${-52-s*.4} ${-46+s}S-76 ${-62+s} -80 ${-50+s}`,w,col)};
@@ -89,14 +92,14 @@ const shavings=(c,p)=>{for(const[x,y,k]of p)at0(c,x,y,k,1,c=>{curve(c,'M-8 0C-10
 function carpenter(c,st,t){if(st==='hit')zoom(c,-34,-96);upright(c,CARPENTER,st,t);if(st==='hit')shavings(c,[[104,-94,.4],[116,-60,1.4]])}
 
 // ---------- 4. Royal, before he opens the gym ----------
-const mitt=c=>{el(c,5,0,14,13,'#e0435e');el(c,0,-10,7,5.5,'#e0435e');rr(c,-12,-8,8,16,3,'#fff',INK,2.4);curve(c,'M8-7q6 3 5 9',null,'#f58aa0',3)};
-const ROYAL={fur:'#7d6152',belly:'#a58874',w:37,r:24,sn:3,es:8.5,skin:'#a58874',nose:'#e98a96',high:1.9,item:mitt,off:mitt,muzzle:'#a58874',eye:{iris:'#5b3524',lid:.1},buff:'#a58874',limb:15,arm:37,
+// His body is in rabbit.js
+const ROYAL={fur:'#7d6152',belly:'#a58874',w:37,r:24,sn:3,es:8.5,skin:'#a58874',nose:'#e98a96',high:1.9,muzzle:'#a58874',eye:{iris:'#5b3524',lid:.1},buff:'#a58874',
   // Chest and stomach muscles
   over:(c,w,sh)=>{curve(c,`M${-w*.28} ${sh+15}Q${-w*.02} ${sh+31} ${w*.27} ${sh+19}Q${w*.62} ${sh+30} ${w*.86} ${sh+13}M${w*.27} ${sh+3}V${sh+19}`,null,'#5d4638',3.4);curve(c,`M${w*.27} ${sh+27}V-20M${w*.02} ${sh+36}q${w*.25} 5 ${w*.5} 0M${w*.04} ${sh+46}q${w*.23} 5 ${w*.46} 0`,null,'#8a6d59',2.6)},
-  ear:(c,x,y,k)=>at0(c,x*.75,y+5,x>0?.22:-.24,k,c=>{curve(c,'M-10 4C-17-32-12-66 0-68C12-66 17-32 10 4Z','#7d6152');curve(c,'M-4 0C-8-29-6-54 0-57C6-54 8-29 4 0Z','#b08d78',null)}),tail:c=>el(c,-29,-24,10,10,'#a58874'),
+  ear:(c,x,y,k)=>at0(c,x*.75,y+5,x>0?.22:-.24,k,c=>{curve(c,'M-10 4C-17-32-12-66 0-68C12-66 17-32 10 4Z','#7d6152');curve(c,'M-4 0C-8-29-6-54 0-57C6-54 8-29 4 0Z','#b08d78',null)}),
   face:(c,r)=>{for(const x of[r*.12,r*.78])el(c,x,-r*.16,12,14,'#d8bfa6',null)},
   hat:(c,r)=>{curve(c,`M${-r*.98} ${-r*.42}Q0 ${-r*1.02} ${r*.86} ${-r*.42}L${r*.66} ${-r*.84}Q0 ${-r*1.36} ${-r*.8} ${-r*.84}Z`,'#7d55c7');curve(c,`M${-r*.8} ${-r*.64}Q0 ${-r*1.18} ${r*.72} ${-r*.64}`,null,'#c9b1f2',2.5)}};
-function royalFight(c,st,t){if(st==='join'){c.save();c.scale(.78,.78);CAST.royal.draw(c,t);c.restore();heart(c,62,-128+wave(t,2.4,4),1);return}if(st==='hit')zoom(c,-46,-92);upright(c,ROYAL,st,t)}
+function royalFight(c,st,t){if(st==='join'){c.save();c.scale(.78,.78);CAST.royal.draw(c,t);c.restore();heart(c,62,-128+wave(t,2.4,4),1);return}if(st==='hit')zoom(c,-52,-92);buffRabbit(c,st==='push'?'charge':st,t,{bare:st==='end'})}
 
 // ---------- 5. The possum gang ----------
 const possumEar=(c,x,y,k)=>{el(c,x,y-3,12*k,14*k,'#3a2f3c');el(c,x-1,y-12*k,6*k,4.5*k,'#f2a9b0',null)};
