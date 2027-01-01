@@ -44,6 +44,7 @@ townPark2:['Epicurus','Two bugs stop here every night to play. They always want 
 townPark3:['Epicurus','Good friends, good snacks, and nobody yelling. That’s the whole secret.','Warm and cheerful.'],
 townPark4:['Epicurus','WHAT? Sorry. Headphones.','Shouting, then normal.'],
 townGrown:['Polkadot','Look how it grew while I was out. I take full credit.','Pleased with himself.'],
+townHomes:['Polkadot','Everybody has a home now. I counted twice. Then I took a nap.','Deeply happy, and a little sleepy.'],
 townLost:['Polkadot','We keep the chair by the door. In case of good news.','Quiet and warm. Sad, but not hopeless.'],
 townSaved:['Polkadot','Nobody gets carried off in my town.','Firm, still a little out of breath.'],
 townWonBack:['Polkadot','Our book is back! They even marked the page.','Surprised, and almost impressed.'],

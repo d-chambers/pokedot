@@ -31,8 +31,9 @@ const GIANT={...FOES.big,hp:96,speed:2.1,dmg:28,windup:40,lunge:8.8,rest:52},tra
 // Easy is for 8 to 10 years, medium for 12 and 13, and hard for people who play a lot. Chosen with a new game, and it stays that way, so in hard there is a little help too, but only after five losses: nobody should be stuck for good.
 // hurt: damage to Dot. hp, speed, wind, rest: of every enemy (wind is how long the ! shows before an attack, rest how long it waits after one). more: how many more attack at once. help: after how many losses in the same fight it gets easier . milk: how much a bowl heals
 const PLAIN={hurt:1,hp:1,speed:1,wind:1,rest:1,more:0,help:2,milk:40},MODES={easy:{...PLAIN,hurt:.85,wind:1.15,rest:1.15,help:1},medium:{hurt:1.2,hp:1.05,speed:1.06,wind:.84,rest:.7,more:1,help:2,milk:35},hard:{hurt:1.5,hp:1.12,speed:1.1,wind:.75,rest:.55,more:1,help:5,milk:32}};
-// The first two levels are for learning, so medium and hard are only partly as strong there
-const LEARN={coop:.4,crawl:.65},modeIn=(mode,id)=>{const M=MODES[mode]||PLAIN,part=mode==='easy'?0:LEARN[id];if(!part)return M;const at={...M,more:id==='coop'?0:M.more};for(const k of['hurt','hp','speed','wind','rest'])at[k]=1+(M[k]-1)*part;return at};
+// The first two levels are for learning, so medium and hard are only partly as strong there. Later Dot has better gear, so medium goes part of the way to hard
+const LEARN={medium:{coop:.2,crawl:.6},hard:{coop:.4,crawl:.65}},LATER={sheshed:.3,pantry:.4,basement:.5,park:.5,pond:.6,garden:.6};
+const modeIn=(mode,id)=>{const M=MODES[mode]||PLAIN,part=LEARN[mode]?.[id],on=mode==='medium'&&LATER[id];if(!part&&!on)return M;const from=part?PLAIN:M,to=part?M:MODES.hard,at={...M,more:id==='coop'?0:M.more};for(const k of['hurt','hp','speed','wind','rest'])at[k]=from[k]+(to[k]-from[k])*(part||on);return at};
 // The beetle and the stinkbug come with medium, and the queen and the mantis only with hard. Each needs something else. The beetle's shell stops everything from the front: get behind it, land on it, or wait until it rests.
 // The stinkbug bursts into a cloud when somebody stays close. The queen keeps away and calls ants until she is beaten.
 // The mantis puts up its arms (f.guard), and whoever hits it then is hit back at once. Wait until the arms are down, or until it has struck

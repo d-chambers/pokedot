@@ -6,6 +6,10 @@
 const TOWN=(()=>{
 // DOOR: from where to where the barn door is open. Everybody comes in and goes out there
 const L=1000,D=420,DOOR=[105,315],BEDS=3,beds=S=>BEDS+(knows(S,'share')?1:0);
+// A house can get two more floors, each with room for FLOOR more. Who lives up there only looks out of the window, unless there is a job for them
+const FLOOR=4,FLOORS=2,roomIn=(S,h)=>beds(S)+FLOOR*(h.floors||0),floorsOf=S=>all(S,'house').reduce((n,h)=>n+(h.floors||0),0),floorCost=S=>18+4*floorsOf(S);
+const canFloor=(S,h)=>h?.k==='house'&&S.phase==='day'&&have(S,SHOWN.house)&&(h.floors||0)<FLOORS&&S.scrap>=floorCost(S),outside=S=>S.folk.filter(p=>!p.up);
+function addFloor(S,h){if(!canFloor(S,h))return false;S.scrap-=floorCost(S);h.floors=(h.floors||0)+1;S.ver++;fill(S);return true}
 const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // Math.hypot is slow, and this is asked thousands of times a second
 const hyp=(x,y)=>Math.sqrt(x*x+y*y),far=(a,b)=>hyp(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -82,11 +86,13 @@ const named=S=>{const used=new Set([...S.folk.map(p=>p.n),...S.gone.map(g=>g.n)]
 const nameOf=n=>WHO[n%WHO.length][0]+(n<WHO.length?'':' '+['','the Second','the Third','the Fourth'][Math.floor(n/WHO.length)]),habitOf=n=>WHO[n%WHO.length][1];
 // Easy, medium and hard, like MODES in fight.js. n: how many bugs come, nerve: how tough they are
 const MODES={easy:{n:.9,nerve:.95},medium:{n:1.1,nerve:1.12},hard:{n:1.25,nerve:1.3}},modeOf=S=>{const M=MODES[S.mode]||{n:1,nerve:1};
-  // The very first night is for learning, and in a hard game the last four get tougher and tougher
-  if(!S.nights)return{n:Math.min(1,M.n),nerve:Math.min(1,M.nerve)};const last=S.mode==='hard'?Math.max(0,Math.min(12,S.nights+1)-8):0;return{n:M.n*(1+last*LAST[0]),nerve:M.nerve*(1+last*LAST[1])}},LAST=[.1,.22];
+  // The very first night is for learning. Later a good town would have it too easy, so in medium and hard the nights get tougher and tougher
+  if(!S.nights)return{n:Math.min(1,M.n),nerve:Math.min(1,M.nerve)};const[from,n,nerve]=LATE[S.mode]||[12,0,0],late=Math.max(0,Math.min(12,S.nights+1)-from);return{n:M.n*(1+late*n),nerve:M.nerve*(1+late*nerve)}};
+// After which night that begins, and how much more bugs and nerve come with each one
+const LATE={medium:[7,.05,.11],hard:[8,.1,.22]};
 function make(save,rand=Math.random){const w=save.town,S={mode:save.level||'',tiger:[...w?.tiger||[]],wears:w?.wears||'',rand,ids:1,ver:0,t:0,phase:'day',done:save.done.filter(k=>BRINGS[k]),party:save.done.includes('finale'),rodents:[...save.rodents],things:[],folk:[],gone:[],nights:w?.nights||0,food:w?.food??6,scrap:w?.scrap??8,read:[],robbed:[],line:[...w?.line||[]].filter(k=>BOOKS[k]),pages:{},best:w?.best||0,safe:w?.safe||0,seen:[...w?.seen||[]],told:[...w?.told||[]],foes:[],balls:[],ev:[],news:[],coins:0,wood:true,granted:w?.granted||0,g:save.g||0,tries:w?.tries||0,gear:{...w?.gear},learned:[...w?.learned||[]],style:w?.style||'',ideas:{...w?.ideas},mused:w?.mused||0,fewer:w?.fewer??-1,twice:w?.twice??-1,paid:{...w?.paid},tools:Math.min(3,save.tools?.length||0),brought:0,shop:0};
   if(w){const ids=[];for(const[k0,x,y,...who]of w.things){// An older town had lamps, and flowers where the gardens are now
-      const k=k0==='flowers'?'garden':k0,spare=k0==='lamp'||k0==='flowers'&&all(S,'garden').length>=T.garden.max;if(spare)S.scrap+=k0==='lamp'?4:2;ids.push(T[k]&&!spare?add(S,k,x,y).id:-1);if(who.length&&CREW.includes(k)){const t=S.things.at(-1);t.team=[...new Set(who)].map(n=>n-1).filter(n=>!S.things.some(t=>t.team?.includes(n))).slice(0,SEATS(t))}}
+      const k=k0==='flowers'?'garden':k0,spare=k0==='lamp'||k0==='flowers'&&all(S,'garden').length>=T.garden.max;if(spare)S.scrap+=k0==='lamp'?4:2;ids.push(T[k]&&!spare?add(S,k,x,y).id:-1);if(k==='house'&&who[0])S.things.at(-1).floors=Math.min(FLOORS,who[0]);if(who.length&&CREW.includes(k)){const t=S.things.at(-1);t.team=[...new Set(who)].map(n=>n-1).filter(n=>!S.things.some(t=>t.team?.includes(n))).slice(0,SEATS(t))}}
     // Before there was peace, the third number meant something else
     w.folk.forEach(([k,n,g,h])=>S.folk.push({...pal(k,n,ids[h]??-1),glad:S.told.includes('townPeace')&&g?1:0}));S.gone=w.gone.map(([k,n])=>({k,n}));
     // A garden needs more room than the flowers did
@@ -107,7 +113,7 @@ function make(save,rand=Math.random){const w=save.town,S={mode:save.level||'',ti
   fill(S);S.ev=[];S.plan=plan(S);for(const p of S.folk)stand(S,p);return S}
 const pal=(k,n,h)=>({k,n,h,x:0,y:0,st:'stand',wait:0,dir:1,glad:0});
 // What goes into the save. Houses are remembered by their place in the list of things. A night that is not over counts for nothing yet, except who was lost
-function pack(S){const q=S.phase==='night'?S.start:{},things=S.things.slice(0,q.n??S.things.length);return{nights:S.nights,food:q.food??S.food,scrap:q.scrap??S.scrap,read:S.read,robbed:q.robbed??S.robbed,line:S.line,pages:S.pages,best:S.best,safe:S.safe,granted:S.granted,tries:S.tries,gear:S.gear,tiger:S.tiger,wears:S.wears,learned:S.learned,style:S.style,ideas:S.ideas,mused:S.mused,fewer:S.fewer,twice:S.twice,paid:S.paid,seen:S.seen,told:S.told,things:things.map(t=>[t.k,Math.round(t.x),Math.round(t.y),...teamOf(S,t).map(p=>p.n+1)]),folk:S.folk.map(p=>[p.k,p.n,p.glad,S.things.findIndex(t=>t.id===p.h)]),gone:S.gone.map(g=>[g.k,g.n])}}
+function pack(S){const q=S.phase==='night'?S.start:{},things=S.things.slice(0,q.n??S.things.length);return{nights:S.nights,food:q.food??S.food,scrap:q.scrap??S.scrap,read:S.read,robbed:q.robbed??S.robbed,line:S.line,pages:S.pages,best:S.best,safe:S.safe,granted:S.granted,tries:S.tries,gear:S.gear,tiger:S.tiger,wears:S.wears,learned:S.learned,style:S.style,ideas:S.ideas,mused:S.mused,fewer:S.fewer,twice:S.twice,paid:S.paid,seen:S.seen,told:S.told,things:things.map(t=>[t.k,Math.round(t.x),Math.round(t.y),...t.floors?[t.floors]:teamOf(S,t).map(p=>p.n+1)]),folk:S.folk.map(p=>[p.k,p.n,p.glad,S.things.findIndex(t=>t.id===p.h)]),gone:S.gone.map(g=>[g.k,g.n])}}
 // ---------- The day ----------
 const spanOf=t=>T[t.k].wall?{x0:t.x-14,x1:t.x+14,y0:t.y-T.caps.wall,y1:t.y+T.caps.wall}:{x0:t.x-T[t.k].r,x1:t.x+T[t.k].r,y0:t.y-T[t.k].r*.82,y1:t.y+T[t.k].r*.82};
 const overlap=(a,b)=>a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1;
@@ -147,14 +153,15 @@ const left=(S,k)=>T[k].max+(peace(S)?{house:4,garden:2}[k]||0:0)-count(S,k),can=
 function buy(S,k,x,y){if(!shelf(S).includes(k)||!can(S,k))return null;const at=free(S,{k,id:0},x,y,90);if(!at)return null;S.scrap-=price(S,k);const t=add(S,k,...at);t.hp=sturdy(S,t);if(k==='house')fill(S);if(S.phase==='night')walls(S);for(const p of wishes(S))if(p.want===k){grant(S,p);break}return t}
 function move(S,t,x,y){if(T[t.k].fixed||S.phase!=='day')return false;const at=free(S,t,x,y,120);if(!at)return false;[t.x,t.y]=at;S.ver++;for(const p of living(S,t))p.go=null;return true}
 // Whoever sleeps in the nest boxes moves in as soon as there is a bed. Every house gets three different ones if it can
-function fill(S){for(const h of all(S,'house'))while(living(S,h).length<beds(S)){const w=asleep(S);if(!w.length)return;const here=living(S,h).map(p=>p.k),k=(w.find(e=>!here.includes(e[0]))||w[0])[0],p=pal(k,named(S),h.id);S.folk.push(p);stand(S,p);S.ev.push(['home',p])}}
+function fill(S){for(const h of all(S,'house'))while(living(S,h).length<roomIn(S,h)){const w=asleep(S);if(!w.length)break;const here=living(S,h).map(p=>p.k),k=(w.find(e=>!here.includes(e[0]))||w[0])[0],p=pal(k,named(S),h.id);S.folk.push(p);stand(S,p);S.ev.push(['home',p])}
+  for(const h of all(S,'house'))living(S,h).forEach((p,i)=>{p.up=i>=beds(S)?1:0;if(p.up&&S.phase==='day')stand(S,p)})}
 // Four places in front of each house
 const post=(S,p)=>{if(p.duty&&S.phase==='night')return{x:Math.max(16,p.duty.x-T[p.duty.k].r-14),y:clamp(p.duty.y+12+30*Math.max(0,(p.duty.team||[]).indexOf(p.n)),14,D-12)};const h=home(S,p);if(!h)return{x:120,y:110};const i=living(S,h).indexOf(p),[a,b]=[[62,6],[44,-44],[44,50],[84,-20]][i]||[62,0];return{x:h.x+a,y:clamp(h.y+b,14,D-12)}};
 const stand=(S,p)=>{Object.assign(p,post(S,p),{st:'stand',dir:1,go:null})};
 // Everybody walks to some work, does it for a while, and walks on
 function errand(S,p){const jobs=S.things.filter(t=>JOBS.includes(t.k)),t=S.rand()<.72&&jobs.length?jobs[Math.floor(S.rand()*jobs.length)]:home(S,p);if(!t)return{x:130,y:120,t:9};const r=T[t.k].r+16,a=.35+S.rand()*2.4;return{x:clamp(t.x+Math.cos(a)*r,16,L-70),y:clamp(t.y+Math.sin(a)*r*.9,14,D-12),t:4+S.rand()*6,at:t.k}}
 const toward=(o,x,y,d)=>{const l=hyp(x-o.x,y-o.y);if(l<=d){o.x=x;o.y=y;return true}o.x+=(x-o.x)/l*d;o.y+=(y-o.y)/l*d;if(Math.abs(x-o.x)>2)o.dir=x>o.x?1:-1;return false};
-function dayStep(S,dt){for(const p of S.folk){if(p.held)continue;if(p.want){const at=post(S,p);p.st=toward(p,at.x,at.y,58*dt)?'stand':'walk';p.go=null;continue}if(!p.go){p.go=errand(S,p);p.st='walk'}if(p.st==='walk'){if(toward(p,p.go.x,p.go.y,58*dt)){p.st='work';p.busy=p.go.t}}else if((p.busy-=dt)<0)p.go=null}}
+function dayStep(S,dt){for(const p of S.folk){if(p.held||p.up)continue;if(p.want){const at=post(S,p);p.st=toward(p,at.x,at.y,58*dt)?'stand':'walk';p.go=null;continue}if(!p.go){p.go=errand(S,p);p.st='walk'}if(p.st==='walk'){if(toward(p,p.go.x,p.go.y,58*dt)){p.st='work';p.busy=p.go.t}}else if((p.busy-=dt)<0)p.go=null}}
 // ---------- The big questions ----------
 // Mayor Playdough asks one in the morning, from a book that was read. Nobody is told what an answer does before they choose.
 // war: only asked while bugs still come and steal
@@ -188,7 +195,7 @@ const real=S=>S.nights<S.done.length;
 // Now the town looks after its rodents. Three at a time wish for something: a place to go, or one that isn't built yet
 const peace=S=>S.party&&!real(S);
 const WISH={school:'hear a story',gym:'run in the big wheel',pond:'swim in the pond',den:'play a game',garden:'dig in the garden',kitchen:'eat some soup',perch:'send a letter',hive:'taste some honey',market:'go to the market',bell:'ring the bell',cellar:'smell the cheese',fountain:'splash in the fountain',bloom:'smell the flowers',statue:'look at the statue',spring:'jump on the trampoline',hose:'slide on the wet floor',horn:'dance to the music'};
-function wishes(S){if(!peace(S)||S.phase!=='day')return[];const w=S.folk.filter(p=>!p.glad).slice(0,Math.min(3,DAILY-S.granted)),shop=shelf(S);for(const p of w)if(!p.want){const all=Object.keys(WISH).filter(k=>(one(S,k)||shop.includes(k))&&!w.some(q=>q.want===k)),there=all.filter(k=>one(S,k));
+function wishes(S){if(!peace(S)||S.phase!=='day')return[];const w=outside(S).filter(p=>!p.glad).slice(0,Math.min(3,DAILY-S.granted)),shop=shelf(S);for(const p of w)if(!p.want){const all=Object.keys(WISH).filter(k=>(one(S,k)||shop.includes(k))&&!w.some(q=>q.want===k)),there=all.filter(k=>one(S,k));
     // At most one of the three has to be built first
     const from=w.some(q=>q.want&&!one(S,q.want))&&there.length?there:all;p.want=from[(p.n*5+S.tries*3)%from.length]}return w}
 // Nobody needs slingshots now. They and the hubcaps become scrap again, and make room for nicer things
@@ -196,7 +203,7 @@ function disarm(S){const old=S.things.filter(t=>['sling','cata','fence','caps'].
   // The bugs bring the books back, and nobody is asked to build a slingshot any more
   S.robbed=[];if(!S.told.includes('built'))S.told.push('built');return n}
 // Somebody got what they wished for. True if now everybody is happy
-function grant(S,p){p.glad=1;p.want='';S.granted++;S.scrap+=THANKS;S.ev.push(['glad',p]);if(S.folk.every(p=>p.glad))S.ev.push(['allglad']);wishes(S)}
+function grant(S,p){p.glad=1;p.want='';S.granted++;S.scrap+=THANKS;S.ev.push(['glad',p]);if(outside(S).every(p=>p.glad))S.ev.push(['allglad']);wishes(S)}
 function nightfall(S,practice=!real(S)){Object.assign(S,{phase:'night',practice,start:{food:S.food,robbed:[...S.robbed],scrap:S.scrap,n:S.things.length},nt:0,foes:[],balls:[],ev:[],coins:0,taken:null,lostOne:0,late:0,light:0,egg:peace(S)?0:S.twice===S.nights?2:S.nights>0?1:0,quiet:peace(S),rang:0,played:0,total:S.plan.reduce((n,g)=>n+g.n,0),score:{out:0,food:0,books:0,saved:0,wood:0,wonBack:0,scrap:0,lost:[],meals:0,hungry:0}});S.queue=S.plan.flatMap((g,j)=>Array.from({length:g.n},(_,i)=>({at:g.t+3+i*(g.k==='ant'?.62:g.k==='silver'?.55:1.2),k:g.k,y:clamp(g.y+(i%2?1:-1)*(g.k==='ant'?15:24),DOOR[0]+14,DOOR[1]-14),g:j}))).sort((a,b)=>a.at-b.at);
   // A stolen book comes back in somebody's arms, being read
   if(S.robbed.length&&!practice&&!S.quiet){S.queue.push({at:9,k:'silver',y:D*.4+S.rand()*D*.2,reads:1});S.queue.sort((a,b)=>a.at-b.at);S.total++}
@@ -205,7 +212,8 @@ function nightfall(S,practice=!real(S)){Object.assign(S,{phase:'night',practice,
   for(const t of S.things){t.hp=full(S,t);t.wait=0;t.on=0;t.song=0}for(const p of S.folk){stand(S,p);p.held=0}walls(S);S.ver++}
 // Fences and hubcaps that touch become one long line
 function walls(S){const w=S.things.filter(t=>T[t.k].wall&&t.hp>0).map(t=>({x:t.x,y0:t.y-T.caps.wall,y1:t.y+T.caps.wall,of:[t]})).sort((a,b)=>a.y0-b.y0);S.walls=[];for(const a of w){const b=S.walls.find(b=>Math.abs(b.x-a.x)<44&&a.y0<b.y1+22);if(b){b.y1=Math.max(b.y1,a.y1);b.of.push(...a.of)}else S.walls.push(a)}}
-const asleepAt=(S,p)=>S.phase==='night'&&p.st!=='taken'&&!p.duty&&home(S,p)?.hp>0;
+// Upstairs is too high for spiders and beetles
+const asleepAt=(S,p)=>S.phase==='night'&&p.st!=='taken'&&!p.duty&&!p.up&&home(S,p)?.hp>0;
 // strong: only the puddles that a big helper looks after
 const wet=(S,o,strong)=>S.things.some(t=>(!strong||t.crew==='big')&&t.k==='hose'&&t.hp>0&&o.x>t.x-6&&o.x<t.x+puddle(t)&&Math.abs(o.y-t.y)<36),puddle=t=>t.crew==='small'?350:250;
 // ---------- Stopping bugs ----------
@@ -306,15 +314,15 @@ function step(S,dt){S.t+=dt;if(S.phase!=='night'){dayStep(S,dt);return}S.nt+=dt;
   if(!S.queue.length&&!S.foes.length)dawn(S)}
 const TOUGH=[0,.13];
 // ---------- Morning ----------
-// Food grows in the gardens. Every rodent who has something to eat finds scrap, and the more places Dot has been to, the more they know where to look
-const fed=S=>Math.min(S.food,S.folk.length),income=S=>2+(S.ideas.bush==='a'?1:0)+(S.ideas.share==='b'?1:0)+all(S,'garden').length*((peace(S)?4:2)+(knows(S,'bush')?1:0))+all(S,'hive').length+(one(S,'perch')?1:0),// Whoever sleeps in the nest boxes helps too, a little
+// Food grows in the gardens, and in peace also in the window boxes upstairs, enough for everybody who lives there. Every rodent who has something to eat finds scrap, and the more places Dot has been to, the more they know where to look
+const fed=S=>Math.min(S.food,S.folk.length),income=S=>2+(S.ideas.bush==='a'?1:0)+(S.ideas.share==='b'?1:0)+all(S,'garden').length*((peace(S)?4:2)+(knows(S,'bush')?1:0))+all(S,'hive').length+(peace(S)?FLOOR*floorsOf(S):0)+(one(S,'perch')?1:0),// Whoever sleeps in the nest boxes helps too, a little
 helpers=S=>Math.min(5,Math.floor((S.rodents.length-S.folk.length)/4)),finds=S=>3+(S.ideas.share==='a'?1:0)+Math.ceil(Math.min(S.food,S.folk.filter(p=>!p.duty).length)*.6)+Math.ceil(S.done.length/3)+helpers(S);
 function dawn(S){const s=S.score;S.phase='day';S.balls=[];S.tries++;s.practice=S.practice;s.total=S.total;s.learned=[];s.grown=0;s.found=0;s.sold=0;s.eaten=0;s.quiet=S.quiet;
   if(S.practice&&!S.quiet){S.food=Math.max(S.food,S.start.food);S.robbed=S.start.robbed}
   else{s.grown=income(S);S.food+=s.grown;s.found=finds(S);S.scrap+=s.found;s.learned=study(S,S.quiet?PAGES:S.folk.filter(p=>p.duty?.k==='school').length);if(S.quiet){S.granted=0;s.eaten=fed(S);S.food-=s.eaten}if(one(S,'market')&&S.food>=S.folk.length+SELL[0]){S.food-=SELL[0];S.scrap+=SELL[1];s.sold=1}if(!S.quiet)S.nights++;
     // When everybody is happy, a few think of something new every morning
-    else{if(S.folk.every(p=>p.glad))for(let i=0;i<Math.min(3,S.folk.length);i++)S.folk[(S.tries*3+i)%S.folk.length].glad=0}}
-  fill(S);for(const t of S.things){t.crew='';t.hp=sturdy(S,t);t.song=0}for(const p of S.folk){p.duty=null;p.st='stand';p.go=null}
+    else{const o=outside(S);if(o.every(p=>p.glad))for(let i=0;i<Math.min(3,o.length);i++)o[(S.tries*3+i)%o.length].glad=0}}
+  for(const t of S.things){t.crew='';t.hp=sturdy(S,t);t.song=0}for(const p of S.folk){p.duty=null;p.st='stand';p.go=null}
   // Nothing left to read: the readers are free again
-  if(!S.robbed.length&&!unread(S).length&&one(S,'school'))one(S,'school').team=[];S.plan=plan(S);S.ver++;S.ev.push(['dawn',s])}
-return{BOOKS,PAGES,NEEDS,knows,open,unread,order,lineUp,wait,study,beds,SEATS,teamOf,jobless,BETTER,canUpgrade,upgrade,CREW,sizeOf,helperOf,idle,crew,hire,dismiss,full,puddle,MUSE,muse,answer,tigerCost,tigerShelf,wearTiger,TRAIN,canTrain,train,sturdy,GEARS,gearCost,canGear,buyGear,helpers,L,D,DOOR,BEDS,T,BUG,BRINGS,SHOWN,LEVELS,NIGHTS,TOUGH,WHO,make,pack,step,nightfall,layEgg,onSpring,buy,move,fill,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,asleepAt,wet,post,real,peace,disarm,wishes,grant,WISH,JOBS,SELL,have,income,finds,fed,plan,dice,far,goals,steer,walls}})();
+  if(!S.robbed.length&&!unread(S).length&&one(S,'school'))one(S,'school').team=[];fill(S);S.plan=plan(S);S.ver++;S.ev.push(['dawn',s])}
+return{FLOOR,FLOORS,roomIn,floorsOf,floorCost,canFloor,addFloor,outside,BOOKS,PAGES,NEEDS,knows,open,unread,order,lineUp,wait,study,beds,SEATS,teamOf,jobless,BETTER,canUpgrade,upgrade,CREW,sizeOf,helperOf,idle,crew,hire,dismiss,full,puddle,MUSE,muse,answer,tigerCost,tigerShelf,wearTiger,TRAIN,canTrain,train,sturdy,GEARS,gearCost,canGear,buyGear,helpers,L,D,DOOR,BEDS,T,BUG,BRINGS,SHOWN,LEVELS,NIGHTS,TOUGH,WHO,make,pack,step,nightfall,layEgg,onSpring,buy,move,fill,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,asleepAt,wet,post,real,peace,disarm,wishes,grant,WISH,JOBS,SELL,have,income,finds,fed,plan,dice,far,goals,steer,walls}})();
