@@ -1,6 +1,6 @@
 # Polkadot's Rodent Utopia
 
-A browser game about Polkadot, a cat who thinks rodents need a job and an education, not a trap. Knock them dizzy, scoop them up with a net, and chase off the bugs. Between the levels they build a town in the chicken coop. By day they work, and by night Dot teaches them to pounce.
+A browser game about Polkadot, a cat who thinks rodents need a job and an education, not a trap. Knock them dizzy, scoop them up with a net, and chase off the bugs. Between the levels they build a town in the chicken coop. By day you build it, and by night slingshots, bedsprings and garden hoses keep the bugs away from the food.
 
 Play it at https://derchambers.com/pokedot/
 
