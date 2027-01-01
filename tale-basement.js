@@ -44,7 +44,6 @@ lines:[
 {k:'basementwar',who:'Upstairs',s:'Neeeeeow! Ratatatata! BOOM!',sound:'war',d:4.9,cam:[560,270,1],at:'hide',dot:{lean:-.14,aF:[-.3,38],aB:[-2.3,38]}},
 {k:'basements8',who:'Arlow',s:'Oh. Grandpa’s watching World War Two documentaries again.',under:'far',cam:[590,300,1.5],at:'tub'},
 {k:'basementtv',who:'The TV',s:'Achtung! Warum hat die Ente keinen Hut? Weil der Kartoffelsalat schon im Flugzeug sitzt!',under:'joke',cam:[560,270,1],at:'tub',hold:1.5,dot:{lean:-.1,aF:[-.3,38]}},
-{k:'basementduck',who:'Arlow',s:'The duck likes that one.',cam:[600,300,1.6],at:'tub',hold:.7},
 {k:'basements9',who:'Polkadot',s:'Our city has a pond. Nobody there has to be small.',cam:[400,310,1.35],at:'tub',dot:{happy:1,aF:[-.3,42]}},
 {k:'basements10',who:'Arlow',s:'Can I bring the duck?',cam:[600,290,1.55],at:'tub'},
 {k:'basements11',who:'Polkadot',s:'Of course. But who is going to tell Grandpa about this puddle?',cam:[560,280,1],at:'stairs',dot:{aF:[.35,42]}},
