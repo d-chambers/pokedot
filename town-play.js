@@ -4,7 +4,7 @@ const PLAY=(()=>{
 const $=i=>document.getElementById(i),cv=$('stage'),cx=cv.getContext('2d'),{T,L,D}=TOWN,FACE={Polkadot:'dot',Playdough:'mayor',Carpenter:'carpenter',Royal:'royal','Cousin Buck':'buck',Chestnut:'chestnut',Luna:'luna','The mouse chef':'chef',Arlow:'arlow',Epicurus:'epicurus','The goose':'goose'};
 // What a tap on somebody's place says again
 const PLACE={school:'townCrawl',shop:'townShop',gym:'townRoyal',tower:'townFeeders',perch:'townSheshed',kitchen:'townPantry',pond:'townBasement',den:'townPark',goose:'townPond'};
-let finger=null,S,now=0,o={dark:0,clock:0,fx:[],eyes:1,shake:0},hold=null,slow=0,stop=0,teach=0,sayTill=0,tellTill=0,lines=[],showFood=0,showScrap=0;
+let finger=null,S,now=0,o={taps:{},dark:0,clock:0,fx:[],eyes:1,shake:0},hold=null,slow=0,stop=0,teach=0,sayTill=0,tellTill=0,lines=[],showFood=0,showScrap=0;
 // ---------- Sound ----------
 let ac=null,bus=null,beat=0,voice=null;
 const wake=()=>{try{if(!ac){ac=new AudioContext;bus=ac.createGain();bus.connect(master(ac))}ac.resume?.();bus.gain.value=mute?0:1}catch{}};
@@ -94,7 +94,7 @@ const blink=w=>{if(w===o.eyes){o.eyes=-1;o.eyesBack=now+7;snd('squeak')}};
 function tapped({p,t,X,Y}){if(p){p.cheer=.8;snd('squeak');o.named=p;o.namedTill=now+4.5;tell(TOWN.habitOf(p.n),'',4.5);return}
   const lost=LOOK.portraitAt(S,X,Y);if(lost){tell(`${TOWN.nameOf(lost.n)}. ${TOWN.habitOf(lost.n)}`,'',5);snd('ooh');return}
   const d=LOOK.at(S.dot.x,S.dot.y);if(Math.hypot(d[0]-X,d[1]-26*Z()-Y)<34*Z()){o.nap=!o.nap;fx('word',S.dot.x,S.dot.y,1.2,{s:'Prrr.'});snd('purr');return}
-  if(t){t.pop=.35;if(t.k==='hen'){t.bawk=1;word(t,'Bawk?');snd('cluck');return}if(t.k==='nest'){snd('squeak');S.turn=(S.turn||0)+1;const n=TOWN.asleep(S).reduce((a,e)=>a+e[1],0);tell(n?'Drag a sleeper onto a house.':'Everybody has moved out.');return}if(t.k==='goose'){t.honk=.8;snd('honk')}if(t.k==='house'){const w=TOWN.living(S,t);tell(w.length?w.map(p=>TOWN.nameOf(p.n)).join(', ')+' live here.':'Nobody lives here yet.');for(const p of w)p.cheer=.7;snd('squeak');return}if(t.k==='heap'){tell(`${S.food} food. Fed rodents go and find scrap.`);snd('back');return}snd('drop');if(PLACE[t.k])say(PLACE[t.k]);return}
+  if(t){t.pop=.35;if(t.k==='hen'){t.bawk=1;word(t,'Bawk?');snd('cluck');return}if(t.k==='nest'){snd('squeak');S.turn=(S.turn||0)+1;const n=TOWN.asleep(S).reduce((a,e)=>a+e[1],0);tell(n?'Drag a sleeper onto a house.':'Everybody has moved out.');return}if(t.k==='goose'){t.honk=.8;snd('honk')}if(t.k==='house'){const w=TOWN.living(S,t);tell(w.length?w.map(p=>TOWN.nameOf(p.n)).join(', ')+' live here.':'Nobody lives here yet.');for(const p of w)p.cheer=.7;snd('squeak');return}if(t.k==='heap'){tell(`${S.food} food. Fed rodents go and find scrap.`);snd('back');return}snd('drop');const k=PLACE[t.k];if(k){const n=o.taps[k]=(o.taps[k]||0)+1,all=[2,3,4,''].map(i=>k+i).filter(k=>TOWN_SAYS[k]);say(all[(n-1)%all.length])}return}
   const w=windowAt(X,Y);if(w>=0){snd('ooh');return}const q=LOOK.from(X,Y);if(inFloor(X,Y))TOWN.play(S,...q)}
 // ---------- What the ghost hand shows ----------
 function hint(){o.hint=null;if(hold)return;

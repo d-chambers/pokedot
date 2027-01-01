@@ -3,7 +3,8 @@
 // The page decides how that lies on the screen: held upright, the grass is at the bottom.
 "use strict";
 const TOWN=(()=>{
-const L=1000,D=420,BEDS=3,START=.32,REST=4,LAND=78,SEE=88,LIGHT=132;
+// DOOR: from where to where the barn door is open, in the wall on the right. Everybody comes in and goes out there
+const L=1000,D=420,DOOR=[105,315],BEDS=3,START=.32,REST=4,LAND=78,SEE=88,LIGHT=132;
 const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // Math.hypot is slow, and this is asked thousands of times a second
 const hyp=(x,y)=>Math.sqrt(x*x+y*y),far=(a,b)=>hyp(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -107,14 +108,14 @@ function dayStep(S,dt){playStep(S,dt);for(const p of S.folk){if(p.held||p.h<0)co
   const c=S.dot;if(c.rest>0)c.rest-=dt}
 // ---------- Tonight ----------
 // Which gangs come, and where. Chosen in the morning, so that the day can show it. Without a school there are no silverfish
-function plan(S){const r=dice(S.seed+5),n=Math.min(S.nights,NIGHTS.length-1),out=[];for(const[t,k0,m]of NIGHTS[n]){let k=k0==='silver'&&!one(S,'school')?'ant':k0,y=0;for(let i=0;i<30;i++){y=46+r()*(D-92);if(!out.some(g=>Math.abs(g.t-t)<7&&Math.abs(g.y-y)<130))break}
+function plan(S){const r=dice(S.seed+5),n=Math.min(S.nights,NIGHTS.length-1),out=[];for(const[t,k0,m]of NIGHTS[n]){let k=k0==='silver'&&!one(S,'school')?'ant':k0,y=0;for(let i=0;i<30;i++){y=DOOR[0]+24+r()*(DOOR[1]-DOOR[0]-48);if(!out.some(g=>Math.abs(g.t-t)<7&&Math.abs(g.y-y)<80))break}
     // The first night comes straight past the only house
-    if(!S.nights){const h=all(S,'house')[0];y=clamp((h?.y??180)+[22,48,-30][out.length%3],30,D-30)}out.push({t,k,n:m,y})}return out}
+    if(!S.nights){const h=all(S,'house')[0];y=clamp((h?.y??180)+[22,48,-30][out.length%3],DOOR[0]+24,DOOR[1]-24)}out.push({t,k,n:m,y})}return out}
 const real=S=>S.nights<S.done.length;
 // practice: nothing can be lost, but what they learn, they keep
-function nightfall(S,practice=!real(S)){Object.assign(S,{phase:'night',practice,wool:null,start:{food:S.food,books:S.books,stolen:S.stolen},nt:0,foes:[],balls:[],ev:[],taken:null,lostOne:0,late:0,light:0,egg:S.nights>0?1:0,played:0,total:S.plan.reduce((n,g)=>n+g.n,0),score:{light:0,town:0,dot:0,junk:0,food:0,books:0,back:0,saved:0,wonBack:0,learned:[],lost:[]}});S.queue=S.plan.flatMap((g,j)=>Array.from({length:g.n},(_,i)=>({at:g.t+3+i*(g.k==='ant'?.62:g.k==='silver'?.55:1.2),k:g.k,y:clamp(g.y+(i%2?1:-1)*(g.k==='ant'?15:24),16,D-16),g:j}))).sort((a,b)=>a.at-b.at);
+function nightfall(S,practice=!real(S)){Object.assign(S,{phase:'night',practice,wool:null,start:{food:S.food,books:S.books,stolen:S.stolen},nt:0,foes:[],balls:[],ev:[],taken:null,lostOne:0,late:0,light:0,egg:S.nights>0?1:0,played:0,total:S.plan.reduce((n,g)=>n+g.n,0),score:{light:0,town:0,dot:0,junk:0,food:0,books:0,back:0,saved:0,wonBack:0,learned:[],lost:[]}});S.queue=S.plan.flatMap((g,j)=>Array.from({length:g.n},(_,i)=>({at:g.t+3+i*(g.k==='ant'?.62:g.k==='silver'?.55:1.2),k:g.k,y:clamp(g.y+(i%2?1:-1)*(g.k==='ant'?15:24),DOOR[0]+14,DOOR[1]-14),g:j}))).sort((a,b)=>a.at-b.at);
   // A stolen book comes back in somebody's arms, being read
-  if(S.stolen&&!practice){S.queue.push({at:9,k:'silver',y:D*.35+S.rand()*D*.3,reads:1});S.queue.sort((a,b)=>a.at-b.at);S.total++}
+  if(S.stolen&&!practice){S.queue.push({at:9,k:'silver',y:D*.4+S.rand()*D*.2,reads:1});S.queue.sort((a,b)=>a.at-b.at);S.total++}
   for(const t of S.things){t.hp=T[t.k].hp||9;t.wait=0;t.held=0;t.on=0}for(const p of S.folk){stand(S,p);p.held=0;p.down=0;p.slept=0;p.did=1}Object.assign(S.dot,{st:'sit',rest:0,t:0,next:null});walls(S);S.ver++}
 // Lines of hubcaps that touch become one long line
 function walls(S){const w=all(S,'caps').filter(t=>t.hp>0).map(t=>({x:t.x,y0:t.y-T.caps.wall,y1:t.y+T.caps.wall,of:[t]})).sort((a,b)=>a.y0-b.y0);S.walls=[];for(const a of w){const b=S.walls.find(b=>Math.abs(b.x-a.x)<44&&a.y0<b.y1+22);if(b){b.y1=Math.max(b.y1,a.y1);b.of.push(...a.of)}else S.walls.push(a)}}
@@ -180,7 +181,7 @@ const hold=(S,t)=>{if(S.phase!=='night'||t.k!=='spring'||t.wait>0||t.hp<=0)retur
 function junkStep(S,dt){for(const t of S.things){if(t.wait>0)t.wait-=dt;if(t.hp<=0)continue;
     if(t.k==='spring'&&t.wait<=0){if(t.held){t.held+=dt;if(t.held>3)release(S,t,1)}else if(onSpring(S,t).length){t.on+=dt;if(t.on>.85)release(S,t,0)}else t.on=0}
     // The song starts by itself. Light bugs fall for it once
-    if(t.k==='horn'){if(t.song>0){t.song-=dt;}const a=bugsNear(S,t,165).filter(f=>!BUG[f.k].heavy&&!f.danced&&!f.has);if(t.wait<=0&&a.length&&!(t.song>0)){t.song=5;t.wait=18;S.ev.push(['song',t])}if(t.song>1)for(const f of a){f.danced=1;f.dance=t;f.spot={x:t.x+52+(f.id%3)*17,y:t.y-24+(f.id*13)%48}}}
+    if(t.k==='horn'){if(t.song>0){t.song-=dt;}const a=bugsNear(S,t,165).filter(f=>!BUG[f.k].heavy&&!f.danced&&!f.has);if(t.wait<=0&&a.length&&!(t.song>0)){t.song=5;t.wait=18;S.ev.push(['song',t])}if(t.song>1)for(const f of a){f.danced=1;f.dance=t;f.spot={x:Math.min(L-14,t.x+52+(f.id%3)*17),y:t.y-24+(f.id*13)%48}}}
     if(t.k==='kitchen'&&t.wait<=0){const h=one(S,'heap'),f=h&&bugsNear(S,h,86)[0];if(f){t.wait=5.5;t.whack=.5;shove(S,f,1,0,95,1,'town',.6);S.ev.push(['ladle',t])}}if(t.whack>0)t.whack-=dt}}
 // ---------- What the bugs do ----------
 const goals={food:(S,f)=>S.food>0?one(S,'heap'):null,book:(S,f)=>S.books>0?one(S,'school'):null,
@@ -191,14 +192,16 @@ thing:(S,f)=>(f.ate||0)>1?null:S.things.filter(t=>T[t.k].hp&&t.hp>0).sort((a,b)=
 function steer(S,f,g){const climbs=BUG[f.k].climbs;let tx=g.x,ty=g.y;if(!climbs)for(const w of S.walls){if((f.x-w.x)*(tx-w.x)>=0||w===g.wall)continue;const q=f.y+(ty-f.y)*(w.x-f.x)/(tx-f.x);if(q<w.y0-12||q>w.y1+12)continue;const ends=[w.y0-24,w.y1+24].filter(y=>y>6&&y<D-6).sort((a,b)=>Math.abs(a-f.y)+Math.abs(a-ty)*.6-Math.abs(b-f.y)-Math.abs(b-ty)*.6);if(!ends.length)return{chew:w,x:w.x+Math.sign(f.x-w.x)*20,y:f.y};tx=w.x+Math.sign(f.x-w.x)*4;ty=ends[0]}
   const dx=tx-f.x,dy=ty-f.y,d=hyp(dx,dy)||1,u=dx/d,v=dy/d;let o=null,best=1e9,side=0;for(const t of S.things){if(T[t.k].flat||T[t.k].wall||t===g)continue;const a=t.x-f.x,b=t.y-f.y,al=a*u+b*v,R=T[t.k].r+11;if(al<0||al>Math.min(d,95)||al>=best)continue;const s=a*v-b*u;if(Math.abs(s)<R){o=t;best=al;side=s}}
   if(!o)return{x:tx,y:ty};const R=T[o.k].r+17;let s=side>0?-1:1;const way=s=>({x:o.x+v*s*R,y:o.y-u*s*R}),p=way(s);return p.y<8||p.y>D-8?way(-s):p}
+// The way out: to the door, then through it
+const exit=f=>{const y=clamp(f.y,DOOR[0]+14,DOOR[1]-14);return Math.abs(f.y-y)>4&&f.x<L-4?{x:L-16,y}:{x:L+40,y}};
 const run=(S,f)=>{loot(S,f);f.st='flee';f.stun=0;f.fly=null;f.dance=null;S.ev.push(['flee',f])};
 function bugStep(S,f,dt){const B=BUG[f.k];f.t+=dt;if(f.st==='gone')return;
   if(f.fly){const q=f.fly;q.t+=dt;const k=Math.min(1,q.t/q.d);f.x=q.x0+(q.x-q.x0)*k;f.y=q.y0+(q.y-q.y0)*k;
     // Bugs are bowling balls, but one that was only bumped knocks nobody else over
     if(!q.soft&&k>.3)for(const g of S.foes)if(q.hitting.length<2&&g!==f&&!g.fly&&g.st!=='gone'&&g.st!=='flee'&&!g.enter&&!q.hitting.includes(g)&&far(f,g)<24){q.hitting.push(g);shove(S,g,q.x-q.x0,q.y-q.y0,46,.5,f.by,.5);if(g.fly)g.fly.soft=1}
-    if(f.x>=L){out(S,f);return}if(k>=1){f.fly=null;if(f.nerve<=0){run(S,f);return}if(wet(S,f)&&!f.slid){f.slid=1;f.fly={x0:f.x,y0:f.y,x:f.x+250,y:f.y,t:0,d:.7,up:0,hitting:[]};S.ev.push(['slide',f])}else f.slid=0}return}
+    if(f.x>=L&&f.y>DOOR[0]&&f.y<DOOR[1]){out(S,f);return}const wall=f.x>L-10&&(f.y<=DOOR[0]||f.y>=DOOR[1]);if(wall)f.x=L-10;if(k>=1||wall){f.fly=null;if(f.nerve<=0){run(S,f);return}if(!wall&&wet(S,f)&&!f.slid){f.slid=1;f.fly={x0:f.x,y0:f.y,x:f.x+250,y:f.y,t:0,d:.7,up:0,hitting:[]};S.ev.push(['slide',f])}else f.slid=0}return}
   if(f.nerve<=0&&f.st!=='flee')run(S,f);
-  if(f.st==='flee'){f.dir=1;f.x+=165*dt;if(f.x>L+10)out(S,f);return}
+  if(f.st==='flee'){const q=exit(f);f.dir=1;toward(f,q.x,q.y,165*dt);if(f.x>L+10)out(S,f);return}
   if(f.enter){f.x-=B.v*1.1*dt;if(f.x<=L-28)f.enter=0;return}
   if(f.stun>0){f.stun-=dt;return}
   if(f.dance&&!(f.dance.song>0&&f.dance.hp>0))f.dance=null;
@@ -207,7 +210,7 @@ function bugStep(S,f,dt){const B=BUG[f.k];f.t+=dt;if(f.st==='gone')return;
   // It walks in reading, turns around in the middle, and takes the book home again
   if(f.reads===1){if(toward(f,500,f.y,v*.8*dt))f.reads=2;return}
   if(f.has){// Off with it, straight to the grass. Somebody who is carried always leaves at least twelve seconds to do something
-    if(f.has==='pal')v=f.pace;const q=steer(S,f,{x:L+40,y:f.y});f.dir=1;if(toward(f,q.x,q.y,v*dt)&&q.chew)chew(S,f,q.chew.of.find(t=>t.hp>0),dt);if(f.has==='pal')Object.assign(f.pal,{x:f.x,y:f.y});if(f.x>=L)away(S,f);return}
+    if(f.has==='pal')v=f.pace;const q=steer(S,f,exit(f));f.dir=1;if(toward(f,q.x,q.y,v*dt)&&q.chew)chew(S,f,q.chew.of.find(t=>t.hp>0),dt);if(f.has==='pal')Object.assign(f.pal,{x:f.x,y:f.y});if(f.x>=L)away(S,f);return}
     // Epicurus has a second controller, and nobody can say no to that. Two bugs a night at most
   if(f.plays){const n=one(S,'den');if(n&&toward(f,n.x+44,n.y+26,v*dt)&&(f.plays-=dt)<=0){f.by='town';f.plays=0;run(S,f)}return}
   let g=null,w='';for(const q of B.want)if(g=goals[q](S,f)){w=q;break}if(!g){f.by=f.by||'light';if(B.want[0]==='thing'||f.t>4)run(S,f);return}
@@ -236,5 +239,5 @@ function dawn(S){const s=S.score;S.phase='day';s.practice=S.practice;s.total=S.t
   if(S.practice){// Once the story is over there are only practice nights, so they bring a little food and scrap too
     s.pay=S.party?3:0;s.scrap=S.party?4:0;S.scrap+=s.scrap;S.food+=Math.max(0,s.food)+s.pay;S.books+=Math.max(0,s.books)}else{s.scrap=finds(S);S.scrap+=s.scrap;s.pay=income(S);S.food+=s.pay;S.nights++;s.first=s.town>S.best&&S.best>0;S.best=Math.max(S.best,s.town)}
   for(const t of S.things){t.hp=T[t.k].hp||9;t.held=0;t.song=0}for(const p of S.folk){if(p.st==='taken'||p.st==='away'||p.st==='down')p.st='back';p.go=null;p.scared=0}S.seed=S.seed+13;S.plan=plan(S);S.ver++;S.ev.push(['dawn',s])}
-return{L,D,BEDS,REST,LAND,SEE,LIGHT,START,BEST,T,BUG,TRICK,BRINGS,LEVELS,NIGHTS,WHO,make,pack,step,pounce,play,nightfall,layEgg,hold,release,onSpring,buy,move,moveIn,welcome,fed,DINNER,toBed,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,trickOf,inSight,awake,wet,post,real,have,income,plan,dice,far,goals,steer,walls}})();
+return{L,D,DOOR,BEDS,REST,LAND,SEE,LIGHT,START,BEST,T,BUG,TRICK,BRINGS,LEVELS,NIGHTS,WHO,make,pack,step,pounce,play,nightfall,layEgg,hold,release,onSpring,buy,move,moveIn,welcome,fed,DINNER,toBed,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,trickOf,inSight,awake,wet,post,real,have,income,plan,dice,far,goals,steer,walls}})();
 if(typeof module!=='undefined')module.exports=TOWN;
