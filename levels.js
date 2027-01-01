@@ -96,7 +96,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;if(b.shake>0)b.shake--;con
   else if(b.st==='walk'&&!G.love){b.face=Math.sign(dx)||1;let s=dx>0?-1:1;if(c.x+s*300<L||c.x+s*300>R)s=-s;to(mid(c.x+s*320,L,R),64/130*DEPTH,2.6);if(b.f>b.wait&&Math.abs(dx)>170)set('wind')}
   // Set 2: goes to the far side, lines up, and charges
   else if(b.st==='walk'){const x=dx>0?L:R,there=to(x,mid(c.z,8,DEPTH-8),4.6);b.face=there?Math.sign(dx)||1:Math.sign(x-b.x)||1;if(there&&b.f>b.wait){set('wind');say(G,'warn',{x:b.x,z:b.z,y:120})}}
-  else if(b.st==='wind'){b.face=Math.sign(dx)||1;if(b.f>=(G.love?48:b.quick?24:42)){if(G.love)set('charge');else{set('hit');b.left--;b.bells.push({x:b.x+b.face*30,z0:b.z,tx:mid(c.x+c.vx*18,G.cam+40,G.cam+VIEW-40),z:c.z,f:0});say(G,'throw')}}}
+  else if(b.st==='wind'){b.face=Math.sign(dx)||1;if(b.f>=(G.love?48:b.quick?24:42)){if(G.love)set('charge');else{set('hit');b.left--;b.bells.push({x:b.x+b.face*62,z0:b.z,tx:mid(c.x+c.vx*18,G.cam+40,G.cam+VIEW-40),z:c.z,f:0});say(G,'throw')}}}
   else if(b.st==='hit'){if(b.f>16){b.quick=b.left>0;set(b.quick?'wind':'stuck');if(!b.quick)say(G,'puff',{x:b.x,z:b.z,y:130})}}
   else if(b.st==='charge'){b.x+=b.face*11.5;if(bump(G,b.x,b.z,54,24,11,56))b.hit=1;for(const f of G.foes)if(!under(f)&&!['caught','dizzy','fall','flee'].includes(f.st)&&Math.abs(f.x-b.x)<54&&Math.abs(f.z-b.z)<24)harm(G,f,10,b.face*6,1);
     if(b.face<0?b.x<=L:b.x>=R){say(G,'wham',{x:b.x,z:b.z,y:40});if(--b.left>0){set('walk');b.wait=30}else{set('stuck');say(G,'puff',{x:b.x,z:b.z,y:130})}}}
