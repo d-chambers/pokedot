@@ -3,7 +3,8 @@
 // Every line that is spoken here: who, the words, how it should sound. The key is also the name of its recording
 const TOWN_SAYS={
 townFirst:['Polkadot','So this is Utopia. One house, three citizens, and a hen who won’t move.','Proud, looking around, then a dry aside about the hen.'],
-townBuild:['Polkadot','The ants are coming for our food. Build a slingshot by the door.','A calm leader with a plan.'],
+townBugs:['Polkadot','At night, bugs will try to get in and steal our food.','Serious, telling a secret plan.'],
+townBuild:['Polkadot','Let’s stop them. Build a slingshot by the door!','A calm leader with a plan.'],
 townCrawl:['Playdough','Mayor Playdough here! We have a school. The silverfish have noticed the books.','A tiny nervous mouse trying to sound official.'],
 townShop:['Carpenter','Need something built? Take the hammer. Measure twice, then ask me.','A calm, dry old carpenter rat.'],
 townRoyal:['Royal','Bro! The gym is open. Everybody here is about to hit way harder.','A cheerful meathead, loud and kind.'],

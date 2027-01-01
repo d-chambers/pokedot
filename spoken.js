@@ -8,7 +8,7 @@ const INTRO_SCRIPT=[
 ['Polkadot','Mrow?!'],
 ['Polkadot','(But I already have a job. I am a philosopher. I think deep thoughts, and you feed me.)',6],
 ['Millie','I’m turning the chicken coop into my art studio.',2],
-['Millie','It’s full of mice. Go clear it out!',3],
+['Millie','It’s full of mice and spiders. Go clear it out!',3],
 ['Ivy','Purrrrr...'],
 ['Ivy','(Mice? How nice for you.)',4],
 ['Ivy','(I love mice! So tasty!)',5],

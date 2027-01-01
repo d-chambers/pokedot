@@ -6,7 +6,7 @@
 "use strict";
 const lv=id=>'coop.html?level='+id;
 const QUEST_GIVERS=[
-{who:'millie',missions:[{id:'coop',n:'The chicken coop',d:'Clear out the mice',page:'coop.html'}],next:'Grandpa needs a hand too. He’s waiting by the signpost!'},
+{who:'millie',missions:[{id:'coop',n:'The chicken coop',d:'Clear out the mice and the spiders',page:'coop.html'}],next:'Grandpa needs a hand too. He’s waiting by the signpost!'},
 {who:'grandpa',hello:'I hear you catch rodents now. Well, I got two jobs for you, if you’re up for them.',half:'Nice work, Dot! One down, one to go.',next:'',
  missions:[{id:'crawl',n:'The crawl space',d:'Something is squeaking under the apartment',page:lv('crawl'),say:'Something’s squeaking under the apartment. Take a look, would you? And mind your head.'},
  {id:'shop',n:'Grandpa’s Shop',d:'Sawdust, tools and tougher rodents',page:lv('shop'),say:'My shop is full of critters. And that darn chisel got my thumb again!'}]},

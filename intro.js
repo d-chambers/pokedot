@@ -23,7 +23,7 @@ const LINES=[
 {a:27.6,b:JOB.t-.02,who:'Polkadot',s:'Mrow?!'},
 {a:JOB.t,b:29.45,who:'Polkadot',says:1,s:'(But I already have a job. I am a philosopher. I think deep thoughts, and you feed me.)'},
 {a:29.5,b:31.85,who:'Millie',s:'I’m turning the chicken coop into my art studio.'},
-{a:31.9,b:34.45,who:'Millie',s:'It’s full of mice. Go clear it out!'},
+{a:31.9,b:34.45,who:'Millie',s:'It’s full of mice and spiders. Go clear it out!'},
 {a:IVY_AT,b:IVY[0].t-.02,who:'Ivy',purr:1,s:'Purrrrr...'},
 {a:IVY[0].t,b:IVY[1].t-.05,who:'Ivy',s:'(Mice? How nice for you.)'},
 {a:IVY[1].t,b:IVY_TO+.3,who:'Ivy',s:'(I love mice! So tasty!)'},

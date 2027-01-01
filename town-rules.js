@@ -21,7 +21,7 @@ house:{r:38,cost:10,up:5,max:6,hp:6},garden:{r:30,cost:8,up:4,max:5,flat:1},
 statue:{r:26,cost:30,up:30,max:3},
 sling:{r:27,cost:6,up:3,max:12,hp:5,junk:1,reach:185,rest:1.1,hit:1},
 caps:{r:16,cost:4,up:1,max:5,junk:1,wall:58,hp:5},spring:{r:44,cost:8,up:5,max:3,junk:1,flat:1,hp:6},hose:{r:22,cost:7,up:4,max:3,junk:1,hp:5},horn:{r:30,cost:9,up:5,max:2,junk:1,hp:5,reach:165},
-heap:{r:34},school:{r:50},gym:{r:38},shop:{r:42},tower:{r:24,reach:270,rest:1.5,hit:1.5},perch:{r:20},kitchen:{r:40},pond:{r:52,reach:145},den:{r:36},goose:{r:20},hen:{r:42,fixed:1},nest:{r:44,fixed:1}};
+heap:{r:34},school:{r:50},gym:{r:38,reach:120},shop:{r:42},tower:{r:24,reach:270,rest:1.5,hit:1.5},perch:{r:20,reach:160},kitchen:{r:40,reach:95},pond:{r:52,reach:145},den:{r:36},goose:{r:20},hen:{r:42,fixed:1},nest:{r:44,fixed:1}};
 // What each finished level brings, and where it lands
 const BRINGS={coop:[['hen',62,330],['nest',62,96],['heap',372,212],['house',498,150]],crawl:[['school',236,86],['house',498,318]],shop:[['shop',226,344]],royal:[['gym',130,214]],ted:[['spring',716,210],['caps',800,330]],feeders:[['tower',624,96],['hose',668,356]],sheshed:[['perch',400,48],['horn',760,96]],pantry:[['kitchen',290,232]],basement:[['pond',612,232]],park:[['den',392,352]],pond:[['goose',560,250]],garden:[]};
 const LEVELS=Object.keys(BRINGS);
@@ -116,14 +116,17 @@ const bugsNear=(S,o,r)=>S.foes.filter(f=>f.st!=='gone'&&f.st!=='flee'&&!f.fly&&!
 // Whoever carries a rodent comes first, then whoever carries anything, then whoever is furthest in
 const worst=a=>a.sort((a,b)=>(b.has==='pal')-(a.has==='pal')||!!b.has-!!a.has||a.x-b.x)[0];
 const onSpring=(S,t)=>S.foes.filter(f=>f.st!=='gone'&&f.st!=='flee'&&!f.fly&&!f.enter&&far(f,t)<50);
-function defend(S,dt){for(const t of S.things){if(t.wait>0)t.wait-=dt;if(t.whack>0)t.whack-=dt;if(t.hp<=0)continue;const Q=T[t.k];
+function defend(S,dt){for(const t of S.things){if(t.wait>0)t.wait-=dt;if(t.whack>0)t.whack-=dt;if(t.hoot>0)t.hoot-=dt;if(t.hp<=0)continue;const Q=T[t.k];
     // Slingshots, and Chestnut in his feeder, who throws further
     if(Q.hit&&t.wait<=0){const f=worst(bugsNear(S,t,Q.reach));if(f){t.wait=Q.rest;t.aim=[f.x,f.y];S.balls.push({k:'acorn',x:t.x,y:t.y,f,n:Q.hit,high:t.k==='tower'?58:40});S.ev.push(['throw',t])}}
     // A bedspring waits a moment, so that more than one bug is on it
     if(t.k==='spring'&&t.wait<=0){const a=onSpring(S,t);if(!a.length)t.on=0;else if((t.on+=dt)>.6||a.length>3){t.on=0;t.wait=6;for(const f of a)shove(S,f,1,(f.y-t.y)/200,260,2,1.7);S.ev.push(['boing',t,a.length])}}
     // The song starts by itself. Light bugs fall for it once
     if(t.k==='horn'){if(t.song>0)t.song-=dt;const a=bugsNear(S,t,Q.reach).filter(f=>!BUG[f.k].heavy&&!f.danced&&!f.has);if(t.wait<=0&&a.length&&!(t.song>0)){t.song=5;t.wait=16;S.ev.push(['song',t])}if(t.song>1)for(const f of a){f.danced=1;f.dance=t;f.spot={x:Math.min(L-14,t.x+52+(f.id%3)*17),y:t.y-24+(f.id*13)%48}}}
-    if(t.k==='kitchen'&&t.wait<=0){const h=one(S,'heap'),f=h&&bugsNear(S,h,86)[0];if(f){t.wait=4;t.whack=.5;shove(S,f,1,0,95,2,.6);S.ev.push(['ladle',t])}}}}
+    // Royal does not wait for anybody to hit him first, and Luna has a voice that stops small legs
+    if(t.k==='gym'&&t.wait<=0){const f=worst(bugsNear(S,t,Q.reach));if(f){t.wait=5;t.whack=.5;shove(S,f,1,(f.y-t.y)/160,170,2);S.ev.push(['royal',t])}}
+    if(t.k==='perch'&&t.wait<=0){const a=bugsNear(S,t,Q.reach);if(a.length){t.wait=11;t.hoot=.9;for(const f of a)f.stun=Math.max(f.stun,BUG[f.k].heavy?.8:2);S.ev.push(['hoot',t])}}
+    if(t.k==='kitchen'&&t.wait<=0){const h=one(S,'heap'),f=bugsNear(S,t,Q.reach)[0]||h&&bugsNear(S,h,86)[0];if(f){t.wait=4;t.whack=.5;shove(S,f,1,0,95,2,.6);S.ev.push(['ladle',t])}}}}
 // Acorns fly after their bug. Bessie's egg rolls through everybody
 function ballStep(S,b,dt){b.t=(b.t||0)+dt;if(b.k==='acorn'){const f=b.f;if(f.st==='gone'||f.st==='flee'){b.end=1;return}if(toward(b,f.x,f.y,520*dt)){b.end=1;hurt(S,f,b.n)}return}
   const m=b.v0*dt;b.x+=b.u*m;b.y+=b.v*m;b.d-=m;for(const f of bugsNear(S,b,42))if(!b.hit.includes(f)){b.hit.push(f);shove(S,f,1,(f.y-b.y)/50,170,4)}if(b.d<=0)b.end=1}
