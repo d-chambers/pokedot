@@ -37,7 +37,7 @@ noises:{war:(g,t)=>{plane(g,t,3.4,1);guns(g,t+1.15,9);guns(g,t+2.1,6);falling(g,
 lines:[
 {k:'basements1',who:'Arlow',s:'This is the best puddle I have ever had.',cam:[600,290,1.45],at:'tub'},
 {k:'basements2',who:'Polkadot',s:'How long have you been down here?',cam:[370,310,1.45],at:'tub',dot:{aF:[-.4,34]}},
-{k:'basements3',who:'Arlow',s:'A few weeks. Erin brought me down here, and told me to stay.',cam:[560,285,1.35],at:'tub'},
+{k:'basements3',who:'Arlow',s:'A few weeks. Erin brought me here, and told me to stay hidden.',cam:[560,285,1.35],at:'tub'},
 {k:'basements4',who:'Arlow',s:'I think she may have forgotten about me.',cam:[640,280,1.05],at:'tub',hold:.9},
 {k:'basements5',who:'Polkadot',s:'All by yourself? Weren’t you lonely?',cam:[350,310,1.6],at:'tub',dot:{lean:.14,aF:[.2,36]}},
 {k:'basements6',who:'Arlow',s:'No. When it gets loud, I go and sit inside my head. It’s nice in there.',cam:[590,285,1.6],at:'tub'},
@@ -50,5 +50,5 @@ lines:[
 {k:'basements10',who:'Arlow',s:'Can I bring the duck?',cam:[600,290,1.55],at:'tub'},
 {k:'basements11',who:'Polkadot',s:'Of course. But who is going to tell Grandpa about this puddle?',cam:[560,280,1],at:'stairs',dot:{aF:[.35,42]}},
 {k:'basements12',who:'Arlow',s:'Say it was the cat.',cam:[700,310,1.45],at:'stairs',hold:.7},
-{k:'basements13',who:'Polkadot',s:'I AM the cat.',cam:[310,290,1.9],at:'stairs',dot:{aF:[.5,26]},hold:2.4}]};
+{k:'basements13',who:'Polkadot',s:'But I AM the cat.',cam:[310,290,1.9],at:'stairs',dot:{aF:[.5,26]},hold:2.4}]};
 })();

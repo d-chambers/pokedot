@@ -36,7 +36,11 @@ lines:[
 {k:'pantry7',who:'The mouse chef',s:'Never! I only eat one from each batch, to check. Twelve batches.',cam:[760,320,1.55],chef:{dir:1},late:1,pals:1},
 {k:'pantry8',who:'Polkadot',s:'And how many cookies are missing?',cam:[370,320,1.75],chef:{dir:1},late:1,pals:1,dot:{aF:[-.2,34]}},
 {k:'pantry9',who:'The mouse chef',s:'Twelve. ...Oh.',cam:[760,320,1.9],chef:{st:'hurt',shy:1,crumb:1},late:1,pals:1,thief:1,hold:1.2},
-{k:'pantry10',who:'Polkadot',s:'Come and cook for our city. But the cook has to sit down, too.',cam:[540,310,1.12],chef:{shy:1},late:1,pals:1,thief:1,dot:{aF:[-.1,44]}},
+{k:'pantrysent',who:'Polkadot',s:'Grandma sent me here to get rid of all the rodents.',cam:[400,320,1.55],chef:{shy:1},late:1,pals:1,thief:1,dot:{aF:[.1,36]}},
+{k:'pantryall',who:'The mouse chef',s:'All of us? Even the cook?',cam:[740,320,1.65],chef:{shy:1,st:'hurt'},late:1,pals:1,thief:1},
+{k:'pantryupset',who:'Polkadot',s:'If you stay, Grandma will be very upset. But you could come with me, and be my cook.',cam:[480,310,1.25],chef:{shy:1},late:1,pals:1,thief:1,dot:{happy:1,aF:[-.3,42]}},
+{k:'pantryown',who:'The mouse chef',s:'Your cook? With my own kitchen?',cam:[740,320,1.6],chef:{},late:1,pals:1,thief:1},
+{k:'pantry10',who:'Polkadot',s:'And a whole city to feed. But the cook has to sit down, too.',cam:[540,310,1.12],chef:{},late:1,pals:1,thief:1,dot:{aF:[-.1,44]}},
 {k:'pantry11',who:'The mouse chef',s:'Sit? Me? Well... for one minute.',cam:[650,320,1.4],chef:{at:'table'},late:1,pals:1,thief:1},
 {k:'pantry12',who:'The mouse chef',s:'Mmm! Who made this pie? The crust is PERFECT!',cam:[640,320,1.6],chef:{at:'table',bite:1,st:'cheer',ladle:0},late:1,pals:1,thief:1,cheer:1},
 {k:'pantry13',who:'Polkadot',s:'You did.',cam:[500,310,1.15],chef:{at:'table',bite:1,ladle:0},late:1,pals:1,thief:1,dot:{happy:1,aF:[-.5,34]},hold:2.4}]};

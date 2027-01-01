@@ -100,7 +100,7 @@ talks:[
  {s:'Not me. I only ever ask questions about cookies.',art:(c,t)=>{dotIn(c,t,-70,{aF:[-.6,34],aB:[-2.4,30]},1,.92);pageAt(c,110,70,1,c=>{el(c,0,0,34,32,'#d98a49',INK,4);for(const[x,y]of[[-12,-9],[9,-13],[13,8],[-6,13],[1,0]])el(c,x,y,5,4.6,'#5a3426',null);el(c,29,-23,14,13,'#fffdf6',null)})}},
  {s:'I can’t reach her up there. But I can send her food back!',art:(c,t)=>{dotIn(c,t,-170,{lean:.2,aF:[-.1,44]},1,.72);curve(c,'M-96 40Q-10-60 74-24',null,INK,8);curve(c,'M-96 40Q-10-60 74-24',null,'#ffc933',4);at0(c,-22,-22,t*6,.8,FOODS.tomato);pageAt(c,132,112,.78,c=>{jar(c);c.translate(0,-88);c.scale(-.92,.92);upright(c,CHEF,'hurt',t)})}}],
 [{who:'The mouse chef',v:'hungry',s:'All right, all right, you win! Are you hungry? You look hungry.',art:(c,t)=>pageAt(c,-6,112,1.42,c=>{el(c,0,2,70,12,'#eadfca',null);upright(c,CHEF,'end',t)})},
- {s:'I had breakfast. And second breakfast. So... yes. Very.',art:(c,t)=>{dotIn(c,t,-80,{happy:1,aF:[-.2,38]},1,.95);pageAt(c,104,92,1,c=>pie(c,t))}}]],
+ {s:'I only had breakfast and second breakfast. So yes, very hungry.',art:(c,t)=>{dotIn(c,t,-80,{happy:1,aF:[-.2,38]},1,.95);pageAt(c,104,92,1,c=>pie(c,t))}}]],
 barks:['I smell pie. Stay focused, Dot.','So much flour. I’m going to be a gray cat.'],
 foeBarks:{cook_pin:['So many tiny hats!'],cook_pan:['Hiding behind a pan? That’s cheating.'],cook_knife:['Careful with that. Mind your whiskers!'],cook_pot:['I think that pot is for soup.'],cook_roll:['You should never play with your food.'],sugar_ant:['They’re only here for the sugar.']},
 hear:{
