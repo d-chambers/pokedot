@@ -91,7 +91,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;if(b.shake>0)b.shake--;con
   // The barbell. A plate rolls off every time he pushes it up, and then he is stuck under it
   else if(b.st==='lift'){if(b.up===undefined){if(to(W.x,DEPTH*.45,3)){b.up=0;b.f=0}}else{b.face=1;if(b.f%80===40){b.up++;const s=Math.sign(dx)||1;b.bells.push({roll:s*5.4,x:b.x+s*60,z:c.z,f:0});say(G,'plate')}if(b.up>=4&&b.f%80===79){b.pin=1;set('stuck');say(G,'pinned',{x:b.x,z:b.z,y:120})}}}
   else if(b.pin){b.lift=Math.max(0,b.lift+(Math.abs(dx)<96&&Math.abs(dz)<24&&c.y<=0?.8:-.15));if(b.lift>=SPOT){G.love=LOVE;b.pin=0;set('end');b.bells=[];giveUp(G)}}
-  else if(b.st==='stuck'){if(b.f>(b.hit?110:175)){set('walk');b.hit=0;b.wait=40;b.left=G.love?2:3;say(G,'free')}}
+  else if(b.st==='stuck'){if(b.f>175){set('walk');b.hit=0;b.wait=40;b.left=G.love?2:3;say(G,'free')}}
   // Set 1: keeps his distance and throws
   else if(b.st==='walk'&&!G.love){b.face=Math.sign(dx)||1;let s=dx>0?-1:1;if(c.x+s*300<L||c.x+s*300>R)s=-s;to(mid(c.x+s*320,L,R),64/130*DEPTH,2.6);if(b.f>b.wait&&Math.abs(dx)>170)set('wind')}
   // Set 2: goes to the far side, lines up, and charges

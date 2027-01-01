@@ -45,7 +45,7 @@ function buffRabbit(c,name,t=0,o={}){
     limb(c,`M${s}L${j.mid}L${j.end}`,14,col);
     // The muscle, on the upper arm
     at0(c,s[0]+(mx-s[0])*.5,s[1]+(my-s[1])*.5,a,1,c=>{el(c,0,0,long[0]*.56,12.5,col);el(c,0,0,long[0]*.56-1.5,11,col,null);curve(c,`M${-long[0]*.24} -5q${long[0]*.24} -5 ${long[0]*.5} 0`,null,L.buff,3)});curve(c,`M${s}L${j.mid}L${j.end}`,null,col,13);
-    at0(c,hx,hy,z,1,c=>{const own=front&&o.hand;if(own)at0(c,4,0,-z,1,own);if(o.bare||own){el(c,3,0,8,8,skin);return}rr(c,-7,-8,8,16,3,'#fff',INK,2.4);el(c,9,0,13,12,'#e0435e');el(c,5,-9,7,5,'#e0435e',INK,2.6,-.3);curve(c,'M12-6q5 3 4 8',null,'#f58aa0',3)})};
+    at0(c,hx,hy,z,1,c=>{const own=front&&o.hand;if(own)at0(c,4,0,-z,1,own);if(o.bare){el(c,3,0,8,8,skin);return}rr(c,-7,-8,8,16,3,'#fff',INK,2.4);el(c,9,0,13,12,'#e0435e');el(c,5,-9,7,5,'#e0435e',INK,2.6,-.3);curve(c,'M12-6q5 3 4 8',null,'#f58aa0',3)})};
   at0(c,hip[0]-27,hip[1]+5+wave(t,3,1),0,1,c=>el(c,0,0,10,10,skin));
   leg(-13,[Bx,By],dark);arm(-w*.74,[bx,by],dark);leg(12,[Fx,Fy],fur);
   // The body. His chest fills and empties

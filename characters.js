@@ -74,8 +74,9 @@ royal:{n:'Royal',role:'A boss first, then runs the gym',feel:'A cheerful meathea
   curve(c,`M-37 ${hy-15}Q0 ${hy-34} 37 ${hy-15}L35 ${hy-25}Q0 ${hy-44} -35 ${hy-25}Z`,'#7d55c7');curve(c,`M-31 ${hy-23}Q0 ${hy-37} 31 ${hy-23}`,null,'#c9b1f2',2.5);
   for(const k of[-1,1])el(c,k*8,hy+16,10,8,pale,null);rr(c,-6,hy+19,12,11,2,'#fff',INK,2.4);curve(c,`M0 ${hy+19}V${hy+29}M-10 ${hy+19}Q0 ${hy+23} 10 ${hy+19}`,null,INK,2.4);poly(c,[[-6,hy+9],[6,hy+9],[0,hy+15]],'#e98a96',INK,2.2);
   curve(c,`M-24 ${hy+29}Q0 ${hy+76} 24 ${hy+29}`,null,'#7d55c7',4);c.save();c.translate(0,hy+59);el(c,0,0,10,9,'#ffc933');rr(c,4,-9,16,8,2,'#ffc933');el(c,0,1,3.4,3.4,INK,null);c.restore()}},
-bessie:{n:'Bessie',role:'The hen in the coop',feel:'Has never had a bad thought, or many thoughts at all. Sits wherever she likes. Wins every argument.',look:'A giant round hen with tiny legs and eyes that point in two directions. The mouse is there for size.',bg:'#f6b98d',draw:(c,t,alone)=>{const b=wave(t,2,1.5),f='#c5613a';
-  for(const k of[-1,1])curve(c,`M${k*24}-28V-3M${k*24}-3l-13 4m13-4l13 4m-13-4v6`,null,INK,9),curve(c,`M${k*24}-28V-3M${k*24}-3l-13 4m13-4l13 4m-13-4v6`,null,'#f4b13c',4.5);
+bessie:{n:'Bessie',role:'The hen in the coop',feel:'Has never had a bad thought, or many thoughts at all. Sits wherever she likes. Wins every argument.',look:'A giant round hen with tiny legs and eyes that point in two directions. The mouse is there for size.',bg:'#f6b98d',draw:(c,t,alone,run)=>{const b=wave(t,2,1.5),f='#c5613a';
+  // run = how fast her feet go. One is in the air while the other pushes back
+  for(const k of[-1,1]){const a=run?t*run+(k>0?Math.PI:0):0,x=k*(run?12:24)+(run?-Math.cos(a)*24:0),y=run?-Math.max(0,Math.sin(a))*20-3:-3;for(const[col,w]of[[INK,9],['#f4b13c',4.5]])curve(c,`M${k*(run?14:24)}-28L${x} ${y}M${x} ${y}l-13 4m13-4l13 4m-13-4v6`,null,col,w)}
   curve(c,'M64-86C92-150 124-136 110-110C136-116 136-88 114-84C130-72 108-56 78-62Z','#8f3f2c');
   curve(c,`M-20 ${-184+b}C-52 ${-180+b} -50-140-66-116C-98-70-72-18 4-18C84-18 104-70 78-106C60-128 26-124 18-150C16 ${-176+b} 0 ${-186+b} -20 ${-184+b}Z`,f);
   curve(c,'M-52-70C-44-34 10-28 28-40',null,'#e58c5c',6);for(const[x,y]of[[-46,-92],[-28,-82],[-10,-92],[-36,-62],[-16,-60],[4,-74]])curve(c,`M${x-8} ${y}q8 10 16 0`,null,'#e58c5c',4);

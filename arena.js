@@ -47,7 +47,7 @@ function thoughtArt(c,n,page,t){const hen=(x,y,s,dir=1)=>{c.save();c.translate(x
   else if(page===1){dot(-150,92,.72,{lean:.2,aF:[-.1,44]});seedSack(c,-18,90,.9);seeds(c,110,84,1.15);star(c,-66,44,20,'#ffe07a')}
   else{lane(-230,66,460);seeds(c,-60,84,1);hen(100-(t*30%60),90-step,.84);dot(-168,40-Math.abs(wave(t,5,22)),.56,{aF:[-1.3,30],aB:[-2,30],lF:.9});for(let i=0;i<3;i++)loveHeart(c,-50+i*44,-80,.9,1)}}
 SCENES.coop={after:'bessie',n:'The chicken coop',blurb:'Clear it out for Millie. Knock the rodents dizzy and net them, and chase off the bugs.',alt:'Polkadot in the chicken coop',wall,back(){},items(){},over(){},
-talks:THOUGHTS.map((a,n)=>a.map((s,page)=>({s,art:(c,t)=>thoughtArt(c,n,page,t)}))),goal:G=>G.L.waves[G.wave].boss?'Win Bessie over with seeds!':'',
+talks:THOUGHTS.map((a,n)=>a.map((s,page)=>({s,art:(c,t)=>thoughtArt(c,n,page,t)}))),goal:G=>G.L.waves[G.wave].boss?G.love>=LOVE?'':G.sacks.some(s=>s.st==='full')?'Swipe a seed sack!':'Get Bessie to walk over the seeds!':'',
 tips:touch=>[TIPS(touch)[0],'Ants! They can’t be caught, but you can bop them. When anybody flashes a !, step aside.',`Rats are tougher. Push forward twice to run, then ${touch?'tap Pounce':'press K'} for a big leap.`,'','Surrounded? Swipe, Swipe, Pounce spins and hits both sides.','Bessie is back! Watch the floor. And something is after the eggs...',''],
 won:G=>['Coop cleared!',`Dot caught ${G.caught.length} rodents and made one very large friend.`]};
 const LV=(q=>SCENES[q]?q:'coop')(new URLSearchParams(location.search).get('level')),scene=SCENES[LV];Object.assign(BARKS,scene.barks&&{[LV]:scene.barks},scene.foeBarks);document.title=scene.n+': Polkadot’s Rodent Utopia';$('stage').setAttribute('aria-label',scene.alt);
@@ -65,9 +65,9 @@ function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,-TOP*ink);c.save();if(s
   const all=[];for(const b of G.bowls)if(!b.gone)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,28);curve(c,`M${x-27} ${y-20}H${x+27}L${x+18} ${y+2}H${x-18}Z`,'#7fb2e5');el(c,x,y-20,27,8,'#fff');const g=wave(t,3,3);drawIcon(c,'milk',x,y-54+g,.8)}]);
   scene.items(G,t,(z,f)=>all.push([z,f]));for(const b of G.crates)if(!b.gone&&b.x>G.cam-80&&b.x<G.cam+VIEW+80)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,38);rr(c,x-32,y-50,64,52,4,scene.crate,INK,4.5);LV==='shop'?curve(c,`M${x-30} ${y-48}L${x+30} ${y}M${x-32} ${y-34}H${x+32}M${x-32} ${y-14}H${x+32}`,null,INK,3.5):curve(c,`M${x-32} ${y-36}H${x+32}M${x-9} ${y-50}V${y-34}M${x+9} ${y-50}V${y-34}`,null,'#8a6238',4)}]);
   for(const s of G.sacks)if(s.st!=='gone')all.push([s.z-.1,()=>drawSack(s,t)]);
-  for(const f of G.foes)all.push([f.z,()=>{shadow(f.x,f.z,32*FOES[f.k].size,f.y);drawFoe(f,t)}]);
+  for(const f of G.foes)all.push([f.z+(f.shake>0&&Math.abs(f.z-G.cat.z)<16?16.2:0),()=>{shadow(f.x,f.z,32*FOES[f.k].size,f.y);drawFoe(f,t)}]);
   const k=G.cat;all.push([k.z+.1,()=>{shadow(k.x,k.z,34,k.y);if(k.safe>0&&k.st!=='hurt'&&k.st!=='down'&&k.safe%10<5)c.globalAlpha=.45;const[x,y]=at(k.x,k.z,k.y),s=near(k.z);c.save();c.translate(x,y);const p=poseOf(G.over==='won'&&k.y<=0?{...k,st:'win'}:k,t);c.scale(s*k.face*(p.flip?-1:1),s);if(scene.hero)scene.hero(c,k,t,p,G);else drawFighter(c,p);c.restore();c.globalAlpha=1}]);
-  if(h&&h.f>=100)all.push([h.z,()=>{shadow(h.x,h.z,130);const[x,y]=at(h.x,h.z);c.save();const still=h.eat||h.happy;c.translate(x,y-(still?0:Math.abs(Math.sin(h.f*.143))*16));c.rotate(still?0:Math.sin(h.f*.143)*.05);c.scale(1.9,1.9);if(h.dir===1)c.scale(-1,1);if(h.eat){c.translate(0,0);c.rotate(-.3-Math.abs(Math.sin(h.eat*.25))*.14)}CAST.bessie.draw(c,t,true);c.restore();if(h.happy)for(let i=0;i<3;i++)loveHeart(c,x-60+i*60,y-400-Math.abs(wave(t+i,2.4,14)),1.1,1)}]);
+  if(h&&h.f>=100)all.push([h.z,()=>{shadow(h.x,h.z,130);const[x,y]=at(h.x,h.z);c.save();const still=h.eat||h.happy;c.translate(x,y-(still?0:Math.abs(Math.sin(h.f*.143))*16));c.rotate(still?0:Math.sin(h.f*.143)*.05);c.scale(1.9,1.9);if(h.dir===1)c.scale(-1,1);if(h.eat){c.translate(0,0);c.rotate(-.3-Math.abs(Math.sin(h.eat*.25))*.14)}CAST.bessie.draw(c,still?t:h.f/60,true,still?0:11);c.restore();if(h.happy)for(let i=0;i<3;i++)loveHeart(c,x-60+i*60,y-400-Math.abs(wave(t+i,2.4,14)),1.1,1)}]);
   all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
   scene.over(c,G,t);
   for(const b of bits){c.globalAlpha=mid(b.life/18,0,1);b.star?star(c,b.x-G.cam,b.y,b.r,b.col,INK,1.5):el(c,b.x-G.cam,b.y,b.r,b.r*.7,b.col,null);c.globalAlpha=1}
@@ -78,7 +78,7 @@ function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,-TOP*ink);c.save();if(s
   if(G.L.waves[G.wave]?.boss&&G.locked||G.love>=LOVE)for(let i=0;i<LOVE;i++){const f=LV==='coop'?loveHeart:(c,x,y,s,full)=>star(c,x,y,17*s,full?'#ffc933':'#fff8ea55',INK,4);small()?f(c,VIEW/2-62+i*62,496,1.7,i<G.love):f(c,Math.max(572,VIEW*.6)+i*42,TOP+38,1.15,i<G.love)}
   if(G.think){drawThink(c,t);return}
   if(remark&&mode==='play')drawRemark(c);
-  if(!G.locked&&!G.over&&G.wave>0&&!doorsOpen(G)&&mode==='play'&&Math.floor(t*2.4)%2){c.save();c.translate(VIEW-92,250);poly(c,[[-46,-17],[8,-17],[8,-38],[56,0],[8,38],[8,17],[-46,17]],'#ffc933',INK,5);c.fillStyle=INK;c.font='800 26px Grandstander,sans-serif';c.textAlign='center';c.fillText('GO',-10,9);c.restore()}}
+  if(!G.locked&&!G.over&&(G.wave>0||G.t>150)&&!doorsOpen(G)&&mode==='play'&&Math.floor(t*2.4)%2){c.save();c.translate(VIEW-92,250);poly(c,[[-46,-17],[8,-17],[8,-38],[56,0],[8,38],[8,17],[-46,17]],'#ffc933',INK,5);c.fillStyle=INK;c.font='800 26px Grandstander,sans-serif';c.textAlign='center';c.fillText('GO',-10,9);c.restore()}}
 
 // ---------- Sound ----------
 // All sound goes through the speaker, so turning it off silences what has already started. Pausing freezes the whole sound clock
@@ -93,9 +93,10 @@ let barks=newBarks(),remark=null;
 function chat(){const b=remark,busy=spoken&&!spoken.ended&&!spoken.paused;if(b&&(--b.left<=0||G.think||G.over))remark=null;const r=barkStep(barks,G,LV,G.ev,busy||!!remark,Math.random);if(r){remark={s:r.s,left:Math.max(100,(DOT_BARKS[r.id]?.d||r.s.length*.06)*60+35)};aloud(DOT_BARKS[r.id])}}
 function drawRemark(c){const[x,y]=at(G.cat.x,G.cat.z,G.cat.y),big=Math.max(18,Math.round(14/scale()));c.save();c.font=`700 ${big}px Figtree,sans-serif`;const w=c.measureText(remark.s).width+26,h=big+18,X=mid(x-w/2+20,8,VIEW-w-8),Y=Math.max(TOP+56/scale(),y-128-h),T=mid(x+8,X+18,X+w-18);c.globalAlpha=mid(remark.left/12,0,1);rr(c,X,Y,w,h,12,'#fff8ea',INK,3.5);poly(c,[[T-8,Y+h-2],[T+8,Y+h-2],[T-2,Y+h+13]],'#fff8ea',INK,3.5);c.fillStyle='#fff8ea';c.fillRect(T-7,Y+h-6,14,5);c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(remark.s,X+13,Y+h/2+1);c.restore()}
 const hen=which=>{if(ac&&!mute)cluck(ac,spooky.end,ac.currentTime+.02,which)},squeal=()=>{beep(1900,3100,.09,'sine',.09);beep(3000,2100,.16,'sine',.09,.1)};
+let stuckT=0,loveWas=0;const bossNow=()=>G.locked&&!!G.L.waves[G.wave]?.boss;
 const HITS=['POW!','BOP!','THWAP!','BIFF!','WHAM!'],tell=(m,n=260)=>{if(msg!==m){msg=m;$('tip').textContent=m}msgT=n};
 // Two words in the same place cannot be read, so a new one makes the old one fade
-const pop=(e,m,col,big)=>{const y=FLOOR+e.z-e.y-34;for(const p of pops)if(Math.abs(p.x-e.x)<90&&Math.abs(p.y-p.age*.7-y)<30)p.age=Math.max(p.age,34);pops.push({x:e.x,y:FLOOR+e.z-e.y-34,m,col,age:0,a:(Math.random()-.5)*.24,big})};
+const pop=(e,m,col,big)=>{const y=FLOOR+e.z-e.y-84;for(const p of pops)if(Math.abs(p.x-e.x)<90&&Math.abs(p.y-p.age*.7-y)<30)p.age=Math.max(p.age,34);pops.push({x:e.x,y,m,col,age:0,a:(Math.random()-.5)*.24,big})};
 const burst=(e,n,col,o)=>{for(let i=0;i<n;i++)bits.push({x:e.x,y:FLOOR+e.z-e.y,vx:(Math.random()-.5)*9,vy:-Math.random()*6-1,life:26,r:4+Math.random()*5,col,...o})};
 const TIPS=touch=>touch?['Walk up to the mouse and tap the paw three times.']:['Walk up to the mouse and press J three times.'];
 const HEAR={
@@ -114,7 +115,7 @@ wave:e=>tell(scene.tips(touchy)[e.n],520),
 go:()=>[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12)),think:e=>{letGo();document.body.dataset.think=1;const p=scene.talks[e.n][e.page];aloud(p.v?BOSS_SAYS[p.v]:DOT_THINKS[LV+e.n+e.page]);tell((p.who?`${p.who}: “${p.s}”`:p.s)+(touchy?' (Tap)':' (Press Space)'),1e9);},
 thought:()=>{hush();delete document.body.dataset.think;tell(scene.goal(G),360)},
 // It never wipes out a tip that has only just come up
-rush:()=>{if(msgT<200)tell('Here come more!',120);[500,620].forEach((f,i)=>beep(f,f*1.3,.09,'square',.035,i*.1))},
+rush:()=>{if(msgT<200)tell(bossNow()&&scene.goal(G)||'Here come more!',bossNow()?240:120);[500,620].forEach((f,i)=>beep(f,f*1.3,.09,'square',.035,i*.1))},
 thud:()=>{shakeT=6;beep(120,50,.12,'triangle',.14)},
 spill:e=>{burst(e,14,'#f1d264');tell('Seeds everywhere! Now get Bessie to walk over them.',300);beep(700,200,.2,'triangle',.06)},
 peck:()=>{tell('Peck, peck, peck...',150);hen('peck')},
@@ -141,7 +142,9 @@ for(const b of document.querySelectorAll('[data-k]')){b.addEventListener('pointe
 const place=()=>{const r=pad.getBoundingClientRect();s.style.left=x0-r.left+'px';s.style.top=y0-r.top+'px'};
 const move=e=>{let x=e.clientX-x0,y=e.clientY-y0;const d=Math.hypot(x,y);if(d>R*1.3){const k=1-R*1.3/d;x0+=x*k;y0+=y*k;x-=x*k;y-=y*k;place()}held.left=x<-R*.3;held.right=x>R*.3;held.up=y<-R*.38;held.down=y>R*.38;const k=Math.min(1,R*.75/(d||1));nub.style.transform=`translate(${x*k}px,${y*k}px)`};
 const end=e=>{if(e.pointerId===id)liftThumb()};liftThumb=()=>{id=null;held.left=held.right=held.up=held.down=false;nub.style.transform='';s.classList.remove('on')};
-pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=pad.getBoundingClientRect();if(id!==null||e.clientX>r.left+r.width/2)return;id=e.pointerId;pad.setPointerCapture(id);x0=e.clientX;y0=e.clientY;place();s.classList.add('on','used')});
+pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=pad.getBoundingClientRect();if(id!==null||e.clientX>r.left+r.width/2)return;id=e.pointerId;pad.setPointerCapture(id);x0=e.clientX;y0=e.clientY;
+  // A thumb that lands on the stick itself pushes it that way at once, even if it then lies still
+  const q=s.getBoundingClientRect(),X=q.left+q.width/2,Y=q.top+q.height/2;if(Math.hypot(x0-X,y0-Y)<R*1.5){x0=X;y0=Y}place();s.classList.add('on','used');move(e)});
 pad.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,end)}
 for(const e of[cv,$('tip')])e.addEventListener('pointerdown',()=>{if(mode==='play'&&G.think)presses.push('swipe')});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;show()}});
@@ -167,7 +170,9 @@ const sideways=matchMedia('(orientation:landscape)');function size(){const r=cv.
   const w=Math.min(1920,Math.round(r.width*Math.min(devicePixelRatio||1,2))),h=Math.round(w*rows/VIEW);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ink=w/VIEW}
 new ResizeObserver(size).observe(cv);
 function advance(){G.cat.thumb=touchy;stepFight(G,{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);chat();G.ev.length=0;
-  if(skipped&&G.boss){skipped=false;if(!G.think)tell(scene.goal(G),360)}if(shakeT>0)shakeT--;if(msgT>0&&--msgT===0)tell('',0);for(const p of pops)p.age++;pops=pops.filter(p=>p.age<44);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.life--}bits=bits.filter(b=>b.life>0);
+  if(skipped&&G.boss){skipped=false;if(!G.think)tell(scene.goal(G),360)}// Nothing has worked for a while, so the way to win is said again
+  if(!bossNow()||G.love!==loveWas||G.over||G.think){stuckT=0;loveWas=G.love}else if(++stuckT>540&&msgT<1){stuckT=0;const a=scene.goal(G);if(a)tell(a,300)}
+  if(shakeT>0)shakeT--;if(msgT>0&&--msgT===0)tell('',0);for(const p of pops)p.age++;pops=pops.filter(p=>p.age<44);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.life--}bits=bits.filter(b=>b.life>0);
   if(G.over==='won'&&!G.saved){G.saved=true;won(LV,G.caught,G.tools)}if(G.over&&G.ended>(G.over==='won'?130:95)){mode=G.over;show()}}
 // Playdough's music stops dead whenever he is caught
 const tune=()=>{const b=G?.boss;if(b?.k!=='playdough'||mode==='title')return'';if(b.st==='end')return'mouse';return b.st==='lurk'&&!G.over?'shadow':''};

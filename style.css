@@ -1,7 +1,7 @@
 /* Our own copy of Grandstander. In the original the letters sit a little high in their line, so the text on every button did too */
 @font-face{font-family:Grandstander;font-weight:700 800;font-display:swap;src:url(fonts/grandstander.woff2) format('woff2')}
 :root{--ink:#2b1d33;--cream:#fff8ea;--sun:#ffc933;--red:#e0435e}
-*{box-sizing:border-box}[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%}body{margin:0;background:#2b1a1c;color:var(--cream);font:600 16px/1.4 Figtree,system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
 /* As wide as the screen, and never lower than 16 by 9 */
 #game{position:relative;width:min(100vw,290vh);width:min(100vw,290dvh);height:min(100vh,56.25vw);height:min(100dvh,56.25vw);overflow:hidden;user-select:none;-webkit-user-select:none}

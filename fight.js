@@ -49,7 +49,7 @@ const WAVES=[
 {x:3350,foes:[['rat',1],['spider',-1],['ant',1]],more:[[['ant',1],['mouse',-1],['spider',1]],[['centi',-1],['ant',1]]]},
 {x:4100,foes:[['ant',1],['centi',-1],['mouse',1]],more:[[['rat',1],['ant',-1],['spider',1]],[['mouse',1],['spider',-1],['snake',1]]],hen:1},
 {x:4900,foes:[['mouse',1],['ant',-1]],boss:1,think:1}];
-const THINK_TIME=370,LOVE=3;
+const THINK_TIME=400,LOVE=3;
 // Hooks, so that a level can have rules of its own in its own file: make(G) at the start, step(G,I) every step, strike(G,c,m) when Dot hits, resize(G,k) when the floor gets k times as deep, and hint(G) for the test player (see test/bot.mjs).
 // A kind in FOES can have step(G,f,walk), which gives true if it did the thinking itself, and block(G,f,dmg,push,down), which gives true if nothing got through. no = what pops up when Dot tries to net one that is not a bug and not a rodent
 // Every level: its fights, how long it is, how many pages each of Dot's thoughts has, and bowls of milk. The others are in levels.js and rules-*.js
@@ -164,7 +164,7 @@ const HISS=190,BURST=235,PUFF=290,steamAt=(G,s)=>{const f=(G.t+s.o)%PUFF;return 
 function steamStep(G){for(const s of G.steam){const k=steamAt(G,s);if(k<2){s.hit=[];continue}const c=G.cat;if(!s.hit.length&&s.x>G.cam-60&&s.x<G.cam+VIEW+60&&(G.t+s.o)%PUFF===BURST)say(G,'steam');if(Math.abs(c.x-s.x)<38&&Math.abs(c.z-s.z)<24)wound(G,8,s.x);
   for(const f of G.foes)if(!s.hit.includes(f.id)&&!under(f)&&!['caught','dizzy','fall','flee'].includes(f.st)&&Math.abs(f.x-s.x)<38&&Math.abs(f.z-s.z)<24){s.hit.push(f.id);harm(G,f,8,Math.sign(f.x-s.x||1)*5,1)}}}
 // Dot stops to think. A press turns the page, and so does waiting
-function thinkStep(G,I){const k=G.think;k.f++;if(k.f>25&&(I.presses?I.presses.length:I.swipe||I.pounce||I.jump||I.net)||k.f>THINK_TIME){k.f=0;if(++k.page>=G.L.pages[k.n]){G.think=null;G.cat.queue=[];say(G,'thought')}else say(G,'think',{n:k.n,page:k.page})}}
+function thinkStep(G,I){const k=G.think;k.f++;if(k.f>60&&(I.presses?I.presses.length:I.swipe||I.pounce||I.jump||I.net)||k.f>THINK_TIME){k.f=0;if(++k.page>=G.L.pages[k.n]){G.think=null;G.cat.queue=[];say(G,'thought')}else say(G,'think',{n:k.n,page:k.page})}}
 function stepFight(G,I={}){G.t++;if(G.think){thinkStep(G,I);return}if(G.door){passStep(G);return}if(G.stop>0){G.stop--;if(!G.over){remember(G.cat,I);if(!['down','hurt'].includes(G.cat.st))steer(G.cat,pushX(I))}return}
   catStep(G,G.over?{}:I);for(const f of G.foes)foeStep(G,f);G.foes=G.foes.filter(f=>!f.gone);
   doorStep(G,I);const W=G.L.waves[G.wave];sackStep(G);steamStep(G);G.L.step?.(G,I);if(G.boss)G.L.boss.step(G);
