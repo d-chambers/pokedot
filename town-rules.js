@@ -315,7 +315,7 @@ function step(S,dt){S.t+=dt;if(S.phase!=='night'){dayStep(S,dt);return}S.nt+=dt;
 const TOUGH=[0,.13];
 // ---------- Morning ----------
 // Food grows in the gardens, and in peace also in the window boxes upstairs, enough for everybody who lives there. Every rodent who has something to eat finds scrap, and the more places Dot has been to, the more they know where to look
-const fed=S=>Math.min(S.food,S.folk.length),income=S=>2+(S.ideas.bush==='a'?1:0)+(S.ideas.share==='b'?1:0)+all(S,'garden').length*((peace(S)?4:2)+(knows(S,'bush')?1:0))+all(S,'hive').length+(peace(S)?FLOOR*floorsOf(S):0)+(one(S,'perch')?1:0),// Whoever sleeps in the nest boxes helps too, a little
+const fed=S=>Math.min(S.food,S.folk.length),income=S=>2+(S.ideas.bush==='a'?1:0)+(S.ideas.share==='b'?1:0)+all(S,'garden').length*((peace(S)?5:2)+(knows(S,'bush')?1:0))+all(S,'hive').length+(peace(S)?FLOOR*floorsOf(S):0)+(one(S,'perch')?1:0),// Whoever sleeps in the nest boxes helps too, a little
 helpers=S=>Math.min(5,Math.floor((S.rodents.length-S.folk.length)/4)),finds=S=>3+(S.ideas.share==='a'?1:0)+Math.ceil(Math.min(S.food,S.folk.filter(p=>!p.duty).length)*.6)+Math.ceil(S.done.length/3)+helpers(S);
 function dawn(S){const s=S.score;S.phase='day';S.balls=[];S.tries++;s.practice=S.practice;s.total=S.total;s.learned=[];s.grown=0;s.found=0;s.sold=0;s.eaten=0;s.quiet=S.quiet;
   if(S.practice&&!S.quiet){S.food=Math.max(S.food,S.start.food);S.robbed=S.start.robbed}
