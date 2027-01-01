@@ -102,7 +102,8 @@ function draw(t){const i=Math.max(0,BEATS.findLastIndex(b=>t>=b.t)),b=BEATS[i],k
   const dark=Math.max(1-part(t,0,FADE),part(t,END-FADE,END));if(dark>0){cx.fillStyle=`rgba(21,15,36,${dark})`;flood(cx)}}
 // ---------- The sound ----------
 const running=()=>ac?.state==='running';
-function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!bus){bus=master(ac);if(mute)bus.gain.value=0;for(const b of BEATS)if(TOLD[b.k])ac.decodeAudioData(Uint8Array.from(atob(TOLD[b.k].mp3),c=>c.charCodeAt(0)).buffer).then(d=>{clips[b.k]=d;if(BEATS[now]===b&&!src)speak()},()=>{})}return ac.resume()}catch{return Promise.resolve()}}
+// unpacked: every recording of this scene is ready
+let unpacked=null;function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!bus){bus=master(ac);if(mute)bus.gain.value=0;const all=BEATS.filter(b=>TOLD[b.k]).map(b=>ac.decodeAudioData(Uint8Array.from(atob(TOLD[b.k].mp3),c=>c.charCodeAt(0)).buffer).then(d=>{clips[b.k]=d;if(BEATS[now]===b&&!src)speak()},()=>{}));unpacked=Promise.all(all)}return ac.resume()}catch{return Promise.resolve()}}
 const quiet=()=>{try{src?.stop()}catch{}src=null};
 // The recordings are quieter than the instruments, so they go around the volume knob of the music
 let voice=null,effects=null;function speak(){quiet();const b=BEATS[now],from=T-b?.t;if(!b||!on||!running()||!clips[b.k]||from>b.d-.05)return;if(!voice){voice=ac.createGain();voice.connect(ac.destination)}voice.gain.value=mute?0:1;src=ac.createBufferSource();src.buffer=clips[b.k];src.connect(voice);src.start(0,Math.max(0,from))}
@@ -115,9 +116,17 @@ const NOISES={coming:(g,t)=>{cluck(ac,g,t,'coming');cluck(ac,g,t+.75,'love')},pe
 function chimeIn(b){effects?.gain.setTargetAtTime(0,ac.currentTime,.05);effects=null;if(!running()||mute)return;const t=ac.currentTime+.02,g=effects=ac.createGain();g.connect(bus);if(b.shadow==='scary')tone(ac,g,t+.5,70,1.4,{v:.05,to:58});(TALE.noises?.[b.sound]||NOISES[b.sound])?.(g,t);if(b.crash>0){noise(ac,g,t+b.crash+.1,.22,{v:.22,f:700,q:.8});[180,140,210].forEach((f,i)=>tone(ac,g,t+b.crash+.14+i*.09,f,.12,{type:'square',v:.04,to:f*.6}))}if(b.tarp==='off'){noise(ac,g,t+b.d*.55,.6,{v:.08,f:900,to:2600,q:.7});[67,71,74,79].forEach((n,i)=>pluck(ac,g,t+b.d*.55+.35+i*.11,n,.05,.6))}if(b.hat==='flies')tone(ac,g,t+.5,320,.7,{type:'sine',v:.03,to:760});if(b.pd?.hat&&!b.shadow)[72,79].forEach((n,i)=>pluck(ac,g,t+i*.09,n,.05));if(b.shadow==='mayor')[60,64,67,72,76,79,84].forEach((n,i)=>pluck(ac,g,t+.3+i*.16,n,.045,.6))}
 // ---------- Playing it ----------
 const leave=()=>{location.href=passOn(TALE.next)};
-function show(){const more=T>0;$('veil').hidden=on;$('bar').hidden=!on;$('vh').textContent=more?'Pawzed':TALE.n;$('start').textContent=more?'Keep watching':'Watch';if(!on)$('start').focus({preventScroll:true})}
+function show(){const more=T>0;$('veil').hidden=on;$('veil').classList.toggle('loading',starting);$('bar').hidden=!on;$('vh').textContent=starting?'Loading…':more?'Pawzed':lost()?'The voices did not load':TALE.n;$('start').textContent=more?'Keep watching':lost()?'Try again':'Watch';if(!on&&!starting)$('start').focus({preventScroll:true})}
 const unlock=()=>{woke=performance.now();wake().then(()=>{speakers(mute||!running());if(on)speak()})};
-function startNow(){on=true;show();wake().then(()=>{if(on)speak();speakers(mute||!running())});speakers(mute||!running())}
+// The scene never plays without its voices. It says "Loading…" until all of them are ready and the sound runs, and goes back to its start if the phone still refuses. The second time it goes on anyway, for a device that has no sound at all
+// visit: goes up when somebody comes back with the Back button, and whatever was still waiting then is forgotten
+let starting=false,visit=0,refused=false;async function startNow(){if(on||starting)return;if(lost())return location.reload();const v=visit;starting=true;show();wake();
+  if(!mute){const runs=mayPlay(ac,1500);await atMost(unpacked,20000);const may=await runs;if(v!==visit)return;if(!may&&!refused){refused=true;starting=false;return show()}}
+  starting=false;on=!document.hidden;show();speakers(mute||!running());if(on)speak()}
+// The file with the voices did not arrive
+const lost=()=>!mute&&window.voicesLost===true;
+// Starts by itself where the browser allows sound. Where it does not, the scene waits at its start for a tap
+async function autostart(){if(document.hidden||lost())return show();if(mute)return startNow();const v=visit;starting=true;show();wake();const may=await mayPlay(ac);if(v!==visit)return;starting=false;may?startNow():show()}
 function halt(){on=false;quiet();ac?.suspend();show()}
 function onward(){const b=BEATS.find(b=>b.t>T+.05);T=b?b.t:END}
 function said(i){if(i===now)return;now=i;const b=BEATS[i],L=$('line');L.hidden=!b;quiet();if(!b)return;$('who').textContent=b.who;$('words').textContent=b.s;L.dataset.who=b.who;speak();chimeIn(b)}
@@ -129,9 +138,9 @@ for(const i of['stage','line'])$(i).addEventListener('click',()=>{if(on&&perform
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(on&&!running())unlock();if(e.target.closest?.('button,a')&&(e.code==='Space'||e.code==='Enter'))return;if(['Escape','KeyP','Space'].includes(e.code)){e.preventDefault();on?halt():startNow()}else if(e.code==='ArrowRight'&&on)onward()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)halt()});
 // Coming back with the browser's Back button: the scene waits at its start
-addEventListener('pageshow',e=>{if(e.persisted){effects?.disconnect();effects=null;on=false;T=0;now=-1;$('line').hidden=true;show()}});
+addEventListener('pageshow',e=>{if(e.persisted){effects?.disconnect();effects=null;visit++;starting=false;on=false;T=0;now=-1;$('line').hidden=true;show()}});
 const size=()=>{ink=fitStage(cv)};new ResizeObserver(size).observe(cv);
 // The sound's own clock leads while it runs, so that slow phones keep the words and pictures together
 let heard=0,stuck=0;function passed(byScreen){if(!running())return byScreen;const d=ac.currentTime-heard;heard=ac.currentTime;stuck=d>0?0:stuck+byScreen;return stuck>.5?byScreen:Math.min(2,Math.max(0,d))}
 function frame(ms){const dt=passed(Math.min(.1,(ms-last)/1000));last=ms;requestAnimationFrame(frame);if(on){T+=dt;if(T>=END){on=false;quiet();draw(END);leave();return}said(BEATS.findLastIndex(b=>T>=b.t))}draw(T)}
-size();if(document.hidden)show();else startNow();requestAnimationFrame(ms=>{last=ms;frame(ms)});
+size();autostart();requestAnimationFrame(ms=>{last=ms;frame(ms)});

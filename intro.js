@@ -198,16 +198,18 @@ const SCORE=score();
 // ---------- Playing it ----------
 let T=0,on=false,ac=null,bus=null,next=0,last=0,shown;
 function newBus(){if(bus)bus.disconnect();bus=master(ac);if(mute)bus.gain.value=0}
-// Starts by itself. A browser may refuse sound until the first tap: then the picture plays on with a line through the speaker, and any tap or key turns the sound on
+// Starts by itself where the browser allows sound. Where it does not, it waits for a tap on Watch. If the sound still does not run, any later tap or key turns it on
 let silent=false,woke=-1e9;const muteText=()=>speakers(mute||silent);muteText();
-function autostart(){if(document.hidden)return show();$('veil').hidden=true;let begun=false;const go=()=>{if(begun||on)return;begun=true;if(document.hidden)return show();start();silent=!!ac&&ac.state!=='running';muteText()};
-  try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume().then(go,go)}catch{}setTimeout(go,400)}
+async function autostart(){if(document.hidden)return show();if(mute)return start();starting=true;show();try{ac=new(window.AudioContext||window.webkitAudioContext)();unpack(ac)}catch{}const may=await mayPlay(ac);starting=false;may?start():show()}
 function loud(){if(!silent)return;woke=performance.now();ac.resume().then(()=>{if(!silent)return;silent=false;newBus();from(T);muteText()},()=>{})}
 for(const n of['pointerup','keydown'])addEventListener(n,loud,true);
 const line=l=>{const k=l?l.a:-1;if(k===shown)return;shown=k;const b=$('line');b.hidden=!l;if(l){$('who').textContent=l.think?'Polkadot, the Philosopher':l.who;$('words').textContent=l.s;b.dataset.who=l.who;b.classList.toggle('thinks',!!l.think)}};
 const from=t=>{T=t;next=SCORE.findIndex(e=>e.t>=t-.02);if(next<0)next=SCORE.length};
-function show(){const over=T>=END;$('veil').hidden=on;$('bar').hidden=!on;$('vh').textContent=over?'Off to the coop!':T>0?'Pawzed':'The opening scene';$('vp').textContent=over||T>0?'':'A little over a minute long. Turn your sound on.';$('start').textContent=over?'Watch again':T>0?'Keep watching':'Watch';$('coop').textContent=over?'Go to the main screen':'Skip';if(!on)$('start').focus({preventScroll:true})}
-function start(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();unpack(ac)}catch{}if(T>=END||!bus){from(T>=END?0:T);if(ac)newBus()}on=true;show()}
+function show(){const over=T>=END;$('veil').hidden=on;$('veil').classList.toggle('loading',starting);$('bar').hidden=!on;$('vh').textContent=starting?'Loading…':over?'Off to the coop!':T>0?'Pawzed':'The opening scene';$('vp').textContent=over||T>0?'':'A little over a minute long. Turn your sound on.';$('start').textContent=over?'Watch again':T>0?'Keep watching':'Watch';$('coop').textContent=over?'Go to the main screen':'Skip';if(!on&&!starting)$('start').focus({preventScroll:true})}
+// "Loading…" stays until every voice is ready. If the phone refuses the sound once, it goes back to Watch. The second time it goes on anyway, for a device that has no sound at all
+let starting=false,refused=false;async function start(){if(on||starting)return;starting=true;show();try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();unpack(ac)}catch{}
+  if(!mute&&ac){const runs=mayPlay(ac,1500);await atMost(unpacked,20000);if(!await runs&&!refused){refused=true;starting=false;return show()}}
+  starting=false;if(document.hidden)return show();if(T>=END||!bus){from(T>=END?0:T);if(ac)newBus()}on=true;silent=!!ac&&ac.state!=='running';muteText();show()}
 // The sound is frozen too, so a sentence carries on from where it stopped
 function halt(){on=false;ac?.suspend();show()}
 // Moves on to the next line or shot

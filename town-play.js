@@ -21,9 +21,13 @@ const TUNE={night:[45,,52,57,,52,48,,43,,50,55,,50,47,],day:[60,,,67,,,64,,,,62,
 function music(dt){if(mute||!ac||ac.state!=='running')return;const night=S.phase==='night',len=night?S.taken?.17:.29:.42;if((music.t=(music.t||0)+dt)<len)return;music.t=0;const n=TUNE[night?'night':'day'][beat++%16];if(n)try{N(n+(beat%64>32?(night?-2:5):0),0,night?.035:.018,.5)}catch{}}
 // ---------- Words on the screen: one bubble, and one short strip ----------
 // The recordings may not be there. The words are on the screen anyway
-document.head.append(Object.assign(document.createElement('script'),{src:'voice-town.js'}));
+// They are big, so the first line may have to wait for them
+let voices='coming',current='';document.head.append(Object.assign(document.createElement('script'),{src:'voice-town.js',onload(){voices='here';if(current&&o.unsaid===current)recite(current)},onerror(){voices='none'}}));
+// Says a line out loud. On a phone the first one has to wait for a tap as well
+function recite(k){o.unsaid='';const v=voices==='here'&&VOICE_TOWN[k],[who,s]=TOWN_SAYS[k];if(mute)return;if(v){voice=new Audio('data:audio/mpeg;base64,'+v.mp3);voice.play().catch(e=>{if(e.name==='NotAllowedError'&&!mute&&current===k){o.unheard=k;sayTill=Infinity}});sayTill=Math.max(sayTill,now+v.d+.6)}else if(voices==='coming'){o.unsaid=k;sayTill+=8}
+  else if(ac)try{babble(ac,bus,ac.currentTime+.02,s,{Playdough:620,'The mouse chef':560,Chestnut:520,Luna:240,Arlow:170,Royal:210,'The goose':300}[who]||270,.04)}catch{}}
 const hush=()=>{voice?.pause();voice=null};
-function nextLine(){hush();const k=lines.shift();$('say').hidden=!k;if(!k){sayTill=0;if(o.advise&&S.phase==='day'&&$('shelf').hidden){o.advise=0;advise()}return}const[who,s]=TOWN_SAYS[k];$('say').querySelector('img').src=LOOK.face(FACE[who]);$('say').querySelector('b').textContent=who;$('say').querySelector('i').textContent=s;let d=2+s.length*.055;const v=typeof VOICE_TOWN==='undefined'?null:VOICE_TOWN[k];if(v&&!mute){voice=new Audio('data:audio/mpeg;base64,'+v.mp3);voice.play().catch(()=>{});d=Math.max(d,v.d+.6)}else if(!mute&&ac)try{babble(ac,bus,ac.currentTime+.02,s,{Playdough:620,'The mouse chef':560,Chestnut:520,Luna:240,Arlow:170,Royal:210,'The goose':300}[who]||270,.04)}catch{}sayTill=now+d}
+function nextLine(){hush();o.unheard=o.unsaid='';const k=current=lines.shift()||'';$('say').hidden=!k;if(!k){sayTill=0;if(o.advise&&S.phase==='day'&&$('shelf').hidden){o.advise=0;advise()}return}const[who,s]=TOWN_SAYS[k];$('say').querySelector('img').src=LOOK.face(FACE[who]);$('say').querySelector('b').textContent=who;$('say').querySelector('i').textContent=s;sayTill=now+2+s.length*.055;recite(k)}
 const say=(...k)=>{lines=k;nextLine()},once=k=>{if(S.told.includes(k))return false;S.told.push(k);return true};
 function tell(s,cls='',d=3.4){const e=$('tell');e.hidden=!s;e.textContent=s||'';e.className=cls;e.style.top=Math.round(LOOK.V.band+(LOOK.V.tall?8:6))+'px';tellTill=now+d}
 // ---------- The save. A night that is not over counts for nothing yet, except who was lost ----------
@@ -38,7 +42,7 @@ function hud(){const night=S.phase==='night',real=TOWN.real(S),shelf=TOWN.shelf(
 let shown='';function shelfNow(){const e=$('shelf');if(e.hidden)return;const keys=TOWN.shelf(S),mark=keys.join();if(mark!==shown||!e.children.length){shown=mark;e.innerHTML=keys.map(k=>`<button data-k="${k}"><img class="pic" alt="" src="${LOOK.card(k)}"><em>${GOODS[k][0]}</em><span></span></button>`).join('')}
   keys.forEach((k,i)=>{const b=e.children[i],full=TOWN.left(S,k)<1,cost=TOWN.price(S,k),now=`${full}${cost}${TOWN.can(S,k)}`;if(b.dataset.now===now)return;b.dataset.now=now;b.classList.toggle('no',!TOWN.can(S,k));b.setAttribute('aria-label',`${GOODS[k][0]}. ${GOODS[k][1]} ${full?'No more of those.':cost+' scrap'}`);b.lastChild.innerHTML=full?'Full':`<img alt="" src="${LOOK.badge('scrap')}">${cost}`})}
 const longRow=()=>$('shelf').classList.toggle('wide',$('shelf').scrollWidth>$('shelf').clientWidth+2);
-const openShelf=v=>{$('shelf').hidden=!v;setTimeout(longRow);$('hammer').setAttribute('aria-expanded',v);shown='';shelfNow();if(v){$('say').hidden=true;lines=[];sayTill=0;if(!S.told.includes('built'))tell('Build a slingshot!','good',9)}};
+const openShelf=v=>{$('shelf').hidden=!v;setTimeout(longRow);$('hammer').setAttribute('aria-expanded',v);shown='';shelfNow();if(v){$('say').hidden=true;lines=[];sayTill=0;o.unheard=o.unsaid=current='';if(!S.told.includes('built'))tell('Build a slingshot!','good',9)}};
 // ---------- Things that fly off ----------
 const fx=(k,x,y,d,more)=>{o.fx.push({k,x,y,d,t:now,s:1,...more});if(o.fx.length>60)o.fx.shift()},word=(p,s,col,z)=>fx('word',p.x,p.y,1.1,{s,col,z});
 const ON={
@@ -71,7 +75,7 @@ const thingAt=(X,Y)=>S.things.filter(t=>{const[a,b]=LOOK.at(t.x,t.y),r=T[t.k].r*
 const windowAt=(X,Y)=>LOOK.panes().findIndex(([x,y,w,h])=>Math.abs(X-x)<w/2+6&&Math.abs(Y-y)<h/2+6);
 // A thing that is dragged floats above the finger. One that is only tapped lands right there
 const lift=h=>h.pick&&!h.far?0:h.touch?34:8;
-function down(X,Y,touch){wake();if(!$('morning').hidden){wakeUp();return}if(!$('say').hidden&&S.phase!=='night'&&lines.length)nextLine();
+function down(X,Y,touch){wake();if(!$('morning').hidden){wakeUp();return}if(!$('say').hidden&&S.phase!=='night'&&lines.length&&!o.unheard)nextLine();
   if(o.pick){hold={X,Y,x0:X,y0:Y,touch,card:o.pick,pick:1,on:1};drag(X,Y);return}
   if(S.phase==='night'){const hen=TOWN.one(S,'hen');if(S.egg&&hen&&near(hen.x+20,hen.y,X,Y,30,62)){TOWN.layEgg(S);return}const w=windowAt(X,Y);if(w>=0){blink(w);return}hold={X,Y,x0:X,y0:Y,touch,t:thingAt(X,Y)};return}
   if(!$('shelf').hidden)openShelf(false);
@@ -132,9 +136,11 @@ function begin(save){S=TOWN.make(save);S.ev=[];o.fx=[];o.calm=0;const late=save.
   if(S.party&&once('townParty'))say('townParty');else if(late.length>2){once('townFirst');say('townGrown')}else if(first&&once('townFirst')){say('townFirst','townBugs','townBuild');S.folk.forEach((p,i)=>{p.hello=2.4+i*1.7})}else{const k=late.filter(k=>k!=='coop').map(k=>'town'+k[0].toUpperCase()+k.slice(1)).filter(k=>TOWN_SAYS[k]);if(k.length)say(...k)}if($('say').hidden)advise();else o.advise=1;
   for(const id of late)for(const[k]of TOWN.BRINGS[id])for(const t of TOWN.all(S,k).slice(-1)){t.pop=.5;fx('ears',t.x,t.y,1.2,{t:now+.3})}
   for(const[k,i]of[['food','food'],['scrap','scrap'],['books','book'],['folk','mouse']])$(k).querySelector('img').src=LOOK.badge(i);keep();hud();size()}
-$('moon').onclick=()=>{if(o.pick){snd('no');tell('First tap where it goes!','good',99)}else night()};$('morning').onclick=wakeUp;$('hammer').onclick=()=>{wake();snd('lift');if(o.pick){cancel();o.gifts=[];tell('')}openShelf($('shelf').hidden)};$('say').onclick=()=>{wake();nextLine()};document.querySelector('.sound').onclick=()=>{flipSound();wake();if(mute)hush()};
+$('moon').onclick=()=>{if(o.pick){snd('no');tell('First tap where it goes!','good',99)}else night()};$('morning').onclick=wakeUp;$('hammer').onclick=()=>{wake();snd('lift');if(o.pick){cancel();o.gifts=[];tell('')}openShelf($('shelf').hidden)};$('say').onclick=()=>{if(now-o.justSaid<.5)return;wake();nextLine()};document.querySelector('.sound').onclick=()=>{flipSound();wake();if(mute)hush()};
 // Without a finger or a mouse: at night the space bar asks Bessie for her egg. Everything else is a button
 function keys(e){if(e.key!==' '||e.target.closest?.('button,a')||S.phase!=='night')return;e.preventDefault();wake();TOWN.layEgg(S)}
+// The tap that turns the sound on does only that, unless it was on another button
+addEventListener('pointerup',e=>{const k=o.unheard;if(!k||e.target.closest?.('button:not(#say),a'))return;if(hold&&!hold.on)cancel();wake();lines.unshift(k);nextLine();o.justSaid=now},true);
 const xy=e=>[e.clientX,e.clientY,e.pointerType!=='mouse'];
 cv.addEventListener('pointerdown',e=>{if(finger!==null&&hold)return;finger=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch{}down(...xy(e));e.preventDefault()});
 addEventListener('pointermove',e=>{if(e.pointerId===finger)drag(...xy(e))});addEventListener('pointerup',e=>{if(e.pointerId===finger){finger=null;up()}});addEventListener('pointercancel',e=>{if(e.pointerId===finger)letGo()});

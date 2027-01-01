@@ -1,6 +1,9 @@
 // Sounds and music for the story scenes, all made from oscillators and noise.
 // Every sound takes an audio context, where to send it, and when, so a whole scene can also be rendered silently for tests.
 "use strict";
+// Phones keep a new page silent until somebody touches it. Says whether this one may be heard, and waits a moment for the answer. Nothing to play with counts as yes, because waiting would not help
+const mayPlay=(a,ms=700)=>new Promise(ok=>{if(!a||a.state==='running')return ok(true);const say=()=>{clearTimeout(late);ok(a.state==='running')},late=setTimeout(say,ms);a.resume().then(say,say)});
+const atMost=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
 const NOTE=n=>440*2**((n-69)/12);
 function tone(a,out,at,f,d,{type='triangle',v=.1,to=f,attack=.008,cut=0}={}){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,at);if(to!==f)o.frequency.exponentialRampToValueAtTime(Math.max(20,to),at+d);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+attack);g.gain.exponentialRampToValueAtTime(.0001,at+d);let end=o;if(cut){const q=a.createBiquadFilter();q.type='lowpass';q.frequency.value=cut;o.connect(q);end=q}end.connect(g).connect(out);o.start(at);o.stop(at+d+.03)}
 const noises=new WeakMap();
