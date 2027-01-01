@@ -9,8 +9,14 @@ const dough=(c,t,talk,o={})=>K.hero(c,{...poseOf({st:o.walk?'walk':'idle',f:0},t
 const pal=(c,k,x,y,s,t,dir=1,st='idle',talk=0)=>put(c,x,y,s,k==='royal'||k==='epicurus'?46*s:32*s,c=>{c.translate(0,-talk*5-(k==='luna'?14:0));K.friend(c,k,st,t)},dir);
 // The bow from the groomer. We will not discuss it
 const bow=(c,t)=>at0(c,0,-96,wave(t,2,.03),1,c=>{for(const k of[-1,1]){curve(c,`M0 0C${k*14}-26 ${k*46}-30 ${k*44}-4C${k*46} 22 ${k*14} 20 0 0Z`,'#ff9fb8',INK,4);curve(c,`M${k*8} 0Q${k*22}-10 ${k*34}-8`,null,'#e0708f',3)}el(c,0,0,10,11,'#ff7f9f',INK,4)});
+// And the haircut. They shaved everything but his mane, his paws and the tip of his tail
+const SKIN='#a08c9c',tuft=(c,x,y,r,n,col,q=1)=>{let d='';for(let i=0;i<=n;i++){const a=i*TAU/n,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*q;if(!i)d=`M${X} ${Y}`;else{const m=a-Math.PI/n;d+=`Q${x+Math.cos(m)*r*1.34} ${y+Math.sin(m)*r*1.34*q} ${X} ${Y}`}}curve(c,d+'Z',col,INK,4)};
+const shaved=more=>{const L=polkadot(more);return{...L,w:35,neck:10,skin:SKIN,belly:'#b3a0ae',sock:SKIN,body:null,paw:null,tail:(c,t)=>{curve(c,'M24-12C62-4 74-34 66-62',null,INK,13);curve(c,'M24-12C62-4 74-34 66-62',null,SKIN,7);tuft(c,65,-72,13,8,L.fur)},
+  under:(c,hy)=>{// Ribs, a few goose bumps, and the boots
+    for(const k of[-1,1]){for(const y of[-62,-52,-42])curve(c,`M${k*31} ${y}q${-k*6} 5 ${-k*11} 3`,null,'#7d6a7a',2.6);el(c,k*32,-5,13,8,DOT,INK,3.4);tuft(c,k*16,-15,11,7,L.fur,.8);curve(c,`M${k*16-11}-9Q${k*16} 7 ${k*16+11}-9Q${k*16}-15 ${k*16-11}-9Z`,DOT,INK,3.4);curve(c,`M${k*16-3}-4v5m7-5v5`,null,INK,2)}
+    tuft(c,0,hy+10,55,15,L.fur,.94);curve(c,`M-25 ${hy+38}Q-20 ${hy+62} -8 ${hy+56}Q0 ${hy+74} 8 ${hy+56}Q20 ${hy+62} 25 ${hy+38}Z`,DOT,INK,3)}}};
 const GROOMED=true,wideEyes={eye:{iris:'#b5e0a4',w:16,h:18,pupil:.5,pupilH:.6}};
-const dot=(c,x,y,s,t,o={})=>put(c,x,y,s,66*s,c=>{c.translate(0,-(o.talk||0)*2);sitCat(c,polkadot(o.more||{}),t);if(o.bow)bow(c,t)});
+const dot=(c,x,y,s,t,o={})=>put(c,x,y,s,66*s,c=>{c.translate(0,-(o.talk||0)*2);sitCat(c,(o.bow?shaved:polkadot)(o.more||{}),t);if(o.bow)at0(c,0,0,0,1,c=>bow(c,t))});
 const ivy=(c,x,y,s,t,talk=0,soft=0)=>put(c,x,y,s,70*s,c=>{c.translate(0,-talk*2);if(soft)sitCat(c,K.ivySad('open'),t);else CAST.ivy.draw(c,t)});
 
 // ---------- The apartment, as the sun comes up ----------

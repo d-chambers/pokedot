@@ -3,14 +3,14 @@
 // An eye with a lid. lid 0 is wide open, look moves the pupil, tilt makes it cross or sad
 function eye(c,x,y,w,h,o={}){c.save();c.translate(x,y);c.rotate(o.tilt||0);el(c,0,0,w,h,o.iris||'#fff');c.save();c.beginPath();c.ellipse(0,0,w-1.4,h-1.4,0,0,TAU);c.clip();const px=(o.look||0)*w*.4,py=(o.up||0)*-h*.3;el(c,px,py,w*(o.pupil||.55),h*(o.pupilH||.72),INK,null);el(c,px+w*.2,py-h*.32,w*.22,h*.2,'#fff',null);if(o.pupil!==undefined&&o.pupil<.3)0;else el(c,px-w*.18,py+h*.28,w*.11,h*.1,'#ffffffb0',null);
   if(o.lid){c.fillStyle=o.fur;c.fillRect(-w,-h,w*2,h*2*o.lid);curve(c,`M${-w} ${-h+h*2*o.lid}H${w}`,null,INK,3.4)}c.restore();el(c,0,0,w,h,null);c.restore()}
-// A sitting cat. L sets its build, colours, ears, eyes, markings and what it wears
-function sitCat(c,L,t=0){const{fur,w=48,hw=46,hh=39,neck=0}=L,dark=shade(fur,-.14),hy=-134-neck+wave(t,2.2,1.4),belly=L.belly||shade(fur,.35);
+// A sitting cat. L sets its build, colours (skin: a body in another colour than the head), ears, eyes, markings and what it wears
+function sitCat(c,L,t=0){const{fur,w=48,hw=46,hh=39,neck=0}=L,body=L.skin||fur,dark=shade(fur,-.14),hy=-134-neck+wave(t,2.2,1.4),belly=L.belly||shade(body,.35);
   c.save();c.translate(34,-12);c.rotate(wave(t,1.15,.045)+wave(t,.7,.02));c.translate(-34,12);L.tail?.(c,t);c.restore();
   // Haunches, body, front legs
-  for(const k of[-1,1]){el(c,k*w*.78,-22,w*.5,24,fur);if(L.paw)el(c,k*w*.86,-5,w*.3,7,L.paw)}
-  curve(c,`M${-hw*.5} ${hy+22}C${-w*1.02} -86 ${-w*1.12} -34 ${-w*.92} -6Q0 6 ${w*.92} -6C${w*1.12} -34 ${w*1.02} -86 ${hw*.5} ${hy+22}Z`,fur);
+  for(const k of[-1,1]){el(c,k*w*.78,-22,w*.5,24,body);if(L.paw)el(c,k*w*.86,-5,w*.3,7,L.paw)}
+  curve(c,`M${-hw*.5} ${hy+22}C${-w*1.02} -86 ${-w*1.12} -34 ${-w*.92} -6Q0 6 ${w*.92} -6C${w*1.12} -34 ${w*1.02} -86 ${hw*.5} ${hy+22}Z`,body);
   c.save();c.beginPath();c.clip(new Path2D(`M${-hw*.5} ${hy+22}C${-w*1.02} -86 ${-w*1.12} -34 ${-w*.92} -6Q0 6 ${w*.92} -6C${w*1.12} -34 ${w*1.02} -86 ${hw*.5} ${hy+22}Z`));el(c,0,-46,w*.6,46,belly,null);L.body?.(c);c.restore();
-  for(const k of[-1,1]){if(k===L.up)continue;curve(c,`M${k*17-9} -52L${k*17-10} -8Q${k*17} 5 ${k*17+10} -8L${k*17+9} -52`,L.sock||fur);curve(c,`M${k*17-3} -5v5m7-5v5`,null,INK,2);if(L.paw){curve(c,`M${k*17-9.5} -21Q${k*17-5} -27 ${k*17} -22Q${k*17+5} -27 ${k*17+9.5} -21L${k*17+10} -8Q${k*17} 5 ${k*17-10} -8Z`,L.paw);curve(c,`M${k*17-3} -5v5m7-5v5`,null,INK,2)}}
+  for(const k of[-1,1]){if(k===L.up)continue;curve(c,`M${k*17-9} -52L${k*17-10} -8Q${k*17} 5 ${k*17+10} -8L${k*17+9} -52`,L.sock||body);curve(c,`M${k*17-3} -5v5m7-5v5`,null,INK,2);if(L.paw){curve(c,`M${k*17-9.5} -21Q${k*17-5} -27 ${k*17} -22Q${k*17+5} -27 ${k*17+9.5} -21L${k*17+10} -8Q${k*17} 5 ${k*17-10} -8Z`,L.paw);curve(c,`M${k*17-3} -5v5m7-5v5`,null,INK,2)}}
   L.under?.(c,hy);
   // Ears
   for(const k of[-1,1]){const e=L.ear||{},ex=hw*.66*k,tip=hw*(e.out||.8)*k,top=hy-hh-(e.tall||24);poly(c,[[hw*.93*k,hy-8],[tip,top],[hw*.16*k,hy-hh+3]],k<0?(L.earL||fur):(L.earR||fur));poly(c,[[hw*.79*k,hy-hh*.55],[tip*.97,top+12],[hw*.36*k,hy-hh+3]],L.inner||'#f3a3a6',null)}

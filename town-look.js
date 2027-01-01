@@ -242,4 +242,4 @@ const fang=k=>shot('town-t-'+k,76,60,c=>{if(k==='claws')for(let i=0;i<3;i++)poly
 const model=g=>shot('town-dot-'+Object.values(g).join('')+Object.keys(g),170,216,c=>{const was=worn;worn=g;put(c,76,208,1.08,c=>{const p=stanceOf({st:'idle',f:0,vx:0,vy:0,y:0},1);p.tail=3;if(g.net){p.net=-1.25;p.aF=[.45,34]}drawFighter(c,p)});worn=was});
 // In which window Dot is, by day
 const dotAt=t=>Math.floor(t/15)%3;
-return{wares,drill,fang,model,V,fit,at,from,span,draw,panes,dotAt,portraitAt,wishAt,card,badge,face,mate,forget:()=>{old={}}}})();
+return{put,thing,wares,drill,fang,model,V,fit,at,from,span,draw,panes,dotAt,portraitAt,wishAt,card,badge,face,mate,forget:()=>{old={}}}})();
