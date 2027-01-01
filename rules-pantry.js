@@ -95,14 +95,16 @@ function scoopStep(G){const c=G.cat;if(c.st==='net'){G.net=(G.net||0)+G.ev.filte
 // She stands on her cookie jar, high up on the counter, where Dot cannot reach her. But he can send her food back. ROUNDS = after how many hits each round ends.
 // Every time she is hit she stamps with rage, and the jar slides a bit closer to the edge. z = where on the counter, slide = how far the jar still has to go
 const jarAt=G=>EDGE_X+JAR[0]-(JAR[0]-JAR[1])*G.boss.hits/ROUNDS[2];
-const DISH=['tomato','cabbage','cheese'];
+const GRUMBLE=520,DISH=['tomato','cabbage','cheese'];
 function chefHit(G){const b=G.boss;if(['hurt','teeter','fall','end'].includes(b.st))return;b.st='hurt';b.f=0;b.hits++;b.held='';G.stop=8;say(G,'hit',{x:b.x,z:b.z,y:TOP_Y+120,big:1});say(G,'chefhit',{x:b.x,z:b.z,y:TOP_Y+190,n:b.hits});if(ROUNDS.includes(b.hits)){G.love++;G.soup=null;for(const q of G.food)if(!q.back)squash(G,q)}}
 // Mice pour over the edge of the counter
 function order(G,group){group.forEach(([k,z,hat],i)=>{spawn(G,k,1,0,i,hat);Object.assign(G.foes.at(-1),{x:EDGE_X-34-i*6,z:z*DEPTH,y:TOP_Y+i*46,vy:0,cool:90+i*20})})}
 const CHEF_RULES={
-make:G=>({k:'chef',st:'idle',f:0,x:EDGE_X+JAR[0],z:DEPTH*.38,face:-1,wait:70,hits:0,n:0,shake:0,held:''}),
+make:G=>({k:'chef',st:'idle',f:0,x:EDGE_X+JAR[0],z:DEPTH*.38,face:-1,wait:70,hits:0,n:0,shake:0,held:'',quiet:GRUMBLE-260,said:0}),
 strike(){},
 step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0};b.f++;c.x=Math.min(c.x,EDGE_X-42);for(const f of G.foes)f.x=Math.min(f.x,EDGE_X-28);soupStep(G);
+  // All this fighting keeps her from her work, and she says so every now and then
+  b.quiet++;if(b.st==='idle'&&b.f===12&&b.quiet>GRUMBLE&&b.said<4){b.quiet=0;say(G,'grumble',{n:b.said++})}
   if(b.st==='idle'){if(b.f<b.wait)return;b.n++;
     // Round 3: the soup first, and then what was in it
     if(G.love===2&&b.n%2){set('tip');say(G,'tip',{n:b.n});return}b.held=DISH[G.love];set('wind');say(G,'warn',{x:b.x,z:b.z,y:TOP_Y+190})}
@@ -112,7 +114,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0};b.f++;c.
   else if(b.st==='call'){if(b.f===20)order(G,G.L.rushes[G.love-1].map(([k,,hat],i)=>[k,[.3,.6,.45,.75][i%4],hat]));if(b.f>60){set('idle');b.wait=70}}
   else if(b.st==='hurt'){const to=jarAt(G);if(b.f>26)b.x+=(to-b.x)*.09;if(b.f>26&&b.f%12===0)say(G,'stamp');if(b.f<74)return;b.x=to;
     if(G.love>=LOVE){set('teeter');say(G,'teeter');return}
-    if(ROUNDS.includes(b.hits)){b.n=0;set('call');say(G,'call',{n:G.love});if(G.love===2)G.bowls.push({x:G.cam+130,z:DEPTH*.6})}else{set('idle');b.wait=30}}
+    if(ROUNDS.includes(b.hits)){b.n=0;set('call');b.quiet=Math.min(b.quiet,GRUMBLE-180);say(G,'call',{n:G.love});if(G.love===2)G.bowls.push({x:G.cam+130,z:DEPTH*.6})}else{set('idle');b.wait=30}}
   else if(b.st==='teeter'){if(b.f>84){set('fall');G.food=[]}}
   // Down she comes, into the flour. Dot gets out of the way
   else if(b.st==='fall'){if(c.x>EDGE_X-225)c.x-=7;b.x+=(EDGE_X-120-b.x)*.12;b.z+=(DEPTH*.5-b.z)*.1;if(b.f>=26){set('end');b.x=EDGE_X-120;b.z=DEPTH*.5;say(G,'crash',{x:b.x,z:b.z,y:0});giveUp(G)}}}};
@@ -121,7 +123,7 @@ function soupStep(G){const s=G.soup,c=G.cat;if(!s)return;s.f++;s.x-=WAVE;if(!s.h
 const PIN=(n,side)=>Array.from({length:n},()=>['cook_pin',side]);
 STAGES.pantry={length:5400,pages:[2,3,2],outro:2,boss:CHEF_RULES,EDGE_X,TOP_Y,FOOD,ROUNDS,TIP,CHOP,
 bowls:[[2330,84],[3800,92],[4480,46],[4560,100]],
-crates:[[900,30,'milk'],[1580,100,''],[2950,100,''],[3640,34,'milk'],[4440,104,''],[840,100,'mouse'],[2240,26,''],[3000,26,'gerbil'],[3700,104,'']],
+crates:[[900,30,'milk'],[1580,100,'oreos'],[2950,100,'cookies'],[3640,34,'milk'],[4440,104,'dove'],[840,100,'mouse'],[2240,26,'mms'],[3000,26,'gerbil'],[3700,104,'']],
 waves:[
 {x:480,foes:PIN(3,1)},
 {x:1150,foes:[['cook_roll',1]],more:[PIN(3,1),[['sugar_ant',-1],['sugar_ant',1]]],think:0},
@@ -130,10 +132,12 @@ waves:[
 {x:3350,foes:[['cook_knife',1],['sugar_ant',-1]],more:[[['cook_pot',1,1],['sugar_ant',-1]],[['sugar_ant',1],['sugar_ant',-1]]]},
 {x:4100,foes:[...PIN(3,1),['cook_pot',-1,1]],more:[[['cook_roll',1],['sugar_ant',-1],['sugar_ant',-1]]],menu:['tomato','cheese','cabbage']},
 {x:4900,foes:[['sugar_ant',-1],['sugar_ant',-1]],boss:'chef',think:1,helpers:0}],
+// What Grandma has hidden, in the order Dot walks past it. His words about it are in look-pantry.js, in the same order
+stash:['oreos','mms','cookies','dove'],
 rushes:[PIN(4,1),[['cook_pan',1],['sugar_ant',1]]],
-make(G){G.food=[];G.mob={x:null,z:0,had:0,cool:0,side:1};G.soup=null},
+make(G){G.treats=[];G.food=[];G.mob={x:null,z:0,had:0,cool:0,side:1};G.soup=null},
 strike:sendBack,
-step(G){mobStep(G);foodStep(G);scoopStep(G);G.caught.forEach((k,i)=>{G.caught[i]=FOES[k].as||k})},
+step(G){for(const q of G.treats)q.f++;G.treats=G.treats.filter(q=>q.f<170);mobStep(G);foodStep(G);scoopStep(G);G.caught.forEach((k,i)=>{G.caught[i]=FOES[k].as||k})},
 resize(G,k){for(const q of G.food){q.z*=k;if(q.z0)q.z0*=k}G.mob.z*=k},
 hint(G){const c=G.cat,s=G.soup;if(s&&s.x>c.x-10&&s.x-c.x<62)return{jump:1};
   const q=G.food.find(q=>!q.back&&(q.x-c.x)*Math.sign(q.vx)<20);if(q&&(G.boss||Math.abs(q.x-c.x)<300))return{hit:{x:q.x,z:q.z}};

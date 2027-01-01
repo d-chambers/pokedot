@@ -31,7 +31,7 @@ const MAYOR_WORDS={pile:'Um, Dot? Everybody takes a little extra from the scrap 
 for(const k in SCENES)Object.assign(SHOUTS,SCENES[k].shouts);
 const SPEAKER_OF={Luna:'luna',Epicurus:'epicurus',Prince:'prince',Arlow:'the-capybara','The TV':'the-tv',Chestnut:'the-stuck-squirrel','The mouse chef':'the-mouse-chef','The goose':'the-goose',Poppy:'poppy',Grandpa:'grandpa',Grandma:'grandma',Polkadot:'polkadot',Millie:'millie',Ivy:'ivy','???':'playdough',Playdough:'playdough',Carpenter:'carpenter',Ellie:'ellie',Royal:'royal','Cousin Buck':'buck',Possum:'the-leader','The other possum':'the-muscle'};
 for(const k in SCENES)Object.assign(BARKS,SCENES[k].barks&&{[k]:SCENES[k].barks},SCENES[k].foeBarks);
-const BARK_WHEN={again:'After a nap',caught:'Catching somebody',flee:'A bug runs away',ouch:'Getting hurt',milk:'Drinking milk',low:'Low on health',woke:'It woke up',nobug:'Netting a bug',rush:'More arrive',go:'A fight is won',crate:'Breaking a crate',tool:'Finding a tool',glue:'Stuck in glue',idle:'Standing still'};
+const BARK_WHEN={again:'After a nap',caught:'Catching somebody',flee:'A bug runs away',ouch:'Getting hurt',milk:'Drinking milk',low:'Low on health',woke:'It woke up',nobug:'Netting a bug',rush:'More arrive',go:'A fight is won',crate:'Breaking a crate',tool:'Finding a tool',glue:'Stuck in glue',idle:'Standing still',stash:'Finding Grandma’s secret snacks'};
 // who = the character, s = the words, at = where in the game, v = the recording, or nothing if there is none yet
 const ALL_LINES=(()=>{const L=[],add=(who,s,at,v)=>L.push({who,s,at,v});
 for(const[who,s,i]of INTRO_SCRIPT)if(i!==undefined)add(SPEAKER_OF[who],s,'The opening',SPOKEN[i]);

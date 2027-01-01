@@ -99,10 +99,10 @@ items(G,t,add){const open=doorsOpen(G);for(const d of doorsIn(G)){const X=d.x-G.
   for(const q of b.bells){if(q.roll){const[x,y]=at(q.x,q.z);add(q.z,()=>{el(cx,x,y,30,8,'#2b1d3340',null);at0(cx,x,y-29,still.matches?0:q.f*.19*Math.sign(q.roll),1,c=>plateOf(c,29,'#e0435e'))});continue}
     const k=Math.min(1,q.f/FLY),[x,y]=at(q.x+(q.tx-q.x)*k,q.z0+(q.z-q.z0)*k),[X,Y]=at(q.tx,q.z);if(k<1)add(-1,()=>{el(cx,X,Y,58,21,'#e0435e44','#e0435e',3);el(cx,X,Y,58*k,21*k,'#1d121855',null)});
     add(k<1?q.z+.3:q.z-.1,()=>{cx.globalAlpha=mid((FLY+40-q.f)/14,0,1);at0(cx,x,y-14-Math.sin(k*Math.PI)*140-(1-k)*138,k<1&&!still.matches?q.f*.3:.1,1.2,c=>dumbbell(c));cx.globalAlpha=1})}
-  add(b.z,()=>{const[x,y]=at(b.x,b.z),k=1.68*near(b.z),sh=b.shake>0&&!still.matches?Math.sin(b.f*2.4)*3:0;shadow(b.x,b.z,b.pin?104:62);cx.save();cx.translate(x+sh,y);cx.scale(k*(b.pin?1:b.face),k);royalAct(cx,b,t);cx.restore();const top=y-(b.pin?165:190)*k;
+  add(b.pin?-.05:b.z,()=>{const[x,y]=at(b.x,b.z),k=1.68*near(b.z),sh=b.shake>0&&!still.matches?Math.sin(b.f*2.4)*3:0;shadow(b.x,b.z,b.pin?104:62);cx.save();cx.translate(x+sh,y);cx.scale(k*(b.pin?1:b.face),k);royalAct(cx,b,t);cx.restore();const top=b.pin?y+20:y-190*k;
     if(b.st==='wind'&&!b.quick)alarm(x,top+8);
     if(b.pin){rr(cx,x-60,top,120,16,7,'#fff8ea',INK,3.5);if(b.lift>3)rr(cx,x-57,top+3,114*Math.min(1,b.lift/SPOT),10,5,'#5f9a3f',null)}
-    if(b.st==='stuck'){const m=top-30+wave(t,6,6);poly(cx,[[x-15,m],[x+15,m],[x,m+20]],'#b5e0a4',INK,4)}})},
+    if(b.st==='stuck'){const m=y-(b.pin?195:220)*k+wave(t,6,6);poly(cx,[[x-15,m],[x+15,m],[x,m+20]],'#b5e0a4',INK,4)}})},
 // A little darker underground, away from Dot
 over(c,G,t){if(G.room===PEN||G.room===GYM)return;const[x,y]=at(G.cat.x,G.cat.z,G.cat.y),g=c.createRadialGradient(x,y-50,200,x,y-50,720);g.addColorStop(0,'#150f2400');g.addColorStop(1,'#150f2470');c.fillStyle=g;c.fillRect(-20,TOP-20,VIEW+40,EDGE-TOP+40)},
 talks:[

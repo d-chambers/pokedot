@@ -2,7 +2,7 @@
 "use strict";
 // Every line that is spoken here: who, the words, how it should sound. The key is also the name of its recording
 const TOWN_SAYS={
-townFirst:['Polkadot','So this is Utopia. One house, three citizens, and a hen who won’t move.','Proud, looking around, then a dry aside about the hen.'],
+townFirst:['Polkadot','So this is Utopia. One house, and a hen who won’t move.','Proud, looking around, then a dry aside about the hen.'],
 townBugs:['Polkadot','At night, bugs will try to get in and steal our food.','Serious, telling a secret plan.'],
 townBuild:['Polkadot','Let’s stop them. Build a slingshot by the door!','A calm leader with a plan.'],
 townCrawl:['Playdough','Mayor Playdough here! We have a school. The silverfish have noticed the books.','A tiny nervous mouse trying to sound official.'],
@@ -53,7 +53,7 @@ townLie:['Playdough','Big question! A little mouse is scared, and can’t sleep.
 townLie2:['Playdough','They will. Do you tell the truth, or something nice?','Curious, a little mysterious.'],
 townLieA:['Playdough','It knows you won’t trick it. But it lies awake all night. Was that kind?','Thoughtful and kind.'],
 townLieB:['Playdough','It sleeps like a baby. Is a kind fib still a fib?','Thoughtful, puzzled by his own question.'],
-townSoup:['Playdough','Big question! A beetle fell into our soup. Last night, it stole from us.','A tiny nervous mouse mayor, excited to ask.'],
+townSoup:['Playdough','Big question! A beetle fell into our soup. It only came here to steal from us.','A tiny nervous mouse mayor, excited to ask.'],
 townSoup2:['Playdough','It’s stuck, and shouting for help. Do we help somebody who steals from us?','Curious, a little mysterious.'],
 townSoupA:['Playdough','It didn’t even say thank you. Tonight it may steal again. Would you still do it?','Thoughtful and kind.'],
 townSoupB:['Playdough','It climbed out by itself, very grumpy. Do we only have to help our friends?','Thoughtful, puzzled by his own question.'],

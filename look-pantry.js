@@ -82,13 +82,26 @@ function drawFood(c,q,t){const [x,y]=at(q.x,q.z,q.y),r=RULE.FOOD[q.k].r;shadow(q
   at0(c,x,y-r,still.matches?0:q.x/r,r/28,FOODS[q.k]);if(!q.back&&!q.y&&(G.wave===1||G.boss&&G.love===0)){const m=y-r*2-26+wave(t,6,4);poly(c,[[x-12,m],[x+12,m],[x,m+16]],'#ffc933',INK,3.5)}}
 const dotIn=(c,t,x,o={},dir=1,k=.78)=>pageDot(c,t,x,94,k,o,dir),pinMice=(c,t,x,y,s)=>{for(const[a,b]of[[62,-26],[70,0],[34,-13],[36,8],[0,0]])pageAt(c,x+a*s*1.6,y+b*s*1.2,s,c=>{c.scale(-1,1);upright(c,COOKS.pin,'idle',t+a)})};
 
+// ---------- Grandma's secret snacks ----------
+const tag=(c,s,x,y,z,col,line=INK)=>{c.font=`800 ${z}px Grandstander,Figtree,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';if(line){c.strokeStyle=line;c.lineWidth=z*.28;c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)};
+const TREAT={
+oreos:c=>{rr(c,-46,-21,92,42,8,'#2f6fc0',INK,4);for(const x of[-46,40])rr(c,x,-21,6,42,2,'#9fc4ee',INK,2);tag(c,'OREOS',-4,-4,19,'#fff');for(const x of[20,31]){rr(c,x-8,9,16,5,2,'#3a2620',INK,2);rr(c,x-7,13,14,3.5,1,'#fff',null);rr(c,x-8,16,16,5,2,'#3a2620',INK,2)}},
+mms:c=>{poly(c,[[-36,-24],[36,-24],[32,24],[-32,24]],'#7a4a2c',INK,4);tag(c,'M&Ms',0,-5,21,'#fff');[['#e0432f',-20,14],['#ffc933',-4,16],['#58a84b',11,14],['#3f7fd0',25,17]].forEach(([k,x,y])=>el(c,x,y,7,6,k,INK,2.4))},
+cookies:c=>{for(const[x,y,r]of[[-25,8,.3],[25,9,-.4],[0,-6,0]]){c.save();c.translate(x,y);c.rotate(r);el(c,0,0,23,20,'#e08a35',INK,4);el(c,-5,-7,11,6,'#f0a95a',null);for(const[a,b]of[[-11,2],[-2,-8],[9,-4],[3,7],[-6,11],[13,6]])el(c,a,b,3.6,3.2,'#4a2a1c',null);c.restore()}curve(c,'M0-26q0-7 5-9',null,'#4f8a2f',4)},
+dove:c=>{rr(c,-44,-25,88,50,9,'#5a3324',INK,4);rr(c,-44,-25,88,12,6,'#c9a063',INK,3);tag(c,'Dove',0,0,22,'#fff3dc');for(const x of[-26,0,26]){poly(c,[[x-14,18],[x-8,14],[x-8,24]],'#c9a063',INK,2);poly(c,[[x+14,18],[x+8,14],[x+8,24]],'#c9a063',INK,2);rr(c,x-9,12,18,13,4,'#e9c98f',INK,2.4)}}};
+const HIDE={
+oreos:c=>{rr(c,-27,-70,54,74,4,'#cdb184',INK,4.5);rr(c,-27,-58,54,26,0,'#7c6a4a',INK,3);tag(c,'BRAN',0,-44,18,'#fff8ea');el(c,0,-15,15,9,'#fff8ea',INK,3);for(const x of[-6,2,8])el(c,x,-17,2.6,2,'#a9854d',null)},
+mms:c=>{rr(c,-35,-42,70,46,10,'#8fa3b5',INK,4.5);for(const x of[-42,42])rr(c,x-7,-32,14,10,4,'#5f7183',INK,3);rr(c,-39,-50,78,11,5,'#aebfce',INK,4);el(c,0,-55,7,5,'#5f7183',INK,3);rr(c,-24,-34,8,24,4,'#c8d5e0',null)},
+cookies:c=>{curve(c,'M-32 4Q-40-30-24-58Q0-50 24-58Q40-30 32 4Z','#fbf3df',INK,4.5);curve(c,'M-24-58Q-32-70-18-72Q0-64 18-72Q32-70 24-58Q0-50-24-58Z','#efe2c2',INK,4);tag(c,'FLOUR',0,-28,17,'#3f7fb0','#fff')},
+dove:c=>{rr(c,-28,-52,56,56,6,'#8a5a9c',INK,4.5);rr(c,-31,-62,62,13,5,'#d9c3e3',INK,4);rr(c,-28,-40,56,24,0,'#fff3dc',INK,3);tag(c,'PRUNES',0,-27,13.5,'#6a3f7d',null)}};
+const GRUMBLES=['How long is this going to take? I have bread in the oven!','Can we hurry? I have to check on my bread.','Do you smell that? Something is burning.','My bread! It was going to be PERFECT!'];
 SCENES.pantry={after:'chef',n:'Grandma’s Pantry',blurb:'A whole kitchen full of cooks, and a cookie thief on the loose.',alt:'Polkadot in Grandma’s pantry',crate:'#e0b57c',
 wall:(c,cam,t)=>pantryWall(c,cam,t??(typeof G==='undefined'||!G?0:G.t/60)),
 tips:t=>[`They are only brave together. ${t?'Tap Pounce':'Press K'} and land right in the middle!`,'Net a whole heap at once!','A frying pan! Get behind it, or wait until it swings.','They’re standing there like bowling pins...','Three chops, and then it needs a rest.','Tomatoes splat. Cheese bounces!',''],
 goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'Swipe her food back at her!':'Swipe the food back!',
 won:G=>['The pantry is clear!',`Dot caught ${G.caught.length} rodents, and nobody has touched the pie. Almost nobody.`],
 back(c,G,t){counter(c,G,t)},
-items(G,t,add){for(const q of G.food)add(q.fly?DEPTH*.4:q.z,()=>drawFood(cx,q,t));
+items(G,t,add){for(const q of G.treats)add(q.z+.1,()=>{const[x,y]=at(q.x,q.z),k=Math.min(1,q.f/16),up=still.matches?1:1-(1-k)**3+Math.sin(k*Math.PI)*.25;cx.globalAlpha=Math.min(1,(170-q.f)/20);at0(cx,x,y-26-up*44,still.matches?0:wave(t,4,.07),.5+k*.7,TREAT[q.k]);cx.globalAlpha=1});for(const q of G.food)add(q.fly?DEPTH*.4:q.z,()=>drawFood(cx,q,t));
   const s=G.soup;if(s){add(-1,()=>{const[x]=at(s.x,0);const len=Math.min(230,s.f*WAVE_PACE);const g=cx.createLinearGradient(x,0,x+len,0);g.addColorStop(0,'#f29a3cbb');g.addColorStop(1,'#f29a3c00');cx.fillStyle=g;cx.fillRect(x,FLOOR-2,len,DEPTH+8)});const n=Math.max(6,Math.round(DEPTH/11)),all=Array.from({length:n+1},(_,i)=>{const z=DEPTH*i/n,[x,y]=at(s.x,z);return{z,p:[x,y,i]}});for(const front of[false,true]){const cut=all.filter(q=>q.z<=G.cat.z).length,list=(front?all.slice(Math.max(0,cut-1)):all.slice(0,cut)).map(q=>q.p);if(list.length>1)add(front?G.cat.z+.2:G.cat.z,()=>soupWave(cx,list,n,s.f))}}
   const b=G.boss;if(!b)return;if(!['fall','end'].includes(b.st)||G.love>=2){const[x,y]=at(RULE.EDGE_X+52,DEPTH*.86,RULE.TOP_Y);if(G.love>=1)add(DEPTH*.86,()=>soupPot(cx,G,x,y,t))}
   add(b.st==='end'?b.z:DEPTH*.38,()=>drawChef(cx,G,t))},
@@ -101,9 +114,14 @@ talks:[
  {s:'I can’t reach her up there. But I can send her food back!',art:(c,t)=>{dotIn(c,t,-170,{lean:.2,aF:[-.1,44]},1,.72);curve(c,'M-96 40Q-10-60 74-24',null,INK,8);curve(c,'M-96 40Q-10-60 74-24',null,'#ffc933',4);at0(c,-22,-22,t*6,.8,FOODS.tomato);pageAt(c,132,112,.78,c=>{jar(c);c.translate(0,-88);c.scale(-.92,.92);upright(c,CHEF,'hurt',t)})}}],
 [{who:'The mouse chef',v:'hungry',s:'All right, all right, you win! Are you hungry? You look hungry.',art:(c,t)=>pageAt(c,-6,112,1.42,c=>{el(c,0,2,70,12,'#eadfca',null);upright(c,CHEF,'end',t)})},
  {s:'I only had breakfast and second breakfast. So yes, very hungry.',art:(c,t)=>{dotIn(c,t,-80,{happy:1,aF:[-.2,38]},1,.95);pageAt(c,104,92,1,c=>pie(c,t))}}]],
+// Grandma hides her snacks where nobody would ever look
+box(c,b,x,y){const f=HIDE[b.item];if(f)at0(c,x,y,0,1,f);return!!f},
 barks:['I smell pie. Stay focused, Dot.','So much flour. I’m going to be a gray cat.'],
-foeBarks:{cook_pin:['So many tiny hats!'],cook_pan:['Hiding behind a pan? That’s cheating.'],cook_knife:['Careful with that. Mind your whiskers!'],cook_pot:['I think that pot is for soup.'],cook_roll:['You should never play with your food.'],sugar_ant:['They’re only here for the sugar.']},
+foeBarks:{stash:['Huh. I found some of Grandma’s stash. Oreos!','M&Ms, in a soup pot? Grandma, you are sneaky.','Pumpkin chocolate chip cookies in the flour! So that’s why nobody else may bake.','Dove chocolates, behind the prunes. Nobody ever looks behind the prunes.'],cook_pin:['So many tiny hats!'],cook_pan:['Hiding behind a pan? That’s cheating.'],cook_knife:['Careful with that. Mind your whiskers!'],cook_pot:['I think that pot is for soup.'],cook_roll:['You should never play with your food.'],sugar_ant:['They’re only here for the sugar.']},
+shouts:Object.fromEntries(GRUMBLES.map((s,i)=>['bread'+i,['the-mouse-chef',s]])),
 hear:{
+grumble:e=>{if(spoken&&!spoken.ended&&!spoken.paused)return;remarkNow(GRUMBLES[e.n],BOSS_SAYS['bread'+e.n],()=>G.boss?at(G.boss.x,G.boss.z,RULE.TOP_Y+70):null)},
+treat:e=>{const i=RULE.stash.indexOf(e.s);burst(e,16,'#ffe07a',{star:1});[784,988,1175,1568].forEach((f,i)=>beep(f,f,.1,'triangle',.06,i*.07));remarkNow(BARKS.stash[i],DOT_BARKS['stash'+i])},
 // When many are hit or caught at once, one word is enough
 hit:e=>{burst(e,e.big?7:4,'#ffe07a',{star:1});if((e.big||Math.random()<.35)&&!pops.some(p=>p.age<24))pop(e,HITS[Math.floor(Math.random()*5)],e.big?'#ff7043':'#ffe07a',e.big);if(e.big)shakeT=8;beep(e.big?190:280,60,e.big?.16:.09,'square',.07)},
 caught:e=>{burst(e,10,'#b5e0a4',{star:1});const n=G.net||1;if(n<2)pop(e,'GOTCHA!','#b5e0a4',1);[520,660,880].forEach((f,i)=>beep(f*(1+n*.09),f*(1+n*.09),.1,'square',.045,i*.07));if(G.caught.length===1&&!G.boss&&!G.foes.some(f=>f.st!=='caught'))tell('Got one! Now head right.',300)},

@@ -104,7 +104,8 @@ const KIT={net:{reach:22,z:9},collar:{hp:15},boots:{jump:.6,pounce:.9},lunch:{he
 function spawn(G,k,side,lazy,i,hat){const F=traits(G,k),fit=hat===2;if(fit)hat=0;const hp=fit?Math.round(F.hp*1.4):F.hp;G.foes.push({id:G.next++,k,x:side>0?G.cam+VIEW+50+i*46:G.cam-50-i*46,z:20+G.rand()*(DEPTH-40),y:0,vx:0,vy:0,face:-side,fit,hp,top:hp,st:'come',f:0,cool:50+G.rand()*70,lazy,hat,off:G.rand()*7,shake:0});if(F.tiger&&!G.met.includes(k)){G.met.push(k);say(G,'meet',{s:k})}}
 const say=(G,k,o={})=>G.ev.push({k,...o});
 // Scrap for the town. G.got lists the crates it came out of and the combos that earned some, so that each pays once in a level, even after a loss
-const SCRAP=3,TRICKS=['spin','slide','leap'];
+// STASH = the energy Dot gets from the thrill of finding something Grandma has hidden
+const SCRAP=3,STASH=40,TRICKS=['spin','slide','leap'];
 function loot(G,at){if(G.got.includes(at.x))return;G.got.push(at.x);say(G,'scrap',{x:at.x,z:at.z,y:70,n:SCRAP})}
 const scrapOf=G=>G.got.reduce((n,w)=>n+(TRICKS.includes(w)?1:SCRAP),0);
 // Some rodents hide in crates, fast asleep. One that tumbles out is dizzy, and if nobody nets it, it runs off when it wakes up
@@ -113,7 +114,7 @@ function tumble(G,k,x,z){const hp=FOES[k].hp;G.foes.push({id:G.next++,k,x,z,y:0,
 const guarded=(f,c)=>f.st==='fall'&&f.hp<=0||f.up>0||f.top>=40&&f.st==='fall'&&c.st!=='leap';
 function strike(G,c,m){
   if(G.love<LOVE)for(const s of G.sacks){const dx=(s.x-c.x)*c.face;if(s.st==='full'&&s.y<=0&&dx>=(m.both?-m.reach:-30)&&dx<=m.reach&&Math.abs(s.z-c.z)<=m.z+6&&c.y<80){s.st='spilt';c.hit.push('sack');say(G,'spill',{x:s.x,z:s.z,y:20})}}
-  for(const b of G.crates){const dx=(b.x-c.x)*c.face;if(!b.gone&&dx>=(m.both?-m.reach:-30)&&dx<=m.reach&&Math.abs(b.z-c.z)<=m.z+6&&c.y<80){b.gone=1;c.hit.push('crate');say(G,'crate',{x:b.x,z:b.z,y:30});if(b.item==='milk')G.bowls.push({x:b.x,z:b.z});else if(!b.item)loot(G,b);else if(FOES[b.item])tumble(G,b.item,b.x,b.z);else{G.tools.push(b.item);say(G,'tool',{x:b.x,z:b.z,y:60,item:b.item})}}}
+  for(const b of G.crates){const dx=(b.x-c.x)*c.face;if(!b.gone&&dx>=(m.both?-m.reach:-30)&&dx<=m.reach&&Math.abs(b.z-c.z)<=m.z+6&&c.y<80){b.gone=1;c.hit.push('crate');say(G,'crate',{x:b.x,z:b.z,y:30});if(b.item==='milk')G.bowls.push({x:b.x,z:b.z});else if(!b.item)loot(G,b);else if(G.L.stash?.includes(b.item)){loot(G,b);charge(G,STASH);G.treats.push({k:b.item,x:b.x,z:b.z,f:0});say(G,'treat',{x:b.x,z:b.z,y:60,s:b.item})}else if(FOES[b.item])tumble(G,b.item,b.x,b.z);else{G.tools.push(b.item);say(G,'tool',{x:b.x,z:b.z,y:60,item:b.item})}}}
   if(G.boss)G.L.boss.strike(G,c,m);G.L.strike?.(G,c,m);
   for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id)||guarded(f,c))continue;const dx=(f.x-c.x)*c.face;const far=m.reach+(FOES[f.k].wide||0);if(dx<(m.both?-far:-18)||dx>far||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90)continue;c.hit.push(f.id);if(c===G.cat&&f.st!=='dizzy')charge(G,m.down?POWER.heavy:POWER.light);
     if(f.st==='dizzy'){f.vx=c.face*2.5;f.shake=8;say(G,'bump',{x:f.x,z:f.z,y:30});continue}

@@ -174,7 +174,7 @@ const scared=(S,f)=>S.things.some(t=>t.k==='statue'&&far(t,f)<T.statue.reach)?1.
 const sturdy=(S,t)=>(T[t.k].hp||9)+(T[t.k].hp&&one(S,'shop')?2:0);
 // A hit costs nerve. Without any left, the bug drops what it carries and runs, and now and then it leaves some scrap
 function hurt(S,f,n){if(f.st==='gone'||f.st==='flee')return;f.nerve-=n*might(S)*scared(S,f);f.flash=.12;S.ev.push(['hit',f]);if(f.nerve<=0&&!f.fly)beaten(S,f)}
-function beaten(S,f){if(f.st==='flee'||f.st==='gone')return;f.won=1;S.coins+=BUG[f.k].pay;const n=Math.floor(S.coins);if(n){S.coins-=n;S.scrap+=n;S.score.scrap+=n;S.ev.push(['coin',f,n])}run(S,f)}
+function beaten(S,f){if(f.st==='flee'||f.st==='gone')return;f.won=1;if(!S.practice||S.quiet)S.coins+=BUG[f.k].pay;const n=Math.floor(S.coins);if(n){S.coins-=n;S.scrap+=n;S.score.scrap+=n;S.ev.push(['coin',f,n])}run(S,f)}
 // A bug is thrown. d = how far, n = how much nerve it costs. It cannot leave through the wall
 function shove(S,f,dx,dy,d,n,up=1){if(f.st==='gone'||f.st==='flee')return;const soaked=wet(S,f);if(BUG[f.k].heavy&&!soaked)d*=.34;if(soaked)d*=1.5;d*=might(S);const l=hyp(dx,dy)||1;let x=f.x+dx/l*d,y=clamp(f.y+dy/l*d,12,D-12);
   // A thrown bug bounces off hubcaps
