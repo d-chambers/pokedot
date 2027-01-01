@@ -109,7 +109,7 @@ function tapped({p,t,X,Y}){if(p){p.cheer=.8;snd('squeak');o.named=p;o.namedTill=
   const lost=LOOK.portraitAt(S,X,Y);if(lost){tell(`${TOWN.nameOf(lost.n)}. ${TOWN.habitOf(lost.n)}`,'',5);snd('ooh');return}
   if(t){t.pop=.35;if(t.k==='hen'){t.bawk=1;word(t,'Bawk?');snd('cluck');return}if(t.k==='nest'){snd('squeak');S.turn=(S.turn||0)+1;const n=TOWN.asleep(S).reduce((a,e)=>a+e[1],0);tell(n?`${n} sleep here. Build a house, and they move in.`:'Everybody has a house.');return}if(t.k==='goose'){t.honk=.8;snd('honk')}if(T[t.k].reach)ring(t,3);
     if(t.k==='house'){const w=TOWN.living(S,t);tell(w.length?w.map(p=>TOWN.nameOf(p.n)).join(', ')+(w.length>1?' live here.':' lives here.'):'Nobody lives here yet.');for(const p of w)p.cheer=.7;snd('squeak');return}if(t.k==='heap'){tell(`${S.food} food. Rodents who eat find scrap.`);snd('back');return}snd('drop');if(GOODS[t.k]){tell(`${GOODS[t.k][0]}: ${GOODS[t.k][1]}`);return}if(S.phase==='night')return;
-    const k=PLACE[t.k];if(k){const n=o.taps[k]=(o.taps[k]||0)+1,all=[2,3,4,''].map(i=>k+i).filter(k=>TOWN_SAYS[k]);say(all[(n-1)%all.length])}return}
+    const k=PLACE[t.k];if(k){const n=o.taps[k]=(o.taps[k]||0)+1,all=[2,5,3,4,''].map(i=>k+i).filter(k=>TOWN_SAYS[k]);say(all[(n-1)%all.length])}return}
   const w=windowAt(X,Y);if(w>=0&&w===LOOK.dotAt(now)){o.purr=now+2;tell('Prrr.','',2);snd('purr')}else if(w>=0)snd('ooh')}
 // ---------- What the ghost hand shows ----------
 // Bessie's egg, explained once

@@ -27,6 +27,7 @@ townShop4:['Carpenter','I once built a boat in here. Then I saw the door.','Dead
 townRoyal2:['Royal','My gym makes everybody hit harder, bro. Bugs fly WAY farther!','Loud and proud.'],
 townRoyal3:['Royal','One more lap! You are a hamster! You were BORN for this wheel!','Cheering somebody on.'],
 townRoyal4:['Royal','I skipped a workout once. Saddest four minutes of my life.','Serious, as if confessing.'],
+townRoyal5:['Royal','You don’t get big and powerful like a diesel engine unless you work out.','Flexing, very sure of himself.'],
 townFeeders2:['Chestnut','See the footprints? That’s where the bugs will walk tonight. I have great eyes.','Helpful and proud.'],
 townFeeders3:['Chestnut','I’m not stuck this time. I just like it in here.','A little too quickly.'],
 townFeeders4:['Chestnut','I am guarding these seeds. With my cheeks.','Mouth almost full, very serious.'],
