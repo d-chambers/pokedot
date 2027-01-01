@@ -7,20 +7,19 @@ const{parkWall,garden,tv,pixels,sprite,SNACKS,glowAt,epi,cable,CATCH}=SCENES.par
 // The second controller, still as good as new. The letters have the same purple paw print
 const pad2=(c,sticker=1)=>{c.save();c.scale(1.05,1.05);curve(c,'M2-9C10-15 34-15 42-9C52-6 54 14 45 15C38 15 36 7 30 7H14C8 7 6 15-1 15C-10 14-8-6 2-9Z','#ff8a3d');curve(c,'M8-6v10M3-1h10',null,'#fff8ea',3.4);el(c,33,-4,3,3,'#6f5bd0',null);el(c,40,1,3,3,'#ffd83d',null);if(sticker)at0(c,22,-1,-.16,1,c=>{rr(c,-13,-8,26,15,3,'#fffaf0',INK,2);c.fillStyle='#e0435e';c.font='800 10px Grandstander,sans-serif';c.textAlign='center';c.fillText('NEW',0,3.4)});c.restore()};
 const letter=c=>{rr(c,-17,-23,34,46,2,'#fff4dc',INK,2.8);for(let i=0;i<4;i++)curve(c,`M-10 ${-15+i*6}q5-3 10 0t${i===3?2:10} 0`,null,'#6a5a86',1.7);el(c,5,14,4.6,3.8,'#5d3a8c',null);for(const[x,y]of[[-.8,8.6],[3,6.4],[7.4,6.4],[11,8.8]])el(c,x,y,1.8,2.1,'#5d3a8c',null)};
+// What he holds out, in his far hand. P.give grows from 0 to 1 as the arm comes out. His picture is mirrored, so these are mirrored back
+const holdOut=f=>(c,P)=>{const k=Math.min(1.1,P.give);if(k<.04)return;c.scale(-k,k);f(c)},HOLDS={pad:holdOut(c=>{c.translate(-44,0);pad2(c)}),letter:holdOut(c=>{c.translate(-23,-12);c.scale(1.16,1.16);letter(c)})};
 const SPOT={dot:[300,440],epi:[590,440]};
-const paw=(c,D,y0,s,f)=>{const a=D.aF?.[0]??.9,l=D.aF?.[1]??24,q=D.lean??.06,x=8+Math.cos(a)*l,y=-70+Math.sin(a)*l+36;c.save();c.scale(s,s);c.translate(x*Math.cos(q)-y*Math.sin(q),-36+x*Math.sin(q)+y*Math.cos(q)+y0);f(c);c.restore()};
+const paw=(c,D,y0,s,f)=>{const[x,y]=dotPaw({lean:0,bob:0,aF:[.5,26],aB:[.8,24],...D});c.save();c.scale(s,s);c.translate(x,y+y0);f(c);c.restore()};
 const at2=(c,x,y,f)=>{c.save();c.translate(x,y);f(c);c.restore()};
 function backdrop(c,t,x){c.save();c.translate(-SIDE,0);parkWall(c,5000,t,{far:1});c.restore();curve(c,'M-330 40Q-110 120 110 52Q330 124 550 50Q770 122 990 50Q1150 110 1290 44',null,INK,3.5);for(let i=0;i<24;i++){const X=-300+i*68,u=((X+330)%220)/220;el(c,X,54+Math.sin(u*Math.PI)*30,7,9,['#ffc933','#ff9fb8','#7fe0e8'][(i+Math.floor(t*1.6))%3],INK,2.6)}
   glowAt(c,x,300,300,'#7fe0e844');at2(c,x,352,c=>{c.scale(1.45,1.45);garden(c,{lift:1,t})})}
 // ---------- Talking ----------
 function meet(c,b,was,k,t,talk){backdrop(c,t,850);c.save();c.translate(0,-UP);
   cable(c,'M-330 420Q-60 400 120 418T420 410T760 424');at2(c,86,424,c=>{c.scale(1.25,1.25);tv(c,0,0,110,82,'heart',t);tv(c,-6,-82,84,62,'hiss',t,'#8a5f7a')});
-  const D=b.dot||{},E=b.epi||{},W=was.epi||{},[x,y]=SPOT.epi,up=E.st==='end'?0:W.st==='end'?smooth(part(k,.05,.5)):1,st=up<.5?'end':E.st||'idle';
-  standing(c,b,t,talk,SPOT.dot);if(D.letter)at2(c,...SPOT.dot,c=>paw(c,D,-wave(t,2.4,1.2),1.75,c=>{c.scale(1.05,1.05);c.rotate(.1);letter(c)}));
-  el(c,x,y+4,76,12,'#2b1d3344',null);at2(c,x,y-(b.who==='Epicurus'?talk*4:0)+(1-up)*4,c=>{if(E.sad)c.rotate(.05);epi(c,st,t,-1,1.72)});
-  // What he holds out to Dot, in his other hand
-  if(E.has==='pad'){const o=smooth(part(k,was.epi?.has==='pad'?-1:.15,.7));at2(c,x-150*o-20,y-146+wave(t,3,2),c=>{c.scale(1.8*o,1.8*o);c.rotate(-.1);c.translate(-22,0);curve(c,'M44 6C62 18 84 14 96 34',null,INK,17);curve(c,'M44 6C62 18 84 14 96 34',null,'#6f6b78',11);el(c,44,6,8,8,'#4a4450');pad2(c)})}
-  if(E.has==='letter')at2(c,x-112,y-150+wave(t,2.6,2),c=>{c.scale(2,2);c.rotate(-.08);curve(c,'M12 14Q30 30 42 24',null,INK,15);curve(c,'M12 14Q30 30 42 24',null,'#6f6b78',9);el(c,12,14,7,7,'#4a4450');letter(c)});
+  const D=b.dot||{},E=b.epi||{},W=was.epi||{},[x,y]=SPOT.epi,up=E.st==='end'?0:W.st==='end'?smooth(part(k,.05,.5)):1,swap=W.has&&E.has&&W.has!==E.has&&k<.35,st=up<.5?'end':E.st||(!swap&&E.has)||'idle',thing=swap?W.has:E.has||W.has;
+  const hand=standing(c,b,t,talk,SPOT.dot);if(D.letter){at2(c,hand[0]+26,hand[1]-28,c=>{c.scale(1.85,1.85);c.rotate(.1);letter(c)});pawOver(c,hand)}
+  el(c,x,y+4,76,12,'#2b1d3344',null);at2(c,x,y-(b.who==='Epicurus'?talk*4:0)+(1-up)*4,c=>{if(E.sad)c.rotate(.05);c.scale(-1.72,1.72);raccoon(c,st,t,thing&&HOLDS[thing])});
   // Snacks, on an upside down crate
   el(c,742,472,70,10,'#2b1d3344',null);rr(c,690,424,104,46,5,'#d9a563',INK,4.5);curve(c,'M692 440H792M726 426V468M760 426V468',null,'#8a6238',3.5);sprite(c,SNACKS[1],718,386,5.4);drawIcon(c,'cheese',762,406,1.15);c.restore()}
 // ---------- Playing ----------
@@ -57,7 +56,7 @@ STORY.epicurus={n:'Player two',next:'index.html?home',pic:'epicurus',draw:garden
 {k:'parke2',who:'Epicurus',s:'Why are we fighting? I have snacks and a second controller.',cam:[560,330,1.3],epi:{has:'pad'}},
 {k:'parkd2',who:'Polkadot',s:'It still has the sticker on it.',cam:[420,320,1.7],epi:{has:'pad'},dot:{lean:.16,aF:[.3,34]}},
 {k:'parke3',who:'Epicurus',s:'Nobody ever picked it up.',cam:[570,330,1.7],epi:{has:'pad',sad:1}},
-{k:'parkd3',who:'Polkadot',s:'I know a whole city that would.',cam:[350,310,1.6],epi:{has:'pad'},dot:{happy:1,aF:[-.8,38]}},
+{k:'parkd3',who:'Polkadot',s:'I know a whole city that would...',cam:[350,310,1.6],epi:{has:'pad'},dot:{happy:1,aF:[-.8,38]}},
 {k:'parke4',who:'Epicurus',s:'Do they have cheese?',cam:[620,330,1.6],epi:{}},
 {k:'parkd4',who:'Polkadot',s:'They’re mice.',cam:[340,305,1.8],epi:{},dot:{aF:[.6,26]}},
 {k:'parke5',who:'Epicurus',s:'Say no more. A little cheese and good friends. That is a feast.',cam:[620,340,1.4],epi:{}},
@@ -67,8 +66,8 @@ STORY.epicurus={n:'Player two',next:'index.html?home',pic:'epicurus',draw:garden
 {k:'parkd6',who:'Polkadot',s:'Then let’s be busy. Which button is start?',cam:[480,310,1.15],epi:{has:'pad'},dot:{happy:1,aF:[-.1,44]}},
 {k:'parkg1',who:'The game',s:'Bleep! Bloop! Bleep!',sound:'parkplay',d:2.3,cam:[600,320,1.1],play:1,score:[0,900]},
 {k:'parke8',who:'Epicurus',s:'How are you doing that? You just beat my high score!',cam:[560,340,1.3],play:1,score:[900,99999],epi:{st:'hurt'},dot:{aF:[-.2,30],eats:1}},
-{k:'parkd7',who:'Polkadot',s:'Doing what? I can’t find my controller.',cam:[540,320,1.65],play:1,best:1,dot:{aF:[-.75,20],eats:1}},
+{k:'parkd7',who:'Polkadot',s:'Doing what? I can’t find my controller.',cam:[540,320,1.65],play:1,best:1,dot:{aF:[-.3,26],eats:1}},
 {k:'parke9',who:'Epicurus',s:'You’re sitting on it!',cam:[490,350,1.6],play:1,best:1,found:1,dot:{aF:[-.2,30],eats:1}},
-{k:'parkd8',who:'Polkadot',s:'Epicurus said that good things are easy to get.',cam:[530,330,1.5],play:1,best:1,found:1,dot:{happy:1,aF:[-1,32],eats:1}},
+{k:'parkd8',who:'Polkadot',s:'Epicurus said that good things are easy to get.',cam:[530,330,1.5],play:1,best:1,found:1,dot:{happy:1,aF:[-.45,36],eats:1}},
 {k:'parke10',who:'Epicurus',s:'I never said that. One more game?',cam:[600,320,1.08],play:1,best:1,found:1,dot:{happy:1,aF:[-.4,28],eats:1},hold:2.8}]};
 })();

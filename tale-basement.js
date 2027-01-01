@@ -35,7 +35,7 @@ lines:[
 {k:'basements5',who:'Polkadot',s:'All by yourself? Weren’t you lonely?',cam:[350,310,1.6],at:'tub',dot:{lean:.14,aF:[.2,36]}},
 {k:'basements6',who:'Arlow',s:'No. When it gets loud, I go and sit inside my head. It’s nice in there.',cam:[590,285,1.6],at:'tub'},
 {k:'basements7',who:'Polkadot',s:'Marcus Aurelius said there is no quieter place to go than inside yourself.',cam:[470,300,1.2],at:'tub',dot:{happy:1,aF:[-1.1,38]}},
-{k:'basementsteps',who:'Upstairs',s:'Thump. Thump. Thump. Creak.',sound:'upstairs',d:2.7,cam:[560,270,1],at:'hide',dot:{lean:-.14,aF:[-1.2,26]}},
+{k:'basementsteps',who:'Upstairs',s:'Thump. Thump. Thump. Creak.',sound:'upstairs',d:2.7,cam:[560,270,1],at:'hide',dot:{lean:-.14,aF:[-.3,38],aB:[-2.3,38]}},
 {k:'basements8',who:'Arlow',s:'I’m being small.',cam:[590,320,1.75],at:'hide',hold:.9},
 {k:'basements9',who:'Polkadot',s:'Our city has a pond. Nobody there has to be small.',cam:[400,310,1.35],at:'hide',dot:{happy:1,aF:[-.3,42]}},
 {k:'basements10',who:'Arlow',s:'Can I bring the duck?',cam:[600,290,1.55],at:'tub'},

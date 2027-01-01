@@ -18,11 +18,11 @@ function chestnutScene(c,b,i,k,t,talk){const was=TALE.lines[Math.max(0,i-1)],min
   // The house, with or without him
   const off=b.box==='off',push=off?smooth(part(k,.9,1.7))*14+Math.max(0,k-1.3)*52:0,X=HOME[0]+push,down=off||b.box==='empty'?28:28*smooth(part(pop,0,.35)),shake=b.box==='pop'&&k<POP?part(k,.1,POP):0;
   el(c,X,HOME[1]+3,104,14,'#2b4a1d55',null);
-  const drawBox=()=>pageAt(c,X+wave(t,43,4)*shake,HOME[1]+down-(b.box==='in'?mine*3:0),1.24,c=>{c.scale(-1,1);c.rotate(off?wave(t,9,.025):b.box==='in'?.03:gone?.03+wave(t,30,.05)*Math.max(0,1-pop*1.4)*(pop>0?1:0):.03+wave(t,37,.05)*shake);c.scale(1+shake*.07,1-shake*.05);
-    if(gone||off){F.house(c);if(off){const q=smooth(part(k,.5,1));pageAt(c,0,-30,1.5*q,c=>F.seedHeap(c));pageAt(c,-20,-52,1.05*q,c=>F.seedHeap(c))}}else feeder(c,b.box==='pop'?'wind':b.st||'idle',t);F.twig(c)});
-  drawBox();
   // One seed, held out as far as it will go
-  if(b.give){const q=smooth(part(k,b.d*.3,b.d*.3+.5)),taken=k>b.d*.78,x=HOME[0]-88-q*34,y=HOME[1]-112+q*36;limb(c,`M${HOME[0]-52} ${HOME[1]-104}Q${HOME[0]-84} ${HOME[1]-70} ${x} ${y}`,13,'#cf6237');el(c,x,y,10,9,'#ffe6cc');if(!taken)el(c,x-9,y-5,8,5,'#f1d264',INK,2.4,.4)}
+  const give=b.give?smooth(part(k,b.d*.3,b.d*.3+.5)):was.give?1-smooth(part(k,0,.3)):0;
+  const drawBox=()=>pageAt(c,X+wave(t,43,4)*shake,HOME[1]+down-(b.box==='in'?mine*3:0),1.24,c=>{c.scale(-1,1);c.rotate(off?wave(t,9,.025):b.box==='in'?.03:gone?.03+wave(t,30,.05)*Math.max(0,1-pop*1.4)*(pop>0?1:0):.03+wave(t,37,.05)*shake);c.scale(1+shake*.07,1-shake*.05);
+    if(gone||off){F.house(c);if(off){const q=smooth(part(k,.5,1));pageAt(c,0,-30,1.5*q,c=>F.seedHeap(c));pageAt(c,-20,-52,1.05*q,c=>F.seedHeap(c))}}else feeder(c,b.box==='pop'?'wind':b.st||'idle',t,give,b.give&&k<=b.d*.78);F.twig(c)});
+  drawBox();
   // The small bird
   const seats={tree:[OAK[0]-34,OAK[1]-104,-1],near:[HOME[0]-152,HOME[1]+4,1],roof:[X+6,HOME[1]-246+down,1]},[x0,y0,d0]=seats[was.bird||'tree'],[x1,y1,d1]=seats[b.bird||'tree'],fly=b.bird===was.bird?1:smooth(part(k,.1,.95)),air=fly>0&&fly<1,bx=blend(x0,x1,fly),by=blend(y0,y1,fly)-Math.sin(fly*Math.PI)*70;
   at0(c,bx,by-(b.give&&k>b.d*.6&&k<b.d*.8?Math.abs(wave(t,8,16)):0),0,1.2,c=>{F.bird(c,'chick',t,air?Math.sign(x1-x0)||1:d1,'');if(air){const w=wave(t,28,16);curve(c,`M-10-22Q-20 ${-40+w} -4 ${-46+w*1.3}Q8 ${-34+w*.5} 6-22Z`,'#6d7380',INK,2.6)}
@@ -32,7 +32,7 @@ function chestnutScene(c,b,i,k,t,talk){const was=TALE.lines[Math.max(0,i-1)],min
   // Chestnut on his own feet
   if(pop>0){const[x,y]=OUT,q=pop,H=HOME[1]-120;pageAt(c,blend(HOME[0],x,q),blend(H,y,q*q)-Math.sin(q*Math.PI)*110,1.42,c=>{c.scale(-1,1);c.translate(0,-60);if(q<1)c.rotate(-q*TAU);c.translate(0,60);F.chestnut(c,q<1?'hurt':'idle',t)});if(q<.35)for(let n=0;n<9;n++){const a=n*.7+3.3,r=30+q*330;el(c,HOME[0]+Math.cos(a)*r,H+Math.sin(a)*r*.7,8,5,n%2?'#f1d264':'#5b4a4f',INK,2,a)}
     if(q<.4){c.globalAlpha=1-q*2.5;star(c,HOME[0],H,70+q*160,'#ffe07a',INK,4);c.globalAlpha=1}}
-  else if(b.box==='empty'){const[x,y]=OUT;el(c,x,y+3,46,9,'#2b4a1d55',null);pageAt(c,x,y-mine*4-(b.sq==='wind'?Math.abs(wave(t,9,16)):0),1.42,c=>{c.scale(-1,1);F.chestnut(c,b.sq==='wind'&&k>b.d*.55?'idle':b.sq||'idle',t)})}
+  else if(b.box==='empty'){const[x,y]=OUT;el(c,x,y+3,46,9,'#2b4a1d55',null);pageAt(c,x,y-mine*4-(b.sq==='cheer'?Math.abs(wave(t,9,16)):0),1.42,c=>{c.scale(-1,1);F.chestnut(c,b.sq==='cheer'&&k>b.d*.55?'idle':b.sq||'idle',t)})}
   else if(off){const go=smooth(part(k,.05,.9)),x=blend(OUT[0],HOME[0]-134,go)+push,y=OUT[1]+8,runs=go<1||push>0;el(c,x,y+3,46,9,'#2b4a1d55',null);pageAt(c,x,y-mine*2,1.42,c=>{c.scale(go<1?-1:1,1);F.chestnut(c,go<1?'walk':'push',runs?t:t*.4,go>.6)});
     // He leaves a trail of seeds, and the birds come after it
     for(let n=0;n<9;n++){const sx=HOME[0]-60+n*42;if(sx<X-70)el(c,sx,HOME[1]+12+n%3*6,6,4,n%2?'#f1d264':'#5b4a4f',INK,2)}
@@ -51,7 +51,7 @@ lines:[
 {k:'feed8',who:'Polkadot',s:'By accident. Imagine what you could do on purpose. Start with one seed.',cam:[450,370,1.25],box:'in',bird:'near',dot:{happy:1,aF:[-.5,36]}},
 {k:'feed9',who:'Chestnut',s:'One? ...All right. But only a small one.',cam:[580,350,1.7],box:'in',give:1,bird:'near'},
 {k:'feed10',who:'Chestnut',s:'POP!',sound:'cork',d:2.5,cam:[690,270,1.05],box:'pop',bird:'roof'},
-{k:'feed11',who:'Chestnut',s:'I’m out! I’m free! ...Can I have it back?',cam:[790,330,1.65],box:'empty',bird:'roof',sq:'wind'},
+{k:'feed11',who:'Chestnut',s:'I’m out! I’m free! ...Can I have it back?',cam:[790,330,1.65],box:'empty',bird:'roof',sq:'cheer'},
 {k:'feed12',who:'Polkadot',s:'No. But my city’s tower needs a watchman. The job comes with a snack.',cam:[540,350,1.15],box:'empty',bird:'roof',dot:{happy:1,aF:[-1,40]}},
 {k:'feed13',who:'Chestnut',s:'One snack is enough for me! ...I’ll bring the rest, just in case.',cam:[600,300,1.08],box:'off',bird:'roof',dot:{happy:1,aF:[.5,28]},hold:2.8}]};
 })();

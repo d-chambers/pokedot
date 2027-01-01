@@ -26,8 +26,8 @@ const CAPS={mouse:'cap',gerbil:'chef',chipmunk:'straw',hamster:'band',guinea:'la
 const NAMES={carpenter:'Carpenter',chef:'The mouse chef',chestnut:'Chestnut',royal:'Royal',epicurus:'Epicurus',luna:'Luna'};
 // st: idle, walk, hit (charging) or cheer. They stand on 0,0 and face right. Each one is kept by its own memory, so that poses flow
 const memory={};function friend(c,k,st,t){const z=SIZE[k]||1.02,go=st==='walk'||st==='hit';c.save();c.scale(z,z);
-  if(k==='carpenter')carpenter(c,st==='cheer'?'idle':st,t);else if(k==='chef')upright(c,CHEF,st==='cheer'?'idle':st,t);
-  else if(k==='royal')buffRabbit(c,st==='hit'?'charge':st==='cheer'?'flex':st,t,{was:memory.royal||={}});else if(k==='epicurus')raccoon(c,st==='cheer'||st==='hit'?'idle':st,t);
+  if(k==='carpenter')carpenter(c,st,t);else if(k==='chef')upright(c,CHEF,st,t);
+  else if(k==='royal')buffRabbit(c,st==='hit'?'charge':st==='cheer'?'flex':st,t,{was:memory.royal||={}});else if(k==='epicurus')raccoon(c,st==='hit'?'push':st,t);
   else if(k==='luna')owl(c,'walk',t);else if(k==='chestnut'){drawRodent(c,'squirrel',{t,walk:go});if(!go)at0(c,34,-13,0,.5,acorn)}
   else drawRodent(c,k,{t,walk:go,hat:CAPS[k]});c.restore()}
 const acorn=c=>{el(c,0,3,10,12,'#c98d4c');curve(c,'M-13-3Q0-22 13-3Q0 4-13-3Z','#7a4a2e');curve(c,'M0-13V-19',null,INK,4)};

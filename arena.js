@@ -41,11 +41,11 @@ function drawSack(s,t){const[x,y]=at(s.x,s.z,s.y);shadow(s.x,s.z,46,s.y);if(s.st
 function thoughtArt(c,n,page,t){const hen=(x,y,s,dir=1)=>{c.save();c.translate(x,y);c.scale(s*dir,s);CAST.bessie.draw(c,t,true);c.restore()},dot=(x,y,s,o={},dir=1)=>{c.save();c.translate(x,y);c.scale(s*dir,s);drawFighter(c,{lean:0,bob:wave(t,3,1.5),lF:.35,lB:-.35,aF:[-.7,27],aB:[-.3,25],tail:wave(t,3,6),...o});c.restore()},lane=(x,y,w)=>rr(c,x,y,w,34,6,'#e0435e88',null);
   const step=Math.abs(wave(t,6,9));
   if(!n&&!page){hen(50,96,1.12);dot(-150,96,.42,{},1)}
-  else if(!n&&page===1){lane(-230,66,460);hen(110-(t*46%90),90-step,.86);dot(-150,48-Math.abs(wave(t,5,26)),.62,{aF:[-1.3,30],aB:[-2,30],lF:.9,lB:-.4})}
+  else if(!n&&page===1){lane(-230,66,460);hen(110-(t*46%90),90-step,.86);dot(-150,48-Math.abs(wave(t,5,26)),.62,{aF:[-.72,42],aB:[-2.45,40],lF:.9,lB:-.4})}
   else if(!n){hen(70,92,.95);dot(-130,92,.66,{aF:[-.1,42]});c.save();c.translate(-34,16);curve(c,'M-26-26L26 26M26-26L-26 26',null,INK,19);curve(c,'M-26-26L26 26M26-26L-26 26',null,'#e0435e',11);c.restore()}
   else if(!page){hen(60,96,1.12);c.font='800 74px Grandstander,sans-serif';c.textAlign='center';c.fillStyle='#ffc933';c.strokeStyle=INK;c.lineWidth=12;c.lineJoin='round';c.strokeText('?',-140,44+wave(t,3,5));c.fillText('?',-140,44+wave(t,3,5))}
   else if(page===1){dot(-150,92,.72,{lean:.2,aF:[-.1,44]});seedSack(c,-18,90,.9);seeds(c,110,84,1.15);star(c,-66,44,20,'#ffe07a')}
-  else{lane(-230,66,460);seeds(c,-60,84,1);hen(100-(t*30%60),90-step,.84);dot(-168,40-Math.abs(wave(t,5,22)),.56,{aF:[-1.3,30],aB:[-2,30],lF:.9});for(let i=0;i<3;i++)loveHeart(c,-50+i*44,-80,.9,1)}}
+  else{lane(-230,66,460);seeds(c,-60,84,1);hen(100-(t*30%60),90-step,.84);dot(-168,40-Math.abs(wave(t,5,22)),.56,{aF:[-.72,42],aB:[-2.45,40],lF:.9});for(let i=0;i<3;i++)loveHeart(c,-50+i*44,-80,.9,1)}}
 SCENES.coop={after:'bessie',n:'The chicken coop',blurb:'Clear it out for Millie. Knock the rodents dizzy and net them, and chase off the bugs.',alt:'Polkadot in the chicken coop',wall,back(){},items(){},over(){},
 talks:THOUGHTS.map((a,n)=>a.map((s,page)=>({s,art:(c,t)=>thoughtArt(c,n,page,t)}))),goal:G=>G.L.waves[G.wave].boss?G.love>=LOVE?'':G.sacks.some(s=>s.st==='full')?'Swipe a seed sack!':'Get Bessie to walk over the seeds!':'',
 tips:touch=>[TIPS(touch)[0],'Ants! They can’t be caught, but you can bop them. When anybody flashes a !, step aside.',`Rats are tougher. Push forward twice to run, then ${touch?'tap Pounce':'press K'} for a big leap.`,'','Surrounded? Swipe, Swipe, Pounce spins and hits both sides.','Bessie is back! Watch the floor. And something is after the eggs...',''],

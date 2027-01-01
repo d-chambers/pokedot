@@ -106,7 +106,7 @@ items(G,t,add){for(const[x,z,r]of G.L.glue){const[X,Y]=at(x,z);if(X>-120&&X<VIEW
     if(st==='stuck'){const m=head-12+wave(t,6,6);poly(cx,[[x-15,m],[x+15,m],[x,m+20]],'#b5e0a4',INK,4)}})},
 talks:[
 [{s:'That rat’s wearing a thimble! Little swipes just go TINK.',art:(c,t)=>{pageAt(c,90,92,1.9,c=>{c.scale(-1,1);drawRodent(c,'rat',{t,hat:'thimble'})});pageDot(c,t,-120,92,.74,{aF:[-.1,44],lean:.2})}},
- {s:'I need a big hit. The third swipe in a row, or a pounce!',art:(c,t)=>{pageAt(c,96,92,1.7,c=>{c.scale(-1,1);drawRodent(c,'rat',{t,dizzy:1})});pageAt(c,110,-60+wave(t,4,5),1.7,c=>{c.rotate(.5);HATS.thimble(c)});pageDot(c,t,-104,70,.78,{lean:1.05,aF:[-1.35,44],aB:[-1.05,42],lF:-.5,lB:-.9});star(c,14,30,20,'#ff7043')}}],
+ {s:'I need a big hit. The third swipe in a row, or a pounce!',art:(c,t)=>{pageAt(c,96,92,1.7,c=>{c.scale(-1,1);drawRodent(c,'rat',{t,dizzy:1})});pageAt(c,110,-60+wave(t,4,5),1.7,c=>{c.rotate(.5);HATS.thimble(c)});pageDot(c,t,-104,70,.78,{lean:1.05,aF:[-.35,42],aB:[-.55,40],lF:-.5,lB:-.9});star(c,14,30,20,'#ff7043')}}],
 [{who:'Carpenter',v:'thumb',s:'I got Grampa’s thumb twice with this, so watch out!',art:(c,t)=>pageAt(c,-14,100,1.5,c=>carpenter(c,'idle',t))},
  {s:'So THAT’S who has Grandpa’s chisel! And that helmet’s too hard to hurt him.',art:(c,t)=>{pageAt(c,80,98,1.25,c=>{c.scale(-1,1);carpenter(c,'idle',t)});pageDot(c,t,-140,94,.76,{lean:-.1})}},
  {s:'If he misses me, the chisel gets stuck in the floor. That’s when I swipe him!',art:(c,t)=>{pageAt(c,-40,98,1.2,c=>{c.rotate(.12);carpenter(c,'hit',t)});pageDot(c,t,170,94,.7,{lean:.1,aF:[-.1,42]},-1)}}],

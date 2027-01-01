@@ -94,7 +94,7 @@ items(G,t,add){for(const q of G.food)add(q.fly?DEPTH*.4:q.z,()=>drawFood(cx,q,t)
   add(b.st==='end'?b.z:DEPTH*.38,()=>drawChef(cx,G,t))},
 over(c,G,t){const g=c.createLinearGradient(0,TOP,0,EDGE);g.addColorStop(0,'#ffb65a26');g.addColorStop(.5,'#ffb65a00');c.fillStyle=g;c.fillRect(-20,TOP-20,VIEW+40,EDGE-TOP+40);if(still.matches)return;for(let i=0;i<9;i++)el(c,(hash(i)*VIEW*1.3+t*(9+i*2)-G.cam*.2%VIEW+VIEW*2)%VIEW,90+hash(i+5)*230+wave(t+i,.8,12),2.2,2.2,'#fffdf5aa',null)},
 talks:[
-[{s:'A cabbage! I could jump over it. That would be easy.',art:(c,t)=>{pageDot(c,t,-60,26,.74,{aF:[-1.3,30],aB:[-2,30],lF:.9,lB:-.4});at0(c,-40,72,-t*4,.95,FOODS.cabbage);pageAt(c,170,96,.86,c=>{c.scale(-1,1);upright(c,COOKS.roll,'hit',t)})}},
+[{s:'A cabbage! I could jump over it. That would be easy.',art:(c,t)=>{pageDot(c,t,-60,26,.74,{aF:[-.72,42],aB:[-2.45,40],lF:.9,lB:-.4});at0(c,-40,72,-t*4,.95,FOODS.cabbage);pageAt(c,170,96,.86,c=>{c.scale(-1,1);upright(c,COOKS.roll,'hit',t)})}},
  {s:'Or I could swipe it back. I’ve always wanted to go bowling.',art:(c,t)=>{dotIn(c,t,-180,{lean:.2,aF:[-.1,44]},1,.72);const x=still.matches?-60:-100+t*90%130;at0(c,x,66,t*8,.95,FOODS.cabbage);pinMice(c,t,60,88,.7)}}],
 [{who:'The mouse chef',v:'jar',s:'Who has been in my cookie jar?',art:(c,t)=>pageAt(c,0,122,1.02,c=>{jar(c);c.translate(0,-88);c.scale(-.92,.92);upright(c,CHEF,'wind',t)})},
  {s:'Not me. I only ever ask questions about cookies.',art:(c,t)=>{dotIn(c,t,-70,{aF:[-.6,34],aB:[-2.4,30]},1,.92);pageAt(c,110,70,1,c=>{el(c,0,0,34,32,'#d98a49',INK,4);for(const[x,y]of[[-12,-9],[9,-13],[13,8],[-6,13],[1,0]])el(c,x,y,5,4.6,'#5a3426',null);el(c,29,-23,14,13,'#fffdf6',null)})}},

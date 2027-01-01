@@ -20,7 +20,7 @@ function draw(c,b,i,k,t,talk){const S=SCENES.sheshed,lines=STORY.luna.lines,was=
   const inside=!b.mo||!was.mo&&k<.35;if(inside)mouse();S.basket(c,936,440,1.5);S.ball(c,770,500,17,1,.4);S.ball(c,236,502,20,4,1);
   // The satchel hangs on a hook until somebody needs it
   curve(c,`M${HOOK[0]} ${HOOK[1]-4}v14q-9 2-9-6`,null,INK,5);if(!b.held&&!L.bag&&!was.held)at0(c,HOOK[0],HOOK[1]+44,wave(t,1.4,.04),1.25,c=>satchel(c,1));
-  standing(c,b,t,talk,[300,440]);
+  const hand=standing(c,b,t,talk,[300,440]),SAT=[hand[0]+2,hand[1]+34];
   // Luna. She takes the letter, and then she takes off
   const away=b.fly?part(k,.45,2.3):0,up=away*away,[lx,ly]=LUNA,flying=b.fly&&k>.3,x=lx+up*190,y=ly-up*620,lean=b.who==='A mouse'&&!b.fly?smooth(part(k,.5,1))*.1:0;
   const luna=()=>{if(b.gone)return;el(c,x,ly+3,74*(1-up*.8),13*(1-up*.8),'#2b1d3344',null);pageAt(c,x,y-(b.who==='Luna'?talk*4:0),1.42,c=>{c.rotate(lean+(L.tilt?wave(t,1.1,.04):0));owl(c,flying?'walk':L.st||'idle',t);c.save();if(flying)c.translate(0,-46+wave(t,7,7));else if(L.st==='wind')c.translate(0,-34);
@@ -28,7 +28,7 @@ function draw(c,b,i,k,t,talk){const S=SCENES.sheshed,lines=STORY.luna.lines,was=
     if(b.sent&&!was.sent){const q=smooth(part(k,.8,1.5));if(q<1)at0(c,blend(MOUSE[0]-34,lx+60,q),blend(MOUSE[1]-36,ly-62,q)-Math.sin(q*3.14)*40,q*-.5,1.3,envelope)}};
   luna();if(!inside)mouse();
   // From the hook to Dot, and from Dot to her
-  if(b.held){const q=smooth(part(k,0,.5));at0(c,blend(HOOK[0],398,q),blend(HOOK[1]+44,326,q),wave(t,2.2,.05),1.25,c=>satchel(c,1))}else if(was.held&&k<.5){const q=go;at0(c,blend(398,LUNA[0]+50,q),blend(326,LUNA[1]-60,q)-Math.sin(q*3.14)*70,0,1.25,c=>satchel(c,1))}
+  if(b.held){const q=smooth(part(k,0,.5));at0(c,blend(HOOK[0],SAT[0],q),blend(HOOK[1]+44,SAT[1],q),wave(t,2.2,.05),1.25,c=>satchel(c,1));if(q>.9)pawOver(c,hand)}else if(was.held&&k<.5){const q=go;at0(c,blend(SAT[0],LUNA[0]+50,q),blend(SAT[1],LUNA[1]-60,q)-Math.sin(q*3.14)*70,0,1.25,c=>satchel(c,1))}
   c.restore();
   const v=c.createRadialGradient(560,300,240,560,300,760);v.addColorStop(0,'#150f2400');v.addColorStop(1,'#150f24a6');c.fillStyle=v;flood(c)}
 // Hegel, in the preface to the Philosophy of Right: the owl of Minerva spreads its wings only when dusk begins to fall

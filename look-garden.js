@@ -5,7 +5,7 @@ const YARD=0,GLASS=1,PLAY=2,THRONE=3,FUR='#322a40',say=(c,s,x,y,size,col=INK)=>{
 // ---------- Prince's things ----------
 const pawPrint=(c,x,y,k=1,col=INK)=>{el(c,x,y+4*k,9*k,7*k,col,null);for(const[a,b]of[[-10,-3],[-4,-9],[4,-9],[10,-3]])el(c,x+a*k,y+b*k,3.6*k,4.6*k,col,null)};
 const banner=(c,x,y,t,k=1)=>at0(c,x,y,0,k,c=>{const s=wave(t+x*.01,1.8,4);curve(c,'M-28 0H28',null,INK,8);curve(c,`M-22 0H22V62L${s} 50L-22 62Z`,'#b79be6',INK,4);curve(c,'M-15 6H15',null,'#ffc933',3);pawPrint(c,s*.3,30,1.05)});
-const crowned=(c,t)=>{CAST.prince.draw(c,t);at0(c,0,-190,0,1.9,HATS.crown)};
+const crowned=(c,t,o)=>{CAST.prince.draw(c,t,o);at0(c,0,-190,0,1.9,HATS.crown)};
 const portrait=(c,x,y,k,label,t=0,o={})=>at0(c,x,y,o.rot||0,k,c=>{rr(c,-52,-62,104,124,8,'#ffc933',INK,5);rr(c,-41,-51,82,102,4,o.bg||'#7d5fb0',INK,3.5);c.save();c.beginPath();c.rect(-39,-49,78,98);c.clip();at0(c,o.dx||0,o.dy||86,0,o.z||.62,c=>crowned(c,1));o.more?.(c);c.restore();const w=Math.max(70,label.length*9.4+18);rr(c,-w/2,56,w,25,5,'#fff4dc',INK,3.5);say(c,label,0,74,15)});
 // Somebody is always marching. The leader carries the flag
 const parade=(c,cam,t,y,k=.62,n=7,gap=30)=>{const long=VIEW+700;for(let r=0;r<2;r++){const x0=((t*34-cam+r*820)%long+long)%long-330;for(let i=0;i<n;i++){const x=x0-i*gap*k*1.55;if(x<-60||x>VIEW+60)continue;at0(c,x,y,0,k,c=>{BUGS.ant(c,t+i*.1,true);if(!i){curve(c,'M20-26V-78',null,INK,4);poly(c,[[20,-78],[-14,-69+wave(t,6,3)],[20,-56]],'#b79be6',INK,3);pawPrint(c,8,-68,.55)}})}}};
@@ -136,10 +136,12 @@ function tower(c,b,t){const n=Math.ceil(b.blocks/4),worn=n*4-b.blocks,w=b.shake>
   // The chair is from the dollhouse
   c.translate(w*.4,-n*40);rr(c,-40,-112,80,112,14,'#ffc933',INK,5);rr(c,-29,-101,58,101,9,'#a8485f',INK,3.5);for(const s of[-1,1])el(c,s*34,-114,8,8,'#ffc933',INK,4);rr(c,-46,-14,92,14,5,'#eda823',INK,4.5)}
 const arm=(c,d,x,y)=>{limb(c,d,12,FUR);el(c,x,y,11,9.5,'#3f3650')};
-function onThrone(c,b,t){tower(c,b,t);const f=b.face,k=.66,up=b.swat?Math.min(1,b.swat/12):0;at0(c,0,-10,0,k,c=>{crowned(c,t)});
-  if(b.swat&&b.swat<48)arm(c,`M${f*14}-62Q${f*46}-${70+up*30} ${f*(34+up*12)}-${80+up*62}`,f*(34+up*12),-(80+up*62));
-  else if(b.swat){const q=Math.max(0,1-(b.swat-48)/30),h=Math.ceil(b.blocks/4)*40;arm(c,`M${f*14}-62Q${f*80} ${-60+q*20} ${f*(48+q*46)} ${-60+q*(h+52)}`,f*(48+q*46),-60+q*(h+52));if(b.swat<62)for(const e of[0,14,28])curve(c,`M${f*(112+e)} ${h-66+e}Q${f*(136+e)} ${h-20} ${f*(104+e)} ${h+4}`,null,'#fffaf0',5.5)}
-  else if(b.point)arm(c,`M${f*14}-60Q${f*46}-74 ${f*80}-${70+wave(t,12,3)}`,f*82,-70)}
+// One of his front legs (up) comes off the chair to swat or to point
+function onThrone(c,b,t){tower(c,b,t);const f=b.face,e=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},m=(a,b,k)=>a+(b-a)*k;at0(c,0,-10,0,.66,c=>crowned(c,t,b.swat||b.point?{up:f}:{}));
+  if(b.swat){const h=Math.ceil(b.blocks/4)*40,up=e(b.swat/12),down=e((b.swat-42)/7),back=e((b.swat-54)/26),x=m(m(m(14,44,up),92,down),16,back),y=m(m(m(-40,-132,up),h-8,down),-12,back);
+    arm(c,`M${f*14}-62Q${f*(x/2+7+16*(1-Math.abs(up-down)*.4))} ${(y-62)/2-10} ${f*x} ${y}`,f*x,y);
+    if(b.swat>=48&&b.swat<62)for(const e of[0,14,28])curve(c,`M${f*(112+e)} ${h-66+e}Q${f*(136+e)} ${h-20} ${f*(104+e)} ${h+4}`,null,'#fffaf0',5.5)}
+  else if(b.point){const k=e(Math.min(60-b.point,b.point)/8),x=m(14,82,k),y=m(-12,-70+wave(t,12,3),k);arm(c,`M${f*14}-60Q${f*m(20,46,k)} ${m(-36,-74,k)} ${f*x} ${y}`,f*x,y)}}
 const drops=(c,t,x,y)=>{for(let i=0;i<4;i++){const k=(t*1.1+i*.27)%1,s=i%2?1:-1;c.globalAlpha=1-k;at0(c,x+s*(20+k*26),y-10+k*k*46-k*30,0,.75,c=>curve(c,'M0-9Q9 3 0 7Q-9 3 0-9Z','#7fd0e8',INK,2.4));c.globalAlpha=1}};
 const RINGS=(c,x,y,t)=>{for(let i=0;i<3;i++){const a=still.matches?i/3:(t*2.4+i/3)%1;c.globalAlpha=1-a;curve(c,`M${x+a*52} ${y-14-a*20}Q${x+16+a*62} ${y} ${x+a*52} ${y+14+a*20}`,null,'#ffe07a',6);c.globalAlpha=1}};
 function princeOnFoot(c,b,t){const st=b.st;if(st==='rest'){c.translate(0,wave(t,11,1.6));c.rotate(.05);princeFight(c,'idle',t);drops(c,t,58,-128);return}
@@ -166,7 +168,7 @@ function drawTrap(p,t){const[x,y]=at(p.x,p.z),k=.79*near(p.z),sh=p.shake>0&&!sti
 function dressUp(c,p,off,t){c.save();c.translate(0,-(p.bob||0));if(Math.abs(p.lean)>.6){c.translate(0,-44);c.rotate(p.lean*.92);c.translate(0,44)}const small=Math.abs(p.lean)>.6?0:p.lean;c.translate(0,-36);c.rotate(small);c.translate(0,36);
   c.save();c.translate(0,off*13);c.rotate(off*.12);const s=wave(t,5,2);curve(c,`M-12-79H16Q20-62 36-${20-s}Q3-${8+s} -32-${20+s}Q-18-60-12-79Z`,'#ffb3c7');c.save();for(const[x,y]of[[-8,-58],[8,-66],[4,-46],[20,-42],[-15,-38],[-2,-30],[15,-28]])el(c,x,y,3,3,'#fff',null);c.restore();for(let i=0;i<7;i++)el(c,-29+i*10.6,-17+Math.sin(i/6*3.14)*6,6.8,6.5,'#fff',INK,2.2);curve(c,'M-13-56Q3-49 21-57',null,INK,8);curve(c,'M-13-56Q3-49 21-57',null,'#e0435e',4);
   // A puffed sleeve, and then the arm in front of it again
-  const[a,l]=p.aF,px=8+Math.cos(a)*l,py=-70+Math.sin(a)*l,mx=(8+px)/2+(py+70)*.22,my=(-70+py)/2-(px-8)*.22;rope(c,`M8-70Q${mx} ${my} ${px} ${py}`,'#3a3145',10);el(c,px,py,8,7.5,'#fff8ea');el(c,8+Math.cos(a)*8,-70+Math.sin(a)*8,10,9,'#ffc9d6',INK,2.6);c.restore();
+  const[a]=p.aF,A=armsOf(p),x=A.sF,[px,py]=A.front,q=-.22*Math.max(-1,Math.min(1,(px-x+6)/16)),mx=(x+px)/2+(py+72)*q,my=(-72+py)/2-(px-x)*q;if(!A.up){rope(c,`M${x}-72Q${mx} ${my} ${px} ${py}`,'#3a3145',10);el(c,px,py,8,7.5,'#fff8ea')}el(c,x+Math.cos(a)*8,-72+Math.sin(a)*8,10,9,'#ffc9d6',INK,2.6);c.restore();
   if(off<.72){c.save();if(Math.abs(p.lean)>.6){c.translate(8,-92);c.rotate(-p.lean*.75);c.translate(-8,92)}for(const q of[-1,1])curve(c,`M${9+q*23}-112Q${9+q*22}-88 ${9+q*5}-82`,null,INK,6),curve(c,`M${9+q*23}-112Q${9+q*22}-88 ${9+q*5}-82`,null,'#e0435e',3);at0(c,9-off*16,-126-off*4,-off*.7,1.12,c=>bonnet(c,true));at0(c,10,-80,0,.72,HATS.bow);c.restore()}
   c.restore()}
 function hero(c,k,t,p,G){if(G.held)return;drawFighter(c,p);if(G.doll>0&&k.st!=='down')dressUp(c,p,1-G.doll/600,t)}

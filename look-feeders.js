@@ -70,7 +70,7 @@ FOE_ART.chipmunk=(c,f,t,walk)=>{const eat=f.job==='eat',k=f.full?1:eat?mid(f.n/9
   const r=5+k*11,x=24+k*3,y=-24+k*3;el(c,x+9,y-3,r*.8,r*.8+chew,'#f7c48d',INK,2.6);el(c,x-1,y,r,r+chew,'#f7c48d',INK,3);curve(c,`M${x-r*.5} ${y-r*.35}q${r*.3} ${-r*.4} ${r*.7} ${-r*.3}`,null,'#fff0d2',3);if(k>.7)for(const q of[0,1])el(c,x+r+3+q*4,y-1+q*4,3.4,2.4,'#f1d264',INK,1.5,.5)};
 FOE_ART.squirrel=(c,f,t,walk)=>{const climbs=f.perch&&f.y>2&&f.st==='come'&&f.y<165;c.save();if(climbs){c.translate(0,-20);c.rotate(-1.15);c.translate(0,20)}drawRodent(c,'squirrel',show(f,t,walk||climbs));
   // The acorn goes up, and then it is gone
-  if(f.st==='wind'){const q=Math.min(1,f.f/14);limb(c,`M8-26Q${-6-q*2} ${-46-q*14} ${4+q*2} ${-44-q*36}`,6,FUR);at0(c,6+q*2,-54-q*38,wave(t,15,.2),1.15,c=>acorn(c))}c.restore()};
+  if(f.st==='wind'){const q=Math.min(1,f.f/14);const x=-6-q*4,y=-30-q*12;limb(c,`M4-22Q-6 ${-20-q*6} ${x} ${y}`,6,FUR);at0(c,x-2,y-10-q*2,-.2+wave(t,15,.1),1,c=>acorn(c));el(c,x,y,5,4.5,'#ffe6cc')}c.restore()};
 
 // ---------- Chestnut ----------
 // Standing on his own feet, for afterwards. Look at bosses.js for how upright() draws

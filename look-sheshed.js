@@ -116,7 +116,7 @@ function rideShow(c,G,t){const f=still.matches?RIDE*.3:G.ride.f,k=f/RIDE,d=mid((
   // Dot, and a mouse on a button who got on behind him and is enjoying it more
   const rider=(q,g)=>{c.save();c.translate(q.x,q.y);c.rotate(q.r);g(c);c.restore()},hands=wave(t,16,.14);
   rider(along(mid(d-120-Math.sin(k*3)*26,1,LONG)),c=>{at0(c,0,-3,0,1,c=>{el(c,0,0,27,7,'#4b9bc4');el(c,0,-2,20,4,'#8cc7ea',null)});at0(c,0,-6,-.12,.92,c=>tinyMouse(c,'wind',t))});
-  rider(me,c=>{for(let i=0;i<4;i++)curve(c,`M${-58-i*14} ${-20-i*26}h${-60-(i*37+f*9)%50}`,null,'#ffffffb0',5);c.translate(6,16);drawFighter(c,{lean:-.42,bob:0,lF:1.45,lB:1.2,aF:[-1.1+hands,42],aB:[-2+hands,42],tail:20+wave(t,13,9),happy:k<.42||k>.62,hurt:k>=.42&&k<=.62})});
+  rider(me,c=>{for(let i=0;i<4;i++)curve(c,`M${-58-i*14} ${-20-i*26}h${-60-(i*37+f*9)%50}`,null,'#ffffffb0',5);c.translate(6,16);drawFighter(c,{lean:-.42,bob:0,lF:1.45,lB:1.2,aF:[-.72+hands,42],aB:[-2.45+hands,40],tail:20+wave(t,13,9),happy:k<.42||k>.62,hurt:k>=.42&&k<=.62})});
   c.restore();
   if(dark>0){const g=c.createRadialGradient(X,Y,130,X,Y,VIEW*.62);g.addColorStop(0,'#100b2600');g.addColorStop(1,`rgba(16,11,38,${dark*.9})`);c.fillStyle=g;c.fillRect(0,TOP,VIEW,EDGE-TOP)}}
 // ---------- The fight with her ----------

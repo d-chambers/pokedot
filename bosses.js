@@ -24,9 +24,11 @@ walk:(t,o,far=13)=>{const s=wave(t,11),q=still.matches?0:Math.cos(t*11);return{x
 // Not a function: the same as walking, except for this
 push:{aF:1.45,aB:1.25,held:0,lean:.22},
 // Leans back on his heel with everything he has
-wind:(t,item)=>({x:-6,y:3,lean:-.25,head:.17,aF:item?3.5+wave(t,17,.04):-1.15+wave(t,17,.05),aB:1.15,len:item?1.55:1.05,held:-2.3+wave(t,17,.05),F:[17,-5],B:[-13,0],tail:.28,sq:-.05}),
+wind:(t,item)=>({x:-6,y:3,lean:-.25,head:.17,aF:item?2+wave(t,17,.04):-1.15+wave(t,17,.05),aB:1.15,len:item?1.5:1.05,held:-1.3+wave(t,17,.05),F:[17,-5],B:[-13,0],tail:.28,sq:-.05}),
 hit:(t,item)=>({x:12,y:3,lean:.3,head:-.17,aF:1.55,aB:-1.35,len:item?1.15:1.35,held:.1,F:[24,0],B:[-21,-1],tail:-.28,sq:.05}),
-hurt:t=>({x:-7,y:2,lean:-.32,head:-.12+wave(t,19,.03),aF:1.95+wave(t,19,.09),aB:-1.75+wave(t,19,.09),len:1.12,held:-.55,F:[20,-8],B:[-11,0],tail:.3,sq:.03}),
+// Waves whatever he holds in the air
+cheer:t=>{const s=wave(t,7);return{x:0,y:-Math.abs(s)*5,lean:-.05+s*.04,head:.03-s*.05,aF:1.75+s*.18,aB:-1.5-s*.25,len:1.35,held:-1.2+s*.15,F:[13,0],B:[-12,0],tail:s*.06,sq:Math.abs(s)*.03}},
+hurt:t=>({x:-7,y:2,lean:-.32,head:-.12+wave(t,19,.03),aF:1.3+wave(t,19,.09),aB:-1.75+wave(t,19,.09),len:1.12,held:-.35,F:[20,-8],B:[-11,0],tail:.3,sq:.03}),
 end:t=>({x:0,y:15,lean:wave(t,2.2,.045),head:wave(t,2.2,.08),aF:.35,aB:-.5,held:0,F:[12,0],B:[-8,0],sit:1,tail:0,sq:-.03+wave(t,2.2,.01)})};
 // The head, around its own middle. look = other eyes than the ones that go with st
 function headOf(c,L,st,t,look){const{fur,r=24,sn=9}=L,belly=L.belly||shade(fur,.45),end=st==='end';
@@ -44,23 +46,21 @@ function headOf(c,L,st,t,look){const{fur,r=24,sn=9}=L,belly=L.belly||shade(fur,.
   L.hat?.(c,r,t,st);if(end)dizzyStars(c,0,-r*(L.high||1.8),r*1.25,t);}
 // L.pose = {idle:{...}}: whatever somebody does differently. Gives back where everything is, see glide() in art.js
 function upright(c,L,st,t=0){
-  const P=glide(c,`up${L.fur}${L.w}${L.r}${L.item?1:0}`,st,t,{len:1,lenB:1,sit:0,...(st==='push'?{...STANCE.walk(t),...STANCE.push}:STANCE[st](t,L.item)),...L.pose?.[st]},st==='hit'?24:st==='hurt'?17:9.5),{fur,w=27,r=24,skin='#eab3a8'}=L,belly=L.belly||shade(fur,.45),end=st==='end',sit=P.sit*15,dark=shade(fur,-.2),sh=-68,limbW=L.limb||9;
+  const P=glide(c,`up${L.fur}${L.w}${L.r}${L.item?1:0}`,st,t,{len:1,lenB:1,sB:0,heldB:0,give:0,sit:0,...(st==='push'?{...STANCE.walk(t),...STANCE.push}:(STANCE[st]||STANCE.idle)(t,L.item)),...L.pose?.[st]},st==='hit'?24:st==='hurt'?17:9.5),{fur,w=27,r=24,skin='#eab3a8'}=L,belly=L.belly||shade(fur,.45),end=st==='end',sit=P.sit*15,dark=shade(fur,-.2),sh=-68,limbW=L.limb||9;
   c.save();c.translate(P.x,0);
   c.save();c.translate(0,P.y);c.translate(-17,-20);c.rotate(P.tail);c.translate(17,20);L.tail?.(c,t,sit);c.restore();
   // The feet stay where they are, however he leans. Sitting down, the legs stick out in front
   const leg=(x,[fx,fy],col)=>{const k=P.sit,X=fx-P.x*(1-k)+(x+24-fx)*k,Y=(fy-5)*(1-k)-8*k,hy=-25+P.y,bend=(1.5+Math.max(0,-fy)*.9)*(1-k);limb(c,`M${x} ${hy}Q${(x+X)/2+bend} ${(hy+Y)/2-2*k} ${X-2+k*2} ${Y-1}`,limbW+2,col);at0(c,X+5*(1-k)+k*5,Y,fy*.03*(1-k),1,c=>el(c,0,0,12-5*k,6+4*k,skin))};
   leg(-10,P.B,dark);
   const lean=()=>{c.save();c.translate(0,P.y-22);c.rotate(P.lean);c.scale(1-P.sq*.6,1+P.sq);c.translate(0,22)};lean();
-  const arm=(x,a,col,item,far)=>{const len=(L.arm||31)*far,X=x+Math.sin(a)*len,Y=sh+7+Math.cos(a)*len,mx=x+Math.sin(a-.45)*len*.55,my=sh+7+Math.cos(a-.45)*len*.55;limb(c,`M${x} ${sh+7}Q${mx} ${my} ${X} ${Y}`,limbW,col);if(item&&!end)at0(c,X,Y,P.held,1,item);el(c,X,Y,7,7,skin)},front=()=>arm(w*.42,P.aF,L.sleeve||fur,L.item,P.len);
+  const arm=(x,a,col,item,far,turn=P.held)=>{const len=(L.arm||31)*far,X=x+Math.sin(a)*len,Y=sh+7+Math.cos(a)*len,mx=x+Math.sin(a-.45)*len*.55,my=sh+7+Math.cos(a-.45)*len*.55;limb(c,`M${x} ${sh+7}Q${mx} ${my} ${X} ${Y}`,limbW,col);if(item&&!end)at0(c,X,Y,turn,1,c=>item(c,P));el(c,X,Y,7,7,skin)},front=()=>arm(w*.42,P.aF,L.sleeve||fur,L.item,P.len);
   L.cape?.(c,st,t);
-  arm(-w*.5,P.aB,L.sleeve?shade(L.sleeve,-.15):dark,L.off,P.lenB);
+  arm(-w*.5+P.sB,P.aB,L.sleeve?shade(L.sleeve,-.15):dark,L.off,P.lenB,P.heldB||P.held);
   const body=`M${-w*.55} ${sh-6}C${-w*1.12} ${sh+12} ${-w*1.25} -22 ${-w*.72} -14Q0 -6 ${w*.72} -14C${w*1.25} -22 ${w*1.12} ${sh+12} ${w*.55} ${sh-6}Z`;
   curve(c,body,fur);c.save();c.clip(new Path2D(body));el(c,w*.28,-34,w*.72,29,belly,null);L.wear?.(c,w,sh);c.restore();curve(c,body,null);
   if(!L.skirt){c.restore();leg(10,P.F,fur);lean()}L.skirt?.(c,t);L.over?.(c,w,sh);
-  // Something held up high is behind the head, so that the face can be seen
-  const high=st==='wind'&&L.item;if(high)front();
   c.save();c.translate(5,sh-r*.98+wave(t,3,.7)+P.sit*3);c.rotate(P.head);headOf(c,L,st,t);c.restore();
-  if(!high)front();
+  front();
   c.restore();
   if(end&&L.dropped){c.save();const k=Math.min(1,P.age/.24);c.translate(0,-46*(1-k*k));L.dropped(c);c.restore()}
   c.restore();return P}
@@ -163,7 +163,8 @@ function owl(c,st,t){const f='#8a5f3f',pale='#ecd2a4',dk='#5d3d2c',end=st==='end
   if(st==='hurt'||end)for(const[x,y,r]of[[-74,-34,.6],[82,-92,-.7],[-88,-122,.3]])at0(c,x*(end?1:Math.min(1,.35+P.age*2.2)),end?-6:y+wave(t+x,2,5)+(P.age<9?Math.min(P.age*46,70):0),r+wave(t+x,3,.4)*(end?0:1),1,c=>{curve(c,'M-15 0Q0-11 17 0Q0 9-15 0Z','#b98a5c');curve(c,'M-20 0H10',null,INK,2)})}
 
 // ---------- 7. The squirrel stuck in the bird feeder, facing us ----------
-function feeder(c,st,t){const f='#cf6237',cream='#ffe6cc',wood='#b97a4a',P=glide(c,'feeder',st,t,{sway:wave(t,1.6,.025),puff:1+wave(t,7,.03),arm:0,head:0,...{walk:{sway:wave(t,8,.13)},wind:{sway:.07+wave(t,17,.008),puff:1.34+wave(t,14,.03),arm:6,head:-3},hit:{sway:-.05+wave(t,20,.012),puff:.84,arm:-28,head:4},hurt:{sway:-.17+wave(t,11,.035),arm:-28,head:2},end:{sway:wave(t,1.6,.045),puff:.8}}[st]},st==='hit'?14:st==='hurt'?11:9,1),{sway,puff}=P;
+// give goes from 0 to 1 while he holds a seed out
+function feeder(c,st,t,give=0,seed){const f='#cf6237',cream='#ffe6cc',wood='#b97a4a',P=glide(c,'feeder',st,t,{sway:wave(t,1.6,.025),puff:1+wave(t,7,.03),arm:0,head:0,...{walk:{sway:wave(t,8,.13)},wind:{sway:.07+wave(t,17,.008),puff:1.34+wave(t,14,.03),arm:6,head:-3},hit:{sway:-.05+wave(t,20,.012),puff:.84,arm:-28,head:4},hurt:{sway:-.17+wave(t,11,.035),arm:-28,head:2},end:{sway:wave(t,1.6,.045),puff:.8}}[st]},st==='hit'?14:st==='hurt'?11:9,1),{sway,puff}=P;
   c.save();c.translate(0,-226);c.rotate(sway);c.translate(0,226);
   for(let y=-226;y<-194;y+=11)el(c,0,y+5,3.4,6,null,INK,3);
   // Tail out of the back, then the back wall and the seeds
@@ -175,7 +176,7 @@ function feeder(c,st,t){const f='#cf6237',cream='#ffe6cc',wood='#b97a4a',P=glide
   rr(c,-76,-36,152,13,4,wood);curve(c,'M-66-30H40',null,'#dca270',3);
   for(const k of[-1,1])rr(c,k*62-6,-160,12,126,3,wood);
   // Arms push on the posts
-  for(const k of[-1,1]){const up=P.arm;limb(c,`M${k*41}-86Q${k*78}${-68+up} ${k*70}${-98+up}`,11,f);el(c,k*68,-100+up,8.5,7.5,cream)}
+  for(const k of[-1,1]){const up=P.arm,q=k===1?give:0,hx=70+q*28,hy=-98+up+q*38;if(q&&seed)el(c,hx+10,hy-5,8,5,'#f1d264',INK,2.2,-.4);limb(c,`M${k*41}-86Q${k*(78-q*10)} ${-68+up+q*6} ${k*hx} ${hy}`,11,f);el(c,k*(hx-2),hy-2,8.5,7.5,cream)}
   // Head
   const hy=-112+P.head;c.save();c.translate(0,hy);for(const k of[-1,1])poly(c,[[k*31,-13],[k*37,-44],[k*11,-26]],f);el(c,0,0,38,31,f);el(c,0,10,24,18,cream,null);
   for(const k of[-1,1])el(c,k*27*Math.max(.92,puff*.93),13,18*puff,16*puff,'#e58a5a');
@@ -227,9 +228,9 @@ const RACCOON={fur:'#8b8794',belly:'#d9d5dc',head:'#a9a5b0',muzzle:'#fffaf4',ski
   tail:(c,t,sit)=>{const s=wave(t,2.4,6),d=`M-24 -24C-52 ${-8-sit} -72 -30 ${-70-s*.4} ${-60+s}`;limb(c,d,20,'#8b8794');c.save();c.setLineDash([9,13]);c.lineCap='butt';c.strokeStyle='#3a3442';c.lineWidth=20;c.stroke(new Path2D(d));c.restore()},
   // A headset
   hat:(c,r)=>{curve(c,`M${-r*.5} ${-r*.1}C${-r*.9} ${-r*1.75} ${r*.75} ${-r*1.7} ${r*.55} ${-r*.75}`,null,INK,10);curve(c,`M${-r*.5} ${-r*.1}C${-r*.9} ${-r*1.75} ${r*.75} ${-r*1.7} ${r*.55} ${-r*.75}`,null,'#ff7043',5);curve(c,`M${-r*.45} ${r*.2}Q${-r*.1} ${r*1.15} ${r*.55} ${r*1.05}`,null,INK,3.4);el(c,-r*.5,r*.05,9,12,'#ff7043')},
-  item:gamepad,pose:{idle:{aF:1.02,aB:1.12,lenB:1.95,held:-.3}},dropped:c=>at0(c,58,-14,.2,.9,gamepad)};
+  item:gamepad,pose:{idle:{aF:1.02,aB:1.12,lenB:1.95,held:-.3},pad:{aF:.5,held:.45,aB:1.5,lenB:1.5,sB:26,heldB:-.12,give:1,lean:.08},letter:{aF:.5,held:.45,aB:1.72,lenB:1.3,sB:26,heldB:.08,give:1,lean:.02}},dropped:c=>at0(c,58,-14,.2,.9,gamepad)};
 // While he plays, he tilts the controller and his whole body with it
-function raccoon(c,st,t){if(st==='idle'){const s=wave(t,2.1);RACCOON.pose.idle={aF:.86+s*.06,aB:1.12+wave(t,13,.04),lenB:1.95,held:-.3+s*.16+wave(t,13,.03),lean:s*.05}}const P=upright(c,RACCOON,st,t);if(st==='hit')gust(c,P,-52,-96)}
+function raccoon(c,st,t,off){if(st==='idle'){const s=wave(t,2.1);RACCOON.pose.idle={aF:.86+s*.06,aB:.98+wave(t,13,.04),lenB:1.3,sB:22,held:-.3+s*.16+wave(t,13,.03),lean:s*.05}}const P=upright(c,off?{...RACCOON,off}:RACCOON,st,t);if(st==='hit')gust(c,P,-52,-96)}
 const dumpster=c=>{rr(c,-104,-104,208,96,8,'#4f8f6d');for(const x of[-66,-22,22,66])curve(c,`M${x}-90V-24`,null,'#3c7256',7);curve(c,'M-108-108L-92-186H92L108-108Z','#5fa680');rr(c,-112,-116,224,16,6,'#3c7256');for(const x of[-78,78])el(c,x,-6,11,11,'#4a4450')};
 
 // ---------- The Venus flytraps at Poppy's House. Plain foes, not bosses ----------
@@ -258,7 +259,7 @@ function flytrap(c,st,t){const g='#6fae45',dk='#4b8434',lt='#a5d468',red='#c9355
 // who = the cat she has caught
 function poppyRun(c,st,t,who=MOODS.doll[1]){const run=st==='walk',s=run?wave(t,11,1):0,q=run&&!still.matches?Math.cos(t*11):0,skin='#e3a77e',red='#e23f3f',hair='#5a3328';
   // A: front and back arm, and how far each reaches. bon: the bonnet, held up over her head before she grabs. pig: the pigtails
-  const P=glide(c,'poppy',st,t,{x:0,y:wave(t,2.4,1),lean:0,head:wave(t,1.3,.04),A:[.9,42],Z:[-.5,42],stride:0,bon:[60,-75,.5],pig:[.28,-.28],...{walk:{y:-Math.abs(s)*8,lean:.14,head:-.05+s*.03,A:[1.35+s*.12,42],Z:[1.1-s*.12,42],stride:s,pig:[1.05+q*.16,.75+q*.16],bon:[68,-90-s*5,.5+s*.06]},wind:{x:-4,y:-Math.abs(wave(t,9,5)),lean:-.08,A:[2.86,86],Z:[3.4,86],bon:[5,-206,wave(t,9,.06)],pig:[.5+wave(t,9,.15),-.5-wave(t,9,.15)]},hit:{x:10,y:3,lean:.34,head:-.1,A:[1.6,48],Z:[1.4,48],stride:.95,bon:[75,-100,.7],pig:[1.25,.95]},hurt:{y:2,lean:-.05,head:.1+wave(t,1.6,.03),A:[.3,42],Z:[-.2,42]},end:{lean:wave(t,3,.05),head:.05+wave(t,3,.05),A:[1.2,42],Z:[1,42]}}[st]},st==='hit'?20:9.5),b=P.y;
+  const P=glide(c,'poppy',st,t,{x:0,y:wave(t,2.4,1),lean:0,head:wave(t,1.3,.04),A:[.9,42],Z:[-.5,42],stride:0,bon:[60,-75,.5],pig:[.28,-.28],...{walk:{y:-Math.abs(s)*8,lean:.14,head:-.05+s*.03,A:[1.35+s*.12,42],Z:[1.1-s*.12,42],stride:s,pig:[1.05+q*.16,.75+q*.16],bon:[68,-90-s*5,.5+s*.06]},wind:{x:-4,y:-Math.abs(wave(t,9,5)),lean:-.08,A:[2.62,78],Z:[3.62,78],bon:[5,-188,wave(t,9,.06)],pig:[.5+wave(t,9,.15),-.5-wave(t,9,.15)]},hit:{x:10,y:3,lean:.34,head:-.1,A:[1.6,48],Z:[1.4,48],stride:.95,bon:[75,-100,.7],pig:[1.25,.95]},hurt:{y:2,lean:-.05,head:.1+wave(t,1.6,.03),A:[.75,40],Z:[-.75,40]},end:{lean:wave(t,3,.05),head:.05+wave(t,3,.05),A:[1.2,42],Z:[1,42]}}[st]},st==='hit'?20:9.5),b=P.y;
   c.save();c.translate(P.x,b);
   const leg=(x,k,col,up)=>{const X=x+k*24-P.x*.6,Y=-7-b-(run?Math.max(0,up)*17+Math.max(0,-k)*5:Math.max(0,-k)*13);limb(c,`M${x}-46Q${x+k*9+4}-28 ${X} ${Y-7}`,11,col);limb(c,`M${X-k} ${Y-12}L${X} ${Y-5}`,11,'#fff');curve(c,`M${X-9} ${Y+7}Q${X-11} ${Y-8} ${X+4} ${Y-6}Q${X+19} ${Y-5} ${X+18} ${Y+7}Z`,'#2f2438')};
   leg(-9,-P.stride,shade(skin,-.14),-q);leg(10,P.stride,skin,q);

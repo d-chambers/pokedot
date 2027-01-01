@@ -15,7 +15,7 @@ function chefScene(c,b,i,k,t,talk){const was=TALE.lines[Math.max(0,i-1)],C=b.che
   c.save();c.translate(-SIDE,0);SCENES.pantry.wall(c,2180-SIDE,t);c.restore();c.save();c.translate(0,-UP);
   // The jar has been put back on its feet, for now
   if(!b.thief&&!was.thief||b.thief==='jar'){el(c,896,414,54,9,'#2b1d3333',null);pageAt(c,896,412,.86,jar)}else pageAt(c,896,414,.86,SCENES.pantry.emptyJar);
-  const guests=back=>GUESTS.forEach(([n,X,Y,s,dir],q)=>{if((Y<430)!==back||!b.pals)return;const h=was.pals||i===0?1:smooth(part(k,.2+q*.18,1+q*.18)),from=X<700?200:1120,gx=blend(from,X,h),walk=h>0&&h<1,look=b.thief?Math.sign(x-gx)||1:dir;if(h<=0)return;el(c,gx,Y+2,28*s,6,'#2b1d3333',null);pageAt(c,gx,Y-(b.cheer&&!still.matches?Math.abs(Math.sin(t*6+q))*12:0),s,c=>{c.scale(walk?(X<700?1:-1):look,1);upright(c,COOKS[n],walk?'walk':b.cheer?'wind':'idle',t+q*.6)})});
+  const guests=back=>GUESTS.forEach(([n,X,Y,s,dir],q)=>{if((Y<430)!==back||!b.pals)return;const h=was.pals||i===0?1:smooth(part(k,.2+q*.18,1+q*.18)),from=X<700?200:1120,gx=blend(from,X,h),walk=h>0&&h<1,look=b.thief?Math.sign(x-gx)||1:dir;if(h<=0)return;el(c,gx,Y+2,28*s,6,'#2b1d3333',null);pageAt(c,gx,Y-(b.cheer&&!still.matches?Math.abs(Math.sin(t*6+q))*12:0),s,c=>{c.scale(walk?(X<700?1:-1):look,1);upright(c,COOKS[n],walk?'walk':b.cheer?'cheer':'idle',t+q*.6)})});
   guests(true);
   // Sitting down she is behind the table. Her eyes give her away
   const chef=()=>{el(c,x,y+3,40,8,'#2b1d3344',null);pageAt(c,x,y-mine*3+(C.at==='table'?go*10:0),1.24,c=>{c.scale(C.dir||-1,1);if(C.shy)c.rotate(wave(t,3,.03));upright(c,C.ladle===0?chefLook:CHEF,moving?'walk':C.st||'idle',t)});
@@ -38,6 +38,6 @@ lines:[
 {k:'pantry9',who:'The mouse chef',s:'Twelve. ...Oh.',cam:[760,320,1.9],chef:{st:'hurt',shy:1,crumb:1},late:1,pals:1,thief:1,hold:1.2},
 {k:'pantry10',who:'Polkadot',s:'Come and cook for our city. But the cook has to sit down, too.',cam:[540,310,1.12],chef:{shy:1},late:1,pals:1,thief:1,dot:{aF:[-.1,44]}},
 {k:'pantry11',who:'The mouse chef',s:'Sit? Me? Well... for one minute.',cam:[650,320,1.4],chef:{at:'table'},late:1,pals:1,thief:1},
-{k:'pantry12',who:'The mouse chef',s:'Mmm! Who made this pie? The crust is PERFECT!',cam:[640,320,1.6],chef:{at:'table',bite:1,st:'wind',ladle:0},late:1,pals:1,thief:1,cheer:1},
+{k:'pantry12',who:'The mouse chef',s:'Mmm! Who made this pie? The crust is PERFECT!',cam:[640,320,1.6],chef:{at:'table',bite:1,st:'cheer',ladle:0},late:1,pals:1,thief:1,cheer:1},
 {k:'pantry13',who:'Polkadot',s:'You did.',cam:[500,310,1.15],chef:{at:'table',bite:1,ladle:0},late:1,pals:1,thief:1,dot:{happy:1,aF:[-.5,34]},hold:2.4}]};
 })();

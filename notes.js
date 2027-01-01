@@ -11,7 +11,13 @@ function readNotes(){let t;try{t=localStorage.getItem(NOTES_AT)}catch{return}let
   if(!notesLost){for(const key of['notes','scripts'])for(const[a,b]of[['after-royal','royal'],['after-coop','bessie']]){const q=o?.[key],[was,is]=key==='notes'?['scene:'+a,'scene:'+b]:[a,b];if(q?.[was]&&!q[is]){q[is]=q[was];delete q[was]}}jotted={notes:own(o?.notes,x=>typeof x.text==='string'),scripts:own(o?.scripts,x=>isLines(x.lines)&&isLines(x.was))}}}
 // notesLost: this browser refused to keep them, so they only live on this page
 let notesLost=false;const keepAll=()=>{try{localStorage.setItem(NOTES_AT,JSON.stringify(jotted));notesLost=false}catch{notesLost=true}};
-readNotes();const keepNote=(id,text)=>{readNotes();if(text.trim())jotted.notes[id]={text,commit:COMMIT};else delete jotted.notes[id];keepAll()};
+readNotes();
+// Two changed versions of one script, put together line by line. Where both changed a line, the newer one counts
+const bothScripts=(o,n)=>{if(!o||!n)return n||o;const of=(a,l)=>a.find(q=>q.k===l.k),changed=l=>{const w=of(n.was,l);return!w||w.s!==l.s||w.who!==l.who},lines=o.lines.filter(l=>!of(n.was,l)||of(n.lines,l)).map(l=>{const q=of(n.lines,l);return q&&changed(q)?q:l});n.lines.forEach((l,i)=>{if(!of(lines,l)&&changed(l))lines.splice(i?lines.findIndex(q=>q.k===n.lines[i-1].k)+1||lines.length:0,0,l)});return{...o,lines}};
+const bothNotes=(o,n)=>o&&n?{...n,text:o.text+'\n'+n.text}:n||o,merged=(a,b,f)=>Object.fromEntries([...new Set([...Object.keys(a),...Object.keys(b)])].map(k=>[k,f(a[k],b[k])]));
+// Forgets everything. Gives back what undoes it
+const clearNotes=()=>{readNotes();const was=jotted;jotted={notes:{},scripts:{}};keepAll();return()=>{readNotes();jotted={notes:merged(was.notes,jotted.notes,bothNotes),scripts:merged(was.scripts,jotted.scripts,bothScripts)};keepAll()}};
+const keepNote=(id,text)=>{readNotes();if(text.trim())jotted.notes[id]={text,commit:COMMIT};else delete jotted.notes[id];keepAll()};
 // what = the thing the notes are about, like level:coop or scene:playdough
 const noteBox=(what,name)=>withMic(`<textarea rows="1" data-note="${what}" placeholder="Notes" aria-label="Notes: ${name.replace(/"/g,'')}">${(jotted.notes[what]?.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>`,'Notes: '+name);
 // A scene is {id,n,lines:[{k,who,s}]}. Its changed script is kept whole, and forgotten once it is the same as the game's again
