@@ -32,7 +32,7 @@ function fluffyScene(c,b,i,k,t,talk){const was=TALE.lines[Math.max(0,i-1)],{plac
 STORY.prince={n:'Mister Fluffy',next:'index.html?home',pic:'prince',draw:fluffyScene,
 noises:{eep:(g,t)=>{tone(ac,g,t+.15,900,.12,{type:'sine',v:.06,to:1350});tone(ac,g,t+.4,1150,.2,{type:'sine',v:.05,to:1700})}},
 lines:[
-{k:'gardenp1',who:'Poppy',s:'Stay right there, Mister Fluffy! I’ll get the matching shoes.',cam:[720,310,1.12],pop:'leaves',bug:'lost'},
+{k:'gardenp1',who:'Poppy',s:'Mister Fluffy, stay right there! I’ll get the matching shoes.',cam:[720,310,1.12],pop:'leaves',bug:'lost'},
 {k:'gardend1',who:'Polkadot',s:'Purple ink, and a paw print. You wrote me those letters!',cam:[390,310,1.45],pop:'away',bug:'lost',letter:1,dot:{lean:.1,aF:[-.35,42]}},
 {k:'gardenf1',who:'Prince',s:'Of course I did. Who else around here has such beautiful handwriting?',cam:[655,318,1.5],pop:'away',bug:'lost'},
 {k:'gardend2',who:'Polkadot',s:'The park, the pond, and now here. Why did you send me out every night?',cam:[430,310,1.25],pop:'away',bug:'lost',letter:1,dot:{lean:.12,aF:[-.1,42]}},
