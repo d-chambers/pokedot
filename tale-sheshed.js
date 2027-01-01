@@ -28,12 +28,15 @@ function draw(c,b,i,k,t,talk){const S=SCENES.sheshed,lines=STORY.luna.lines,was=
     if(b.sent&&!was.sent){const q=smooth(part(k,.8,1.5));if(q<1)at0(c,blend(MOUSE[0]-34,lx+60,q),blend(MOUSE[1]-36,ly-62,q)-Math.sin(q*3.14)*40,q*-.5,1.3,envelope)}};
   luna();if(!inside)mouse();
   // From the hook to Dot, and from Dot to her
-  if(b.held){const q=smooth(part(k,0,.5));at0(c,blend(HOOK[0],SAT[0],q),blend(HOOK[1]+44,SAT[1],q),wave(t,2.2,.05),1.25,c=>satchel(c,1));if(q>.9)pawOver(c,hand)}else if(was.held&&k<.5){const q=go;at0(c,blend(SAT[0],LUNA[0]+50,q),blend(SAT[1],LUNA[1]-60,q)-Math.sin(q*3.14)*70,0,1.25,c=>satchel(c,1))}
+  if(b.held){const q=was.held?1:smooth(part(k,0,.5));at0(c,blend(HOOK[0],SAT[0],q),blend(HOOK[1]+44,SAT[1],q),wave(t,2.2,.05),1.25,c=>satchel(c,1));if(q>.9)pawOver(c,hand)}else if(was.held&&k<.5){const q=go;at0(c,blend(SAT[0],LUNA[0]+50,q),blend(SAT[1],LUNA[1]-60,q)-Math.sin(q*3.14)*70,0,1.25,c=>satchel(c,1))}
   c.restore();
   const v=c.createRadialGradient(560,300,240,560,300,760);v.addColorStop(0,'#150f2400');v.addColorStop(1,'#150f24a6');c.fillStyle=v;flood(c)}
 // Hegel, in the preface to the Philosophy of Right: the owl of Minerva spreads its wings only when dusk begins to fall
 STORY.luna={n:'The night mail',next:'index.html?home',pic:'luna',draw,
-noises:{squeak:(g,t)=>{tone(ac,g,t+.2,1500,.09,{type:'sine',v:.06,to:2300});tone(ac,g,t+.38,1900,.16,{type:'sine',v:.06,to:2700});tone(ac,g,t+1.1,500,.12,{type:'triangle',v:.05,to:900})},
+noises:{
+ // Somewhere outside, one cricket
+ stare:(g,t)=>{for(const d of[.35,1.05])for(let n=0;n<4;n++)tone(ac,g,t+d+n*.06,4100,.035,{type:'sine',v:.03})},
+ squeak:(g,t)=>{tone(ac,g,t+.2,1500,.09,{type:'sine',v:.06,to:2300});tone(ac,g,t+.38,1900,.16,{type:'sine',v:.06,to:2700});tone(ac,g,t+1.1,500,.12,{type:'triangle',v:.05,to:900})},
  gulp:(g,t)=>{tone(ac,g,t+1.55,1700,.2,{type:'sine',v:.05,to:1100});tone(ac,g,t+2,260,.09,{type:'sine',v:.12,to:120})}},
 lines:[
 {k:'sheshed1',who:'Polkadot',s:'Promise me you’ll stop eating rodents.',cam:[490,290,1.08],lu:{wraps:3},dot:{aF:[-.3,40]}},
@@ -42,9 +45,16 @@ lines:[
 {k:'sheshed4',who:'Luna',s:'I’m an owl. What else would I do all night?',cam:[650,280,1.3],lu:{wraps:1}},
 {k:'sheshed5',who:'Polkadot',s:'You’re quiet, you can see in the dark, and you never get lost. My city needs somebody to deliver the mail.',cam:[450,290,1.15],lu:{wraps:0},dot:{aF:[-.9,36]}},
 {k:'sheshed6',who:'Luna',s:'And if I get hungry?',cam:[740,320,1.5],lu:{},mo:'out'},
-{k:'sheshed7',who:'Polkadot',s:'You deliver the letter. You don’t eat the mouse who wrote it.',cam:[570,310,1.05],lu:{},mo:'out',dot:{aF:[-.1,44],lean:.12}},
+{k:'sheshed6a',who:'Polkadot',s:'We have berries.',cam:[400,310,1.5],lu:{},mo:'out',dot:{happy:1,aF:[-.2,44]}},
+{k:'sheshed6b',who:'Luna',s:'Do I look like a jam sandwich?',cam:[676,290,1.7],lu:{tilt:1},mo:'out'},
+{k:'sheshed6c',who:'Polkadot',s:'Sunflower seeds?',cam:[400,310,1.6],lu:{},mo:'out',dot:{aF:[-.1,40],lean:.08}},
+{k:'sheshed6d',who:'Luna',s:'...',sound:'stare',d:1.9,cam:[682,270,2.3],lu:{},mo:'out'},
+{k:'sheshed6e',who:'Polkadot',s:'Mosquitoes! All you can eat.',cam:[450,290,1.25],lu:{},mo:'out',dot:{happy:1,aF:[-.9,40]}},
+{k:'sheshed6f',who:'Luna',s:'Won’t anybody miss them?',cam:[676,290,1.5],lu:{tilt:1},mo:'out'},
+{k:'sheshed6g',who:'Polkadot',s:'Nobody likes mosquitoes.',cam:[400,310,1.5],lu:{},mo:'out',dot:{aF:[-.1,42]}},
 {k:'sheshed8',who:'Luna',s:'Hmm. Is there a satchel?',cam:[660,290,1.5],lu:{tilt:1},mo:'out'},
 {k:'sheshed9',who:'Polkadot',s:'There is a satchel.',cam:[400,310,1.5],lu:{},mo:'out',held:1,dot:{happy:1,aF:[.1,46]}},
+{k:'sheshed7',who:'Polkadot',s:'You deliver the letter. You don’t eat the mouse who wrote it.',cam:[570,310,1.05],lu:{},mo:'out',held:1,dot:{aF:[.1,46],lean:.12}},
 {k:'sheshed10',who:'Luna',s:'Then I promise.',cam:[676,300,1.5],lu:{bag:1},mo:'out'},
 {k:'sheshed11',who:'Polkadot',s:'Hegel said the owl of wisdom only flies at dusk.',cam:[430,290,1.15],lu:{bag:1},mo:'out',dot:{aF:[-1.1,38]}},
 {k:'sheshed12',who:'Luna',s:'Good. I don’t do mornings.',cam:[680,290,1.6],lu:{bag:1},mo:'out',hold:.7},
