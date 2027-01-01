@@ -11,7 +11,7 @@
 body{display:block}#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #top,#side{position:fixed;top:calc(8px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
 #top{left:max(10px,env(safe-area-inset-left));pointer-events:none}#side{right:max(10px,env(safe-area-inset-right))}
-.stat{display:flex;align-items:center;gap:2px;height:44px;padding:0 11px 0 5px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:12px;font:800 20px/1 Grandstander,Figtree,sans-serif}.stat img{width:38px;height:32px}
+.stat{display:flex;align-items:center;gap:4px;height:44px;padding:0 11px 0 5px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:12px;font:800 20px/1 Grandstander,Figtree,sans-serif}.stat img{width:38px;height:32px}
 .stat.up{animation:up .4s}.stat.low{background:#ffc9cf}
 #side .btn{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px}
 .round{position:fixed;border-radius:50%;width:76px;height:76px;padding:0;display:grid;place-items:center;border-width:4px}.round svg{width:54px;height:54px;display:block}
@@ -19,7 +19,7 @@ body{display:block}#stage{position:fixed;inset:0;width:100%;height:100%;touch-ac
 #moon small{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:9px;padding:2px 8px;font-size:13px;line-height:1.15;white-space:nowrap}
 #hammer{left:max(12px,env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom))}#hammer[aria-expanded=true]{background:var(--sun)}
 #shelf{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 86px);right:calc(max(12px,env(safe-area-inset-right)) + 86px);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:7px;overflow-x:auto;padding:4px;scrollbar-width:none}
-#shelf button{flex:0 0 auto;width:80px;padding:3px 2px 5px;display:grid;justify-items:center;gap:1px;touch-action:none;position:relative}#shelf img.pic{width:62px;height:49px}#shelf span{display:flex;align-items:center;font-size:17px;line-height:1}#shelf span img{width:24px;height:20px}#shelf button.no{background:#cbbfb4;opacity:.8}
+#shelf button{flex:0 0 auto;width:80px;padding:3px 2px 5px;display:grid;justify-items:center;gap:1px;touch-action:none;position:relative}#shelf img.pic{width:62px;height:49px}#shelf span{display:flex;gap:3px;align-items:center;font-size:17px;line-height:1}#shelf span img{width:24px;height:20px}#shelf button.no{background:#cbbfb4;opacity:.8}
 #shelf.wide button{touch-action:pan-x}#shelf.faint{opacity:.12;pointer-events:none}
 #say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;width:max-content;max-width:min(560px,calc(100vw - 210px));background:var(--cream);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:7px 16px 7px 8px;font:700 18px/1.25 Grandstander,Figtree,sans-serif;cursor:pointer;text-align:left;min-height:0}
 #say img{width:60px;height:60px;flex:none;border-radius:50%;background:#bfe3ea;border:3px solid var(--ink)}#say b{display:block;font-size:14px;color:#9b3a55}
@@ -27,6 +27,8 @@ body{display:block}#stage{position:fixed;inset:0;width:100%;height:100%;touch-ac
 .glow{animation:glow 1.3s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 9px #ffe07a99,0 0 26px 12px #ffe07a88}}@keyframes up{40%{transform:scale(1.18)}}
 .night #moon,.night #hammer,.night #shelf{display:none}
 @media (max-width:640px){#say{max-width:calc(100vw - 24px);bottom:calc(104px + env(safe-area-inset-bottom));width:calc(100vw - 24px);font-size:17px}#shelf{left:8px;right:8px;bottom:calc(100px + env(safe-area-inset-bottom))}.stat{font-size:18px;height:40px;padding-right:8px}.stat img{width:32px;height:27px}#tell{font-size:16px}}
+@media (max-width:480px){.stat{font-size:16px;padding:0 6px 0 1px}.stat img{width:27px;height:23px}#top,#side{gap:5px}#side .btn{font-size:15px;padding:4px 9px}.sound{width:42px}}
+/* No room for everything: the rodents can be seen on the floor anyway */@media (max-width:430px){#folk{display:none}}
 @media (max-width:389px){#top,#side{gap:4px}.stat{font-size:15px;padding:0 6px 0 2px}.stat img{width:26px;height:22px}#side .btn{font-size:14px;padding:4px 8px}.sound{width:42px}}
 @media (max-height:480px){.round{width:62px;height:62px}.round svg{width:44px;height:44px}.stat{height:40px}#say{font-size:16px;padding:4px 14px 4px 6px}#say img{width:48px;height:48px}#shelf{left:calc(max(12px,env(safe-area-inset-left)) + 70px);right:calc(max(12px,env(safe-area-inset-right)) + 74px)}#shelf button{width:72px}#shelf img.pic{width:50px;height:40px}}
 @media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 6px #ffe07a}.stat.up{animation:none}}
@@ -34,7 +36,7 @@ body{display:block}#stage{position:fixed;inset:0;width:100%;height:100%;touch-ac
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png"><meta name="theme-color" content="#2b1a1c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Polkadot"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
 <h1 class="sr">Rodent Town</h1>
 <canvas id="stage" role="img" aria-label="Rodent Town, inside the chicken coop. The space bar gives a sleeping rodent a home. At night it makes Dot pounce, the arrow keys aim, and E rolls Bessie’s egg."></canvas>
-<div id="top"><div class="stat" id="food" title="Food"><img alt="Food"><b></b></div><div class="stat" id="books" title="Books" hidden><img alt="Books"><b></b></div><div class="stat" id="folk" title="Rodents with a home"><img alt="Rodents with a home"><b></b></div></div>
+<div id="top"><div class="stat" id="food" title="Food"><img alt="Food"><b></b></div><div class="stat" id="scrap" title="Scrap" hidden><img alt="Scrap"><b></b></div><div class="stat" id="books" title="Books" hidden><img alt="Books"><b></b></div><div class="stat" id="folk" title="Rodents with a home"><img alt="Rodents with a home"><b></b></div></div>
 <div id="side"><a class="btn" id="out" href="index.html?home">Home</a><button class="sound"></button></div>
 <p id="tell" role="status" hidden></p><button id="say" hidden><img alt=""><span><b></b><i style="font-style:normal"></i></span></button>
 <div id="shelf" hidden></div>

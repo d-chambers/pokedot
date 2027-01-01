@@ -4,6 +4,7 @@ Plain JavaScript, no build step. Open `index.html` to play. Every push to `main`
 
 ## Design rules
 
+- **The game is for 10-year-olds.** Short, plain words, and little waiting before they can play.
 - **The sound button is always a speaker icon**, with an x through it when the sound is off. Never write "Sound on" or "Sound off" on it. Use `<button class="sound">` and `speakers()` in `art.js`.
 - **Prefer fewer buttons.** Before adding one, see if something already on the page can do the job.
 - **Button text sits in the middle of its button**, up and down as well as sideways. `fonts/grandstander.woff2` has corrected line metrics for this, so do not load Grandstander from Google Fonts.

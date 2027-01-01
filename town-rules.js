@@ -27,7 +27,7 @@ const trickOf=k=>TRICK[k]||TRICK.mouse;
 const BEST=7,slow=p=>p.l<3?1:2.8-(p.l-3)*.46,might=p=>.36+Math.min(4,p.l-3)*.12;
 // ---------- The bugs. nerve = how much fuss before it runs off. want = what it is after, best first ----------
 const BUG={ant:{nerve:3,v:60,want:['food','book']},silver:{nerve:2,v:80,want:['book','food']},spider:{nerve:6,v:50,climbs:1,want:['pal','food']},centi:{nerve:10,v:38,heavy:1,want:['thing','food']},big:{nerve:16,v:35,heavy:1,climbs:1,want:['pal','food']},snake:{nerve:30,v:30,heavy:1,climbs:1,want:['food']}};
-// ---------- What stands on the floor. r = room it takes. flat = bugs walk over it. cost = food. A level brings the ones without a cost ----------
+// ---------- What stands on the floor. r = room it takes. flat = bugs walk over it. cost = scrap. A level brings the ones without a cost ----------
 const T={
 house:{r:38,cost:8,up:4,max:6,hp:5},lamp:{r:13,cost:4,up:1,max:8},flowers:{r:15,cost:2,flat:1,max:14},
 statue:{r:26,cost:30,up:30,max:3},
@@ -57,17 +57,17 @@ const add=(S,k,x,y)=>{const t={id:S.ids++,k,x,y,hp:T[k].hp||9,wait:0};S.things.p
 const asleep=S=>{const n={};for(const k of S.rodents)n[k]=(n[k]||0)+1;for(const p of S.folk)if(p.h>=0)n[p.k]--;const a=Object.entries(n).filter(e=>e[1]>0),i=a.length>3?(S.turn||0)%a.length:0;return[...a.slice(i),...a.slice(0,i)]};
 const named=S=>{const used=new Set([...S.folk.map(p=>p.n),...S.gone.map(g=>g.n)]);for(let i=0;i<9999;i++)if(!used.has(i))return i};
 const nameOf=n=>WHO[n%WHO.length][0]+(n<WHO.length?'':' '+['','the Second','the Third','the Fourth'][Math.floor(n/WHO.length)]),habitOf=n=>WHO[n%WHO.length][1];
-function make(save,rand=Math.random){const w=save.town,S={rand,ids:1,ver:0,t:0,phase:'day',done:save.done.filter(k=>BRINGS[k]),party:save.done.includes('finale'),rodents:[...save.rodents],things:[],folk:[],gone:[],nights:w?.nights||0,food:w?.food??6,books:w?.books||0,stolen:w?.stolen||0,best:w?.best||0,safe:w?.safe||0,seen:[...w?.seen||[]],told:[...w?.told||[]],foes:[],ev:[],news:[],dot:{x:455,y:262,st:'sit',t:0,rest:0,dir:1},seed:(save.g||0)*97+(w?.nights||0)*31+(w?.tries||0)*7,tries:w?.tries||0};
+function make(save,rand=Math.random){const w=save.town,S={rand,ids:1,ver:0,t:0,phase:'day',done:save.done.filter(k=>BRINGS[k]),party:save.done.includes('finale'),rodents:[...save.rodents],things:[],folk:[],gone:[],nights:w?.nights||0,food:w?.food??6,scrap:w?.scrap||0,books:w?.books||0,stolen:w?.stolen||0,best:w?.best||0,safe:w?.safe||0,seen:[...w?.seen||[]],told:[...w?.told||[]],foes:[],ev:[],news:[],dot:{x:455,y:262,st:'sit',t:0,rest:0,dir:1},seed:(save.g||0)*97+(w?.nights||0)*31+(w?.tries||0)*7,tries:w?.tries||0};
   if(w){for(const[k,x,y]of w.things)if(T[k])add(S,k,x,y);const ids=S.things.map(t=>t.id);w.folk.forEach(([k,n,l,h])=>S.folk.push(pal(k,n,l,ids[h]??-1)));S.gone=w.gone.map(([k,n])=>({k,n}))}
   // The list of who was caught is the truth: nobody can live here who is not on it
   const left=[...S.rodents];S.folk=S.folk.filter(p=>{const i=left.indexOf(p.k);if(i<0)return false;left.splice(i,1);return true});
-  for(const id of LEVELS)if(have(S,id)&&!S.seen.includes(id)){S.seen.push(id);S.news.push(id);if(id!=='coop')S.food+=6;if(id==='crawl')S.books=3;else if(S.books||have(S,'crawl'))S.books++;for(const[k,x,y]of BRINGS[id]){const t=add(S,k,x,y);if(T[k].fixed)continue;[t.x,t.y]=free(S,t,x,y)||[x,y]}}
+  for(const id of LEVELS)if(have(S,id)&&!S.seen.includes(id)){S.seen.push(id);S.news.push(id);if(id!=='coop'){S.food+=5;const n=id==='ted'?20:10;S.scrap+=n;S.found=(S.found||0)+n}if(id==='crawl')S.books=3;else if(S.books||have(S,'crawl'))S.books++;for(const[k,x,y]of BRINGS[id]){const t=add(S,k,x,y);if(T[k].fixed)continue;[t.x,t.y]=free(S,t,x,y)||[x,y]}}
   // The very first night starts with three rodents who already have a home
   if(S.news.includes('coop'))for(let i=0;i<BEDS;i++)moveIn(S,null,all(S,'house')[0]);
   S.plan=plan(S);for(const p of S.folk)stand(S,p);return S}
 const pal=(k,n,l,h)=>({k,n,l,h,x:0,y:0,st:'stand',wait:0,dir:1});
 // What goes into the save. Houses are remembered by their place in the list of things
-const pack=S=>({nights:S.nights,food:S.food,books:S.books,stolen:S.stolen,best:S.best,safe:S.safe,tries:S.tries,seen:S.seen,told:S.told,things:S.things.map(t=>[t.k,Math.round(t.x),Math.round(t.y)]),folk:S.folk.map(p=>[p.k,p.n,p.l,S.things.findIndex(t=>t.id===p.h)]),gone:S.gone.map(g=>[g.k,g.n])});
+const pack=S=>({nights:S.nights,food:S.food,scrap:S.scrap,books:S.books,stolen:S.stolen,best:S.best,safe:S.safe,tries:S.tries,seen:S.seen,told:S.told,things:S.things.map(t=>[t.k,Math.round(t.x),Math.round(t.y)]),folk:S.folk.map(p=>[p.k,p.n,p.l,S.things.findIndex(t=>t.id===p.h)]),gone:S.gone.map(g=>[g.k,g.n])});
 // ---------- The day ----------
 const spanOf=t=>T[t.k].wall?{x0:t.x-14,x1:t.x+14,y0:t.y-T.caps.wall,y1:t.y+T.caps.wall}:{x0:t.x-T[t.k].r,x1:t.x+T[t.k].r,y0:t.y-T[t.k].r*.82,y1:t.y+T[t.k].r*.82};
 const overlap=(a,b)=>a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1;
@@ -78,8 +78,8 @@ const price=(S,k)=>T[k].cost+(T[k].up||0)*Math.max(0,all(S,k).length-(k==='house
 // Carpenter opens the shop. Buck's junk can be bought once he has shown it
 const SHOWN={statue:'pantry',spring:'ted',caps:'ted',hose:'feeders',horn:'sheshed'};
 const shelf=S=>have(S,'shop')?['house','lamp','flowers','spring','caps','hose','horn','statue'].filter(k=>!SHOWN[k]||have(S,SHOWN[k])):[];
-const left=(S,k)=>T[k].max-all(S,k).length,can=(S,k)=>left(S,k)>0&&S.food>=price(S,k);
-function buy(S,k,x,y){if(!shelf(S).includes(k)||!can(S,k))return null;const at=free(S,{k,id:0},x,y,90);if(!at)return null;S.food-=price(S,k);return add(S,k,...at)}
+const left=(S,k)=>T[k].max-all(S,k).length,can=(S,k)=>left(S,k)>0&&S.scrap>=price(S,k);
+function buy(S,k,x,y){if(!shelf(S).includes(k)||!can(S,k))return null;const at=free(S,{k,id:0},x,y,90);if(!at)return null;S.scrap-=price(S,k);return add(S,k,...at)}
 function move(S,t,x,y){if(T[t.k].fixed)return false;const at=free(S,t,x,y,120);if(!at)return false;[t.x,t.y]=at;S.ver++;for(const p of living(S,t))p.go=null;return true}
 // Three places in front of each house, on the side the bugs come from
 const post=(S,p)=>{const h=home(S,p);if(!h)return{x:120,y:110};const i=living(S,h).indexOf(p),[a,b]=[[62,6],[44,-44],[44,50]][i]||[62,0];return{x:h.x+a,y:clamp(h.y+b,14,D-12)}};
@@ -87,6 +87,9 @@ const stand=(S,p)=>{Object.assign(p,post(S,p),{st:'stand',wait:0,dir:1})};
 // p moves into a house. p=null: the next one out of the nest boxes, who gets a name. If the house is full, somebody changes places
 function moveIn(S,p,h,kind){if(!h||h.k!=='house')return null;let fresh=0;if(!p){const w=asleep(S);if(!w.length)return null;const k=w.some(e=>e[0]===kind)?kind:w[0][0];p=S.folk.filter(q=>q.h<0&&q.k===k).sort((a,b)=>b.l-a.l)[0];if(!p)S.folk.push(p=pal(k,named(S),0,-1));p.x=one(S,'nest')?.x||80;p.y=(one(S,'nest')?.y||90)+50;p.st='stand';fresh=1}
   if(p.h===h.id)return p;const there=living(S,h);if(there.length>=BEDS){const q=there[there.length-1];if(p.h<0||fresh){q.h=-1}else q.h=p.h;q.go=null}p.h=h.id;p.go=null;S.ev.push(['home',p]);return p}
+// Somebody new gets a welcome dinner. Whoever lived here before does not need another one
+const DINNER=2,stranger=(S,k)=>!S.folk.some(p=>p.h<0&&p.k===k);
+function welcome(S,h,kind){const w=asleep(S);if(!w.length)return null;const k=w.some(e=>e[0]===kind)?kind:((S.food<DINNER&&w.find(e=>!stranger(S,e[0])))||w[0])[0],pay=stranger(S,k)?DINNER:0;if(S.food<pay)return null;const p=moveIn(S,null,h,k);if(p)S.food-=pay;return p}
 const toBed=(S,p)=>{p.h=-1;p.go=null};
 // Playful days: everybody walks to some work, does it for a while, and walks on
 function errand(S,p){const jobs=S.things.filter(t=>['heap','school','gym','shop','kitchen','den','pond','flowers','tower','statue'].includes(t.k)),t=S.rand()<.72&&jobs.length?jobs[Math.floor(S.rand()*jobs.length)]:home(S,p);if(!t)return{x:130,y:120,t:9};const r=T[t.k].r+16,a=.35+S.rand()*2.4;return{x:clamp(t.x+Math.cos(a)*r,16,L-70),y:clamp(t.y+Math.sin(a)*r*.9,14,D-12),t:4+S.rand()*6,at:t.k}}
@@ -226,10 +229,12 @@ function step(S,dt){S.t+=dt;if(S.phase!=='night'){dayStep(S,dt);return}S.nt+=dt;
     if(S.late>60)for(const f of S.foes)if(!f.fly&&f.st!=='flee')run(S,f)}
   if(!S.queue.length&&!S.foes.length&&S.dot.st!=='leap')dawn(S)}
 // ---------- Morning ----------
-const income=S=>3+Math.ceil(S.folk.filter(p=>p.h>=0).length/3)+Math.ceil(S.books/2)+(one(S,'perch')?2:0);
-function dawn(S){const s=S.score;S.phase='day';s.practice=S.practice;s.total=S.total;s.first=0;s.pay=0;S.tries++;for(const b of S.balls)if(b.p)b.p.st='back';S.balls=[];
-  if(S.practice){// Once the story is over there are only practice nights, so they bring a little food too
-    s.pay=S.party?3:0;S.food+=Math.max(0,s.food)+s.pay;S.books+=Math.max(0,s.books)}else{s.pay=income(S);S.food+=s.pay;S.nights++;s.first=s.town>S.best&&S.best>0;S.best=Math.max(S.best,s.town)}
+// Food grows a little every day. Scrap is found by rodents who have eaten, and books give them ideas where to look
+const fed=S=>Math.min(S.food,S.folk.filter(p=>p.h>=0).length);
+const income=S=>3+Math.ceil(S.folk.filter(p=>p.h>=0).length/6)+(one(S,'perch')?1:0),finds=S=>2+Math.ceil(fed(S)/4)+Math.ceil(S.books/4);
+function dawn(S){const s=S.score;S.phase='day';s.practice=S.practice;s.total=S.total;s.first=0;s.pay=0;s.scrap=0;S.tries++;for(const b of S.balls)if(b.p)b.p.st='back';S.balls=[];
+  if(S.practice){// Once the story is over there are only practice nights, so they bring a little food and scrap too
+    s.pay=S.party?3:0;s.scrap=S.party?4:0;S.scrap+=s.scrap;S.food+=Math.max(0,s.food)+s.pay;S.books+=Math.max(0,s.books)}else{s.scrap=finds(S);S.scrap+=s.scrap;s.pay=income(S);S.food+=s.pay;S.nights++;s.first=s.town>S.best&&S.best>0;S.best=Math.max(S.best,s.town)}
   for(const t of S.things){t.hp=T[t.k].hp||9;t.held=0;t.song=0}for(const p of S.folk){if(p.st==='taken'||p.st==='away'||p.st==='down')p.st='back';p.go=null;p.scared=0}S.seed=S.seed+13;S.plan=plan(S);S.ver++;S.ev.push(['dawn',s])}
-return{L,D,BEDS,REST,LAND,SEE,LIGHT,START,BEST,T,BUG,TRICK,BRINGS,LEVELS,NIGHTS,WHO,make,pack,step,pounce,play,nightfall,layEgg,hold,release,onSpring,buy,move,moveIn,toBed,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,trickOf,inSight,awake,wet,post,real,have,income,plan,dice,far,goals,steer,walls}})();
+return{L,D,BEDS,REST,LAND,SEE,LIGHT,START,BEST,T,BUG,TRICK,BRINGS,LEVELS,NIGHTS,WHO,make,pack,step,pounce,play,nightfall,layEgg,hold,release,onSpring,buy,move,moveIn,welcome,fed,DINNER,toBed,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,trickOf,inSight,awake,wet,post,real,have,income,plan,dice,far,goals,steer,walls}})();
 if(typeof module!=='undefined')module.exports=TOWN;

@@ -7,14 +7,15 @@ const span=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),ease=k=>k*k*(3-2*k),mix=
 const THINKS=SPOKEN.filter(m=>m.who==='Polkadot'&&!m.say),SAY=[49.2];[.55,1.35,.5,.6,.25,.6].forEach((gap,i)=>SAY.push(SAY[i]+THINKS[i].d+gap));THINKS.forEach((m,i)=>m.t=SAY[i]);
 const DONE=SAY[6]+THINKS[6].d+.35,BURP=SAY[1]+THINKS[1].d+.35,BARS=SAY[2]+THINKS[2].d*.62,THINK=DONE-47.2;
 // The scene's own clock, which every time in this file uses, runs slower while Millie, Ivy and Dot talk indoors, so they can take their time and a new voice needs no new times.
-// SLOW = from scene time a to b really takes d seconds. scene() turns seconds since the start into scene time, and real() goes back
-const MILLIE=SPOKEN.filter(m=>m.who==='Millie').map((m,i)=>{const a=m.t,b=[23.85,27.25,31.8,34.4][i];return{a,b,d:Math.max(b-a,m.d+.2)}}),[JOB,SISYPHUS,NAP]=['job','sisyphus','nap'].map(k=>SPOKEN.find(m=>m.say===k)),IVY=SPOKEN.filter(m=>m.who==='Ivy'),IVY_AT=34.8,IVY_TO=37.3,PURR=1.7,SIGH=1.5,IVY_GAP=.35;
-const ANSWER={a:28.35,b:29.4,d:JOB.d+.5},SLOW=[...MILLIE.slice(0,2),ANSWER,...MILLIE.slice(2),{a:IVY_AT,b:IVY_TO,d:PURR+IVY[0].d+IVY_GAP+IVY[1].d+.4},
-  // Before he leaves: a sigh and a thought, then one more in front of the cat flap
-  {a:41.8,b:42,d:SIGH+SISYPHUS.d+.45},{a:45.1,b:45.2,d:NAP.d+.7}];
+// Where nobody speaks it runs faster, so that the game starts soon. SLOW = from scene time a to b really takes d seconds. scene() turns seconds since the start into scene time, and real() goes back
+const MILLIE=SPOKEN.filter(m=>m.who==='Millie').map((m,i)=>{const a=m.t,b=[23.85,27.25,31.8,34.4][i];return{a,b,d:Math.max(b-a,m.d+.2)}}),JOB=SPOKEN.find(m=>m.say==='job'),IVY=SPOKEN.filter(m=>m.who==='Ivy'),IVY_AT=34.8,IVY_TO=37.3,PURR=1.7,SIGH=1.5,IVY_GAP=.35;
+const ANSWER={a:28.35,b:29.4,d:JOB.d+.5},SLOW=[{a:.4,b:14.6,d:7.6},{a:14.8,b:15.9,d:.8},{a:17.7,b:20.3,d:1.5},...MILLIE.slice(0,2),ANSWER,...MILLIE.slice(2),{a:IVY_AT,b:IVY_TO,d:PURR+IVY[0].d+IVY_GAP+IVY[1].d+.4},
+  {a:37.6,b:41.7,d:2.7},
+  // Before he leaves, a sigh
+  {a:41.8,b:42,d:SIGH+.3},{a:42.1,b:47,d:3},{a:47.05,b:49.1,d:1.5}];
 const scene=T=>{for(const{a,b,d}of SLOW){if(T<a)return T;if(T<a+d)return a+(T-a)*(b-a)/d;T-=d-(b-a)}return T};
 const real=t=>SLOW.reduce((T,{a,b,d})=>T+Math.max(0,Math.min(t,b)-a)*(d/(b-a)-1),t);
-JOB.t=scene(real(ANSWER.a)+.15);IVY[0].t=scene(real(IVY_AT)+PURR);IVY[1].t=scene(real(IVY_AT)+PURR+IVY[0].d+IVY_GAP);SISYPHUS.t=scene(real(41.8)+SIGH);NAP.t=scene(real(45.1)+.3);const END=real(56+THINK);
+JOB.t=scene(real(ANSWER.a)+.15);IVY[0].t=scene(real(IVY_AT)+PURR);IVY[1].t=scene(real(IVY_AT)+PURR+IVY[0].d+IVY_GAP);const END=real(56+THINK);
 // Who says what, and when. Words in brackets are what a cat means: people only hear a meow or a purr
 const LINES=[
 {a:16,b:17.6,who:'Polkadot',s:'Mrow?'},
@@ -27,9 +28,7 @@ const LINES=[
 {a:IVY_AT,b:IVY[0].t-.02,who:'Ivy',purr:1,s:'Purrrrr...'},
 {a:IVY[0].t,b:IVY[1].t-.05,who:'Ivy',s:'(Mice? How nice for you.)'},
 {a:IVY[1].t,b:IVY_TO+.3,who:'Ivy',s:'(I love mice! So tasty!)'},
-{a:41.802,b:SISYPHUS.t-.002,who:'Polkadot',s:'Mrow.'},
-{a:SISYPHUS.t,b:42,who:'Polkadot',says:1,s:'(All right. If Sisyphus can find meaning in tedious manual labor, maybe I can too.)'},
-{a:NAP.t,b:45.2,who:'Polkadot',says:1,s:'(But I doubt he had to do it before his nap.)'},
+{a:41.802,b:42,who:'Polkadot',s:'Mrow.'},
 {a:SAY[0],b:SAY[1]-.05,who:'Polkadot',think:1,s:'Most cats eat mice...'},
 {a:SAY[1],b:BURP,who:'Polkadot',think:1,s:'Yuck!'},
 {a:SAY[2],b:SAY[3]-.05,who:'Polkadot',think:1,s:'Thomas More said that first we make thieves, and then punish them.'},
@@ -99,7 +98,7 @@ function cast(c,t){
     const wide=t>6&&t<10.4||shock;sitCat(c,polkadot({eye:{iris:'#b5e0a4',w:shock?15.5:13.5,h:wide?18:15.5,pupil:shock?.34:wide?.8:.6,pupilH:shock?.36:wide?.84:.76,lid:blink(r)?.98:sad?.22:t>JOB.t&&t<29.45||t>=41.8?.3:0,...o},...(shock||talking(t,'Polkadot')?{mouth:c=>el(c,0,6,6,shock?8:1.5+7*talking(t,'Polkadot'),'#7a2b3c')}:sad?{mouth:c=>curve(c,'M-9 8Q0-1 9 8',null,'#fff8ea',3)}:{})}),r);c.restore();
     // He is thinking about breakfast
     const q=Math.min(span(t,5.4,5.8),1-span(t,9.8,10.1));if(q>0){c.save();c.translate(728,316);c.scale(q,q);el(c,86,44,5,5,'#fff');el(c,68,34,8,8,'#fff');for(const[x,y,r]of[[-34,6,28],[32,8,27],[0,-12,34],[0,20,32]])el(c,x,y,r+2.5,r+2.5,INK,null);for(const[x,y,r]of[[-34,6,28],[32,8,27],[0,-12,34],[0,20,32]])el(c,x,y,r,r,'#fff',null);curve(c,'M-28 14H28L19 34H-19Z','#e0435e');for(const[x,y]of[[-16,8],[0,6],[16,8],[-8,-2],[8,-2],[0,-10]])el(c,x,y,8,7,'#a5673a','#5f3420',2);c.restore()}}
-  else if(t<46.2){const k=span(t-Math.max(0,Math.min(t,45.2)-45.1),42.9,45.9),x=mix(858,1548,k);c.save();c.beginPath();c.rect(-400,0,1994,900);c.clip();c.globalAlpha=1-span(t,45.7,46.1);c.translate(x,GROUND+6);c.scale(1.05,1.05);el(c,0,0,52,8,'#2b1d3338',null);drawCat(c,{t:real(t),walk:k>0&&!(t>45.1&&t<45.2)});c.restore()}}
+  else if(t<46.2){const k=span(t,42.9,45.9),x=mix(858,1548,k);c.save();c.beginPath();c.rect(-400,0,1994,900);c.clip();c.globalAlpha=1-span(t,45.7,46.1);c.translate(x,GROUND+6);c.scale(1.05,1.05);el(c,0,0,52,8,'#2b1d3338',null);drawCat(c,{t:real(t),walk:k>0});c.restore()}}
 // ---------- Outside ----------
 // What Dot is thinking about, inside the bubble
 function musing(c,t){const mouse=(x,y,s,o={},dir=1)=>{c.save();c.translate(x,y);c.scale(s*dir,s);drawRodent(c,'mouse',{t,...o});c.restore()};
@@ -167,7 +166,7 @@ function score(){const S=[],on=(t,f)=>S.push({t,f});
   for(let t=.5;t<11;t+=1)on(t,(x,o,w)=>noise(x,o,w,.03,{v:t>4.6?.1:.06,f:t%2<1?2600:2100,q:5}));
   on(8,(x,o,w)=>{for(const[d,f]of[[0,70],[.22,92],[.42,62],[.7,82]])tone(x,o,w+d,f,.26,{type:'sawtooth',v:.16,to:f*.7,attack:.05,cut:260})});
   for(const d of[0,.22,.44])on(11.2+d,(x,o,w)=>tone(x,o,w,1320,.12,{type:'square',v:.045}));
-  on(12,(x,o,w)=>{tone(x,o,w,95,1.8,{type:'sawtooth',v:.08,to:130,attack:.15,cut:700});for(let i=0;i<13;i++)noise(x,o,w+i*.14,.06,{v:.06,f:900+i%3*300,q:3})});on(13.85,(x,o,w)=>noise(x,o,w,.08,{v:.2,f:420,q:2}));
+  on(12,(x,o,w)=>{tone(x,o,w,95,.96,{type:'sawtooth',v:.08,to:130,attack:.15,cut:700});for(let i=0;i<13;i++)noise(x,o,w+i*.075,.05,{v:.06,f:900+i%3*300,q:3})});on(13.85,(x,o,w)=>noise(x,o,w,.08,{v:.2,f:420,q:2}));
   on(14.25,(x,o,w)=>chime(x,o,w,96,.09,.5));on(14.5,(x,o,w)=>chime(x,o,w,96,.035,.3));
   on(16,(x,o,w)=>meow(x,o,w,.75,[430,560,520,330]));
   for(let i=0;i<8;i++)on(18.1+i*.27,(x,o,w)=>noise(x,o,w,.09,{v:.16,f:i%2?240:190,q:1.5}));

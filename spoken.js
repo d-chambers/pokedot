@@ -13,15 +13,13 @@ const INTRO_SCRIPT=[
 ['Ivy','(Mice? How nice for you.)',4],
 ['Ivy','(I love mice! So tasty!)',5],
 ['Polkadot','Mrow.'],
-['Polkadot','(All right. If Sisyphus can find meaning in tedious manual labor, maybe I can too.)',7],
-['Polkadot','(But I doubt he had to do it before his nap.)',8],
-['Polkadot','Most cats eat mice...',9],
-['Polkadot','Yuck!',10],
-['Polkadot','Thomas More said that first we make thieves, and then punish them.',11],
-['Polkadot','We say rodents are thieves, and pests. But we haven’t given them any other path.',12],
-['Polkadot','Millie thinks I need a job. Maybe that’s all they need, too.',13],
-['Polkadot','Plus, a little education and society, and we could build a real Utopia!',14],
-['Polkadot','But I will have to catch and teach them first.',15]];
+['Polkadot','Most cats eat mice...',7],
+['Polkadot','Yuck!',8],
+['Polkadot','Thomas More said that first we make thieves, and then punish them.',9],
+['Polkadot','We say rodents are thieves, and pests. But we haven’t given them any other path.',10],
+['Polkadot','Millie thinks I need a job. Maybe that’s all they need, too.',11],
+['Polkadot','Plus, a little education and society, and we could build a real Utopia!',12],
+['Polkadot','But I will have to catch and teach them first.',13]];
 // What the bosses shout in the middle of a fight
 const SHOUTS={eek2:['playdough','Not again!'],eek3:['playdough','Oh no!'],ow1:['carpenter','Ow!'],ow2:['carpenter','Ouch! Hey!'],stuck:['carpenter','Aw, nuts! It’s stuck!'],form:['royal','Nice form, bro!'],puff:['royal','Phew! Good set.'],water:['royal','Water break!'],heavy:['royal','Watch this, bro. New personal best!'],help:['royal','Uh... bro? A little help?'],
 jar:['the-mouse-chef','Who has been in my cookie jar?'],order:['the-mouse-chef','Order up! More mice to the kitchen!'],cooks:['the-mouse-chef','Too many cooks? There is no such thing!'],soup:['the-mouse-chef','Soup’s on!'],hat:['the-mouse-chef','Hey! Watch the hat!'],hungry:['the-mouse-chef','All right, all right, you win! Are you hungry? You look hungry.']};
