@@ -52,16 +52,16 @@ function callStep(G){const q=G.call,c=G.cat;if(!q)return;q.f++;
 // Cats push things off tables. Paws reach under sofas. And she has found the button of the robot vacuum
 const THINGS=['mug','pencil','clock','pot','spoon','globe'];
 const drop=(G,dx=0)=>{const c=G.cat;G.falls.push({x:mid(c.x+c.vx*22+dx,G.cam+60,G.cam+VIEW-60),z:c.z,f:0,k:THINGS[G.dropped++%THINGS.length]});say(G,'shove')};
-function fallStep(G){for(const o of G.falls){o.f++;if(o.f===FALL){say(G,'crash',{x:o.x,z:o.z,y:0,s:o.k});squash(G,o.x,o.z,54,24*Math.sqrt(deep()),11,60)}}G.falls=G.falls.filter(o=>o.f<FALL+34)}
+function fallStep(G){for(const o of G.falls){o.f++;if(o.f===FALL){say(G,'crash',{x:o.x,z:o.z,y:0,s:o.k});squash(G,o.x,o.z,54,24*Math.sqrt(deep()),14,60)}}G.falls=G.falls.filter(o=>o.f<FALL+34)}
 // How far the paw is out, from 0 to 1
 const pawOut=p=>p.f<PAW_IN?0:p.f<PAW_IN+9?(p.f-PAW_IN)/9:p.f<PAW_IN+24?1:Math.max(0,1-(p.f-PAW_IN-24)/22),pawReach=()=>VIEW*.56;
 function pawStep(G){const p=G.paw,c=G.cat;if(!p)return;p.f++;if(p.f===PAW_IN)say(G,'reach');const k=pawOut(p),edge=p.side>0?G.cam+VIEW:G.cam,tip=edge-p.side*pawReach()*k;
-  if(k>.2&&p.f<PAW_IN+26){if((c.x-tip)*p.side>-20&&Math.abs(c.z-p.z)<25&&c.y<46)wound(G,11,c.x+p.side*9);for(const f of G.foes)if(hurtable(f)&&(f.x-tip)*p.side>-20&&Math.abs(f.z-p.z)<25)harm(G,f,16,-p.side*7,1)}
+  if(k>.2&&p.f<PAW_IN+26){if((c.x-tip)*p.side>-20&&Math.abs(c.z-p.z)<25&&c.y<46)wound(G,14,c.x+p.side*9);for(const f of G.foes)if(hurtable(f)&&(f.x-tip)*p.side>-20&&Math.abs(f.z-p.z)<25)harm(G,f,16,-p.side*7,1)}
   if(p.f>=PAW_OUT)G.paw=null}
 const reachIn=G=>{G.paw={side:G.cat.x>G.cam+VIEW/2?1:-1,z:G.cat.z,f:0};say(G,'eyes')};
 function vacStep(G){const v=G.vac,c=G.cat;v.f++;
   if(v.st==='warn'&&v.f>=VAC_WARN){v.st='go';v.f=0;say(G,'vroom')}
-  else if(v.st==='go'||v.st==='help'){v.x+=v.dir*(v.st==='help'?15:8.6);if(v.st==='go'&&near(c,v.x,v.z,66,27)&&c.y<34)wound(G,12,v.x);for(const f of G.foes)if(hurtable(f)&&near(f,v.x,v.z,72,30)&&!v.hit?.includes(f.id)){(v.hit||=[]).push(f.id);harm(G,f,v.st==='help'?30:16,v.dir*8,1)}
+  else if(v.st==='go'||v.st==='help'){v.x+=v.dir*(v.st==='help'?15:8.6);if(v.st==='go'&&near(c,v.x,v.z,66,27)&&c.y<34)wound(G,16,v.x);for(const f of G.foes)if(hurtable(f)&&near(f,v.x,v.z,72,30)&&!v.hit?.includes(f.id)){(v.hit||=[]).push(f.id);harm(G,f,v.st==='help'?30:16,v.dir*8,1)}
     if(v.x<G.cam-130||v.x>G.cam+VIEW+130){v.st=v.st==='help'?'friend':'off';v.hit=null;v.f=0}}
   else if(v.st==='friend'){const i=G.pals.findIndex(p=>p.k==='epicurus'),p=G.pals[i];if(p){v.x+=mid((p.x-p.face*74-v.x)*.1,-6,6);v.z+=(p.z-v.z)*.1;v.dir=p.face}}}
 const sweep=G=>{const v=G.vac,dir=G.cat.x>G.cam+VIEW/2?-1:1;Object.assign(v,{st:'warn',f:0,dir,z:G.cat.z,x:dir>0?G.cam-100:G.cam+VIEW+100,hit:null});say(G,'button')};
@@ -95,26 +95,26 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0},friends=
   if(b.st==='end')return;
   if(!G.love){if(away(b)&&atLatch(G,b)){work(G,b,.62+friends*.05);if(G.love)return;if(b.f%14===0)say(G,'pry',{x:latchOf(b).x,z:latchOf(b).z,y:90})}
     if(G.call?.f===20&&away(b)&&atLatch(G,b,230)){work(G,b,40);if(G.love)return}}
-  if(b.st==='guard'){b.face=-1;if(b.f>=b.wait){b.more=b.work>=CLIP*2?1:0;set('wind');say(G,'warn',{x:b.x,z:b.z,y:240})}else if(b.work>=CLIP&&b.f===20)drop(G)}
+  if(b.st==='guard'){b.face=-1;if(b.f>=b.wait){b.more=Math.floor(b.work/CLIP);set('wind');say(G,'warn',{x:b.x,z:b.z,y:240})}else if(b.work>=CLIP&&b.f===20)drop(G)}
   else if(b.st==='wind'){const len=b.quick?34:52;if(b.f<len*.62){b.tx=mid(c.x+c.vx*8,G.cam+110,b.X+214);b.tz=c.z}b.face=Math.sign(b.tx-b.x)||-1;if(b.f>=len){b.sx=b.x;b.sz=b.z;set('leap');say(G,'spring')}}
-  else if(b.st==='leap'){const k=b.f/FLEW;b.x=b.sx+(b.tx-b.sx)*k;b.z=b.sz+(b.tz-b.sz)*k;b.y=Math.sin(k*Math.PI)*120;if(b.f>=FLEW){b.y=0;say(G,'pounced',{x:b.x,z:b.z,y:0});b.got=near(c,b.tx,b.tz,96,27)&&c.y<48&&wound(G,12,b.x);if(b.more-->0){set('wind');b.quick=1}else{b.quick=0;set('rest');say(G,'missed',{got:b.got?1:0,near:!away(b)})}}}
+  else if(b.st==='leap'){const k=b.f/FLEW;b.x=b.sx+(b.tx-b.sx)*k;b.z=b.sz+(b.tz-b.sz)*k;b.y=Math.sin(k*Math.PI)*120;if(b.f>=FLEW){b.y=0;say(G,'pounced',{x:b.x,z:b.z,y:0});b.got=near(c,b.tx,b.tz,96,27)&&c.y<48&&wound(G,18,b.x);if(b.more-->0){set('wind');b.quick=1}else{b.quick=0;set('rest');say(G,'missed',{got:b.got?1:0,near:!away(b)})}}}
   else if(b.st==='rest'){if(b.f>(b.got?80:125))set('back')}
   else if(b.st==='back'){if(home()){b.wait=44;set('guard')}}
   // The battle of wits
   else if(b.st==='stroll'){b.y=0;if(home()&&b.f>400){set('ask');b.face=-1;say(G,'ask',{q:b.q})}}
   else if(b.st==='ask'){b.on=b.f>70&&c.y<=0?atThought(G,b):-1;/* After a right answer he may still stand there, so that spot has to wait until he moves (or swipes) */if(b.stay>=0){if(b.on===b.stay)b.on=-1;else if(b.f>70)b.stay=-1}b.hold=b.on>=0&&Math.abs(c.vx)<.5&&!MOVES[c.st]?b.hold+1:Math.max(0,b.hold-3);if(b.hold>=HOLD)pick(G,b,b.on)}
   else if(b.st==='told'){if(b.f===130)say(G,'reply',{q:b.q,i:b.at});
-    if(b.at){if(b.f===170)drop(G);if(b.f>=250){b.out.push(b.at);set('ask');b.f=60;say(G,'ask',{q:b.q})}}
+    if(b.at){if(b.f===150||b.f===174||b.f===198)drop(G);if(b.f>=250){b.out.push(b.at);set('ask');b.f=60;say(G,'ask',{q:b.q})}}
     else{if(b.f===250)say(G,'cheer',{q:b.q});if(b.f>=370){b.out=[];b.order=shuffled(G);b.stay=b.spot;if(++b.q<3){set('ask');say(G,'ask',{q:b.q})}else{G.love=2;b.wait=60;set('pull');say(G,'pull')}}}}
   // The door. Everybody pulls, and she holds it shut with one paw
-  else if(b.st==='pull'){b.x+=(b.X+118-b.x)*.1;b.face=1;if(c.x>b.X-320&&c.x<b.X+190)b.open+=.1+friends*.012;if(G.call?.f===20)b.open+=13;b.open=Math.max(0,b.open-.05);if(b.f%170===120)drop(G);if(b.open>=70){b.open=70;G.falls=[];set('shaky');say(G,'shaky')}}
+  else if(b.st==='pull'){b.x+=(b.X+118-b.x)*.1;b.face=1;if(c.x>b.X-320&&c.x<b.X+190)b.open+=.1+friends*.012;if(G.call?.f===20)b.open+=13;b.open=Math.max(0,b.open-.05);if(b.f%110===90)drop(G);if(b.open>=70){b.open=70;G.falls=[];set('shaky');say(G,'shaky')}}
   else if(b.st==='shaky'){if(b.f>90&&beside(G,b)&&!MOVES[c.st])b.calm++;else b.calm=Math.max(0,b.calm-.5);if(b.calm>=CALM){set('open');say(G,'opens')}}
   else if(b.st==='open'&&b.f>110){G.love=LOVE;set('end');giveUp(G)}
   b.z=mid(b.z,2,DEPTH-8)}};
 
-STAGES.finale={length:6600,rushes:[[],[]],pages:[3,4,4],outro:2,boss:IVY,friends:FRIENDS,FALL,PAW_IN,VAC_WARN,CALL,CALL_WAIT,CLIP,HOLD,CALM,FLEW,pawOut,pawReach,latchOf,ropeZ,gapOf,thoughtX,power,named,away,beside,
+STAGES.finale={giant:1,bold:2,length:6600,rushes:[[],[]],pages:[3,4,4],outro:2,boss:IVY,friends:FRIENDS,FALL,PAW_IN,VAC_WARN,CALL,CALL_WAIT,CLIP,HOLD,CALM,FLEW,pawOut,pawReach,latchOf,ropeZ,gapOf,thoughtX,power,named,away,beside,
 bowls:[[2420,90],[3300,40],[4150,96],[5080,50],[5260,84]],
-crates:[[900,96,'milk'],[1700,30,''],[2560,30,''],[3400,100,'milk'],[4260,30,'milk'],[5100,96,'']],
+crates:[[900,96,'milk'],[1700,30,''],[2560,30,''],[3400,100,'milk'],[4260,30,'milk'],[5100,96,''],[840,30,''],[3340,30,'']],
 waves:[
 {x:480,foes:[['ant',1],['ant',1]],more:[[['ant',-1]]],think:0},
 {x:1250,foes:[['ant',1],['spider',1]],more:[[['ant',-1],['ant',1],['spider',1]]],tricks:{fall:190}},
@@ -125,7 +125,7 @@ waves:[
 {x:5600,foes:[],boss:'ivy',think:1,helpers:0}],
 make(G){Object.assign(G,{pals:FRIENDS.filter(o=>o.after<G.wave).map((o,i)=>newPal(o,G.cat.x-60-i*20,'with')),vac:{st:G.wave>4?'friend':'dock',x:3230,z:16,f:0,dir:-1},falls:[],paw:null,call:null,wait:0,calls:0,clock:0,dropped:0,side:1,was:G.wave,later:null})},
 // Friends make every hit count for more
-strike(G,c,m){const more=m.dmg*(power(G)-1);for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id)||f.st==='dizzy')continue;const dx=(f.x-c.x)*c.face,far=m.reach+(FOES[f.k].wide||0);if(dx<(m.both?-far:-18)||dx>far||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90)continue;f.hp=Math.max(1,f.hp-more)}},
+strike(G,c,m){const more=m.dmg*(power(G)-1);for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id)||f.st==='dizzy'||guarded(f,c))continue;const dx=(f.x-c.x)*c.face,far=m.reach+(FOES[f.k].wide||0);if(dx<(m.both?-far:-18)||dx>far||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90)continue;f.hp=Math.max(1,f.hp-more)}},
 step(G){const c=G.cat;if(G.wave!==G.was){G.was=G.wave;joinIn(G,G.wave-1);G.paw=null;G.later=null;if(['warn','off'].includes(G.vac.st))G.vac.st='off'}
   if(c.st==='net'){if(c.f<10)for(const f of G.foes)if(!c.hit.includes(f.id))c.hit.push(f.id);if(c.f===8)callAll(G)}
   if(G.wait>0&&--G.wait===0&&G.pals.length)say(G,'ready');if(!c.vx||G.call);else G.side+=(Math.sign(c.vx)-G.side)*.05;

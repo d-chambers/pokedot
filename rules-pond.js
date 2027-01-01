@@ -114,12 +114,12 @@ function hint(G){const c=G.cat,b=G.boss;if(c.y<=0){if(G.surf.some(s=>!s.done&&Ma
     if(['walk','wind','smug'].includes(b.st)&&!G.foes.some(f=>!out(f)))return{go:{x:b.x>c.x?Math.max(G.cam+120,4640):Math.min(G.cam+VIEW-120,5160),z:DEPTH/2}}}
   if(G.love===2){const near=rafts(G).map(p=>({x:p[0],z:p[1]*deep()})).sort((p,q)=>Math.abs(p.x-c.x)-Math.abs(q.x-c.x));if(b.st==='flood')return{go:near[0]};if(b.st==='fly'||b.st==='dive'){if(b.st==='dive'||b.f>=b.wait+80){const p=near.find(p=>Math.abs(p.x-b.tx)>130);return{go:p}}if(!G.foes.some(f=>!out(f)&&!f.dive))return{go:near[0]}}}}
 
-STAGES.pond={length:5400,pages:[2,3,3],outro:2,boss:GOOSE_RULES,ponds:PONDS,pads:PADS,bridges:BRIDGES,rafts,wet,padAt,PADDEEP,FLAT,LOCK,familyIn,
+STAGES.pond={giant:1,bold:1,length:5400,pages:[2,3,3],outro:2,boss:GOOSE_RULES,ponds:PONDS,pads:PADS,bridges:BRIDGES,rafts,wet,padAt,PADDEEP,FLAT,LOCK,familyIn,
 make(G){G.surf=[];G.rings=[];G.flood=0;G.family=null;G.famT=0;Object.assign(G.cat,{wet:0,fluffy:0,paddling:false});G.chick=G.wave>3?{x:G.cat.x-60,z:G.cat.z,f:99,go:0,face:1}:null},
 step:pondStep,strike:manners,hint,
 resize(G,k){for(const o of[...G.surf,...G.rings,G.family,G.chick])if(o)o.z*=k;for(const o of[G.cat,...G.foes])if(o.pz!==undefined)o.pz*=k;if(G.boss?.tz)G.boss.tz*=k},
 bowls:[[2300,40],[3010,60],[3740,60],[4480,100]],
-crates:[[880,40,'milk'],[2380,96,'milk'],[3080,100,''],[3790,100,'milk'],[4550,30,'milk']],
+crates:[[880,40,'milk'],[2380,96,'milk'],[3080,100,''],[3790,100,'milk'],[4550,30,'milk'],[820,100,''],[1500,28,'mouse'],[1560,100,''],[2300,26,''],[3720,26,'muskrat'],[4480,26,'']],
 waves:[
 {x:480,foes:[['duck',1],['mouse',1]],more:[[['duck',-1],['mouse',1]]]},
 {x:1150,foes:[['muskrat',1],['ant',-1]],more:[[['mouse',-1],['ant',1],['ant',1]]],think:0},

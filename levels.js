@@ -7,25 +7,27 @@ const giveUp=G=>{for(const f of G.foes)if(!out(f)){f.hp=0;f.hat=0;f.y=0;f.vy=0;b
 const inReach=(o,c,m)=>{const dx=(o.x-c.x)*c.face;return dx>=(m.both?-m.reach:-30)&&dx<=m.reach+12&&Math.abs(o.z-c.z)<=m.z+8&&c.y<80};
 
 // ---------- Playdough ----------
-// His shadow cannot be hurt, and its paw comes down where Dot stands. Swipe the flashlight three times and he runs out of places to hide
+// His shadow cannot be hurt, and its paw comes down where Dot stands. That shakes the flashlight out of its hiding place. Swipe the flashlight three times and he runs out of places to hide
 const PAW=58,pawAt=G=>PAW-G.love*6,LAMPS=[190,480,770];
 const PLAYDOUGH={
-make:G=>{const x=G.L.waves[G.wave].x-480;return{k:'playdough',st:'lurk',f:0,x0:x,lamp:{x:x+770,z:70,st:'on',f:0},paw:null,next:150}},
+make:G=>{const x=G.L.waves[G.wave].x-480;return{k:'playdough',st:'lurk',f:0,x0:x,lamp:{x:x+770,z:70,st:'off',f:0},paw:null,next:60}},
 strike(G,c,m){const b=G.boss,l=b.lamp;if(b.st!=='lurk'||l.st!=='on'||!inReach(l,c,m))return;l.st='spin';l.f=0;b.st='shown';b.f=0;b.paw=null;G.love++;G.stop=6;say(G,'lamp',{x:l.x,z:l.z,y:40,n:G.love})},
 step(G){if(G.over)return;const b=G.boss,l=b.lamp,c=G.cat;b.f++;l.f++;
   if(b.st==='shown'){if(b.f<100)return;
     if(G.love>=LOVE){b.st='end';giveUp(G);return}
-    // The flashlight turns up again, as far from Dot as it can
-    l.x=b.x0+LAMPS.reduce((a,p)=>Math.abs(b.x0+p-c.x)>Math.abs(b.x0+a-c.x)?p:a);l.z=28+G.rand()*74;l.st='on';b.st='lurk';b.f=0;b.next=90;rush(G,G.L.rushes[G.love-1]);return}
+l.st='off';b.st='lurk';b.f=0;b.next=60;rush(G,G.L.rushes[G.love-1]);return}
   if(b.st!=='lurk')return;
   const p=b.paw;if(!p){if(--b.next<=0){b.paw={x:c.x,z:c.z,f:0};say(G,'paw')}return}
-  if(++p.f===pawAt(G)){p.down=1;say(G,'slam',{x:p.x,z:p.z,y:0});if(Math.abs(c.x-p.x)<74&&Math.abs(c.z-p.z)<30&&c.y<50)wound(G,14,p.x);
+  if(++p.f===pawAt(G)){p.down=1;say(G,'slam',{x:p.x,z:p.z,y:0});
+    // The flashlight turns up, as far from Dot as it can
+    if(l.st==='off'){l.x=b.x0+LAMPS.reduce((a,q)=>Math.abs(b.x0+q-c.x)>Math.abs(b.x0+a-c.x)?q:a);l.z=28+G.rand()*74;l.st='on';l.f=0;say(G,'glow',{x:l.x,z:l.z,y:40})}
+    if(Math.abs(c.x-p.x)<74&&Math.abs(c.z-p.z)<30&&c.y<50)wound(G,14,p.x);
     for(const f of G.foes)if(!under(f)&&!['caught','dizzy','fall','flee'].includes(f.st)&&Math.abs(f.x-p.x)<74&&Math.abs(f.z-p.z)<30)harm(G,f,10,Math.sign(f.x-p.x||1)*5,1)}
   if(p.f>pawAt(G)+26){b.paw=null;b.next=125-G.love*22+G.rand()*50}}};
 
 STAGES.crawl={length:5400,pages:[2,4,4],outro:2,boss:PLAYDOUGH,
 bowls:[[2330,40],[3700,90],[4480,50]],
-crates:[[900,30,'milk'],[1560,96,''],[2960,34,'milk'],[4430,100,'milk'],[4540,24,'']],
+crates:[[900,30,'milk'],[1560,96,''],[2960,34,'milk'],[4430,100,'milk'],[4540,24,''],[820,100,''],[2250,26,'mouse'],[2290,104,''],[3680,26,'rat'],[3760,104,'']],
 steam:[[1130,40,0],[1960,90,120],[2700,46,60],[3300,84,0],[3480,30,150],[4140,60,90]],
 waves:[
 {x:480,foes:[['mouse',1],['ant',1]]},
@@ -60,7 +62,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat;b.f++;if(b.shake>0)b.shake--;con
 
 STAGES.shop={length:5400,pages:[2,3,4],outro:2,boss:CARPENTER_RULES,
 bowls:[[2280,84],[3760,40],[4500,90]],
-crates:[[860,96,'milk'],[1500,30,'hammer'],[2350,30,'milk'],[3000,96,'saw'],[3700,100,'milk'],[4440,34,'wrench'],[4560,40,'milk']],
+crates:[[860,96,'milk'],[1500,30,'hammer'],[2350,30,'milk'],[3000,96,'saw'],[3700,100,'milk'],[4440,34,'wrench'],[4560,40,'milk'],[900,24,''],[1560,100,''],[2290,104,'hamster'],[2960,26,''],[3060,30,'mouse'],[3780,26,'']],
 glue:[[1260,70,74],[2080,40,80],[2720,92,84],[3440,60,92],[4020,36,70],[4250,96,70]],
 waves:[
 {x:480,foes:[['ant',1],['mouse',1]]},
@@ -111,7 +113,7 @@ doors:[{x:1700,z:70,floor:1,to:2560,on:1},
 {x:8860,to:17500,n:'WINNERS'},{x:9180,to:10020,on:1,n:'NOT THE GYM'},{x:17500,to:8860}],
 naps:[[15240,56,'hamster'],[15760,84,'guinea']],
 bowls:[[3420,90],[5960,36],[8560,90],[13250,70],[10220,100],[11500,30]],
-crates:[[1180,100,'milk'],[3000,30,''],[5300,100,'milk'],[7900,34,'milk'],[13760,40,'milk'],[17240,60,'milk'],[17780,90,'']],
+crates:[[1180,100,'milk'],[3000,30,''],[5300,100,'milk'],[7900,34,'milk'],[13760,40,'milk'],[17240,60,'milk'],[17780,90,''],[1240,26,''],[3350,26,'mouse'],[5900,100,''],[8000,100,''],[8700,24,'gerbil'],[13300,30,''],[15250,96,'']],
 waves:[
 {x:760,foes:[['mouse',1],['ant',1]],more:[[['gerbil',1]]]},
 {x:3000,foes:[['gerbil',1],['mouse',-1]],more:[[['ant',1],['ant',-1]]],think:0},

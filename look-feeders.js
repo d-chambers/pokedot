@@ -141,7 +141,7 @@ items(G,t,add){
     if(b.st==='stuck'){const s=G.cat.x<b.x?-1:1,m=x+s*(82+wave(t,7,6)),h=y-84*k;if(m>20&&m<VIEW-20)poly(cx,[[m,h-17],[m,h+17],[m-s*25,h]],'#ffc933',INK,4)}
     if(b.st==='stuck'&&G.love>1)dizzyStars(cx,x,top+4,40,t)})},
 over(c,G,t){for(const b of G.bowls)if(b.bird&&!b.gone){const[x,y]=at(b.x,b.z);at0(c,x+46,y,0,1.1,c=>bird(c,'chick',t,-1))}},
-hear:{toss:()=>beep(320,760,.16,'triangle',.05),bat:e=>{burst(e,8,'#ffe07a',{star:1});pop(e,'RETURN!','#ffc933');mooded(G,'duck',40);beep(520,1500,.14,'square',.06)},
+hear:{toss:()=>beep(320,760,.16,'triangle',.05),firstnut:()=>{HEAR.toss();tell('Here comes a big nut. Swipe it back!',260)},bat:e=>{burst(e,8,'#ffe07a',{star:1});pop(e,'RETURN!','#ffc933');mooded(G,'duck',40);beep(520,1500,.14,'square',.06)},
  clonk:e=>{burst(e,7,'#c98a3e');if(e.mine)pop(e,'BONK!','#ff7043',1);beep(e.mine?900:620,240,.1,'square',.06);mooded(G,'duck',30)},tick:()=>beep(1400,900,.03,'square',.015),
  munch:()=>beep(260+Math.random()*90,150,.05,'square',.022),drop:e=>{burst(e,12,'#f1d264');pop(e,'Pfffft!','#f1d264');beep(520,140,.22,'sawtooth',.04)},
  stolen:()=>{tell('It got away with the seeds! It’s coming back for more.',200);[500,420,330].forEach((f,i)=>beep(f,f*.9,.1,'triangle',.06,i*.09))},

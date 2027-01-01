@@ -121,7 +121,7 @@ function soupStep(G){const s=G.soup,c=G.cat;if(!s)return;s.f++;s.x-=WAVE;if(!s.h
 const PIN=(n,side)=>Array.from({length:n},()=>['cook_pin',side]);
 STAGES.pantry={length:5400,pages:[2,3,2],outro:2,boss:CHEF_RULES,EDGE_X,TOP_Y,FOOD,ROUNDS,TIP,CHOP,
 bowls:[[2330,84],[3800,92],[4480,46],[4560,100]],
-crates:[[900,30,'milk'],[1580,100,''],[2950,100,''],[3640,34,'milk'],[4440,104,'']],
+crates:[[900,30,'milk'],[1580,100,''],[2950,100,''],[3640,34,'milk'],[4440,104,''],[840,100,'mouse'],[2240,26,''],[3000,26,'gerbil'],[3700,104,'']],
 waves:[
 {x:480,foes:PIN(3,1)},
 {x:1150,foes:[['cook_roll',1]],more:[PIN(3,1),[['sugar_ant',-1],['sugar_ant',1]]],think:0},

@@ -54,7 +54,7 @@ back(c,G,t){const b=G.boss;if(!b)return;const y=FLOOR-4,shown=b.st!=='lurk',k=sh
 items(G,t,add){for(const s of G.steam){const k=steamAt(G,s),[x,y]=at(s.x,s.z);if(x<-80||x>VIEW+80)continue;
     add(s.z-.2,()=>{el(cx,x,y,40,12,k?'#e0435e55':'#2b1d3333',null);if(k===1&&!still.matches)for(let i=0;i<3;i++)el(cx,x+wave(t+i,9,7),y-150+((t*90+i*30)%60),7,7,'#ffffff77',null);if(k===2)for(let i=0;i<9;i++)el(cx,x+wave(t*1.3+i*2,11,9),y-6-i*21,22+i%3*7,18,'#fffffff0',i%2?null:'#cfd8e6',3)})}
   const b=G.boss;if(!b)return;const l=b.lamp,p=b.paw;
-  if(b.st==='lurk'||b.f<100||b.st==='end'){const spin=l.st==='spin'&&b.st!=='end',[x,y]=at(l.x,l.z);if(b.st!=='shown'||b.f<96)add(l.z,()=>{el(cx,x,y,40,9,'#2b1d3340',null);flashlight(cx,x,y,x>VIEW/2?-1:1,spin&&!still.matches?l.f*.5*Math.max(0,1-l.f/60):0);if(b.st==='lurk'&&!G.over){const m=y-66+wave(t,4,5);poly(cx,[[x-13,m],[x+13,m],[x,m+17]],'#ffc933',INK,3.5)}});
+  if(b.st==='lurk'||b.f<100||b.st==='end'){const spin=l.st==='spin'&&b.st!=='end',[x,y]=at(l.x,l.z);if(l.st!=='off'&&(b.st!=='shown'||b.f<96))add(l.z,()=>{el(cx,x,y,40,9,'#2b1d3340',null);flashlight(cx,x,y,x>VIEW/2?-1:1,spin&&!still.matches?l.f*.5*Math.max(0,1-l.f/60):0);if(b.st==='lurk'&&!G.over){const m=y-66+wave(t,4,5);poly(cx,[[x-13,m],[x+13,m],[x,m+17]],'#ffc933',INK,3.5)}});
     // Who has been hiding behind it all along
     if(b.st!=='lurk'){const run=b.st==='shown'&&G.love<LOVE,far=run?Math.max(0,b.f-34)*7:0,side=x>VIEW/2?1:-1;if(x+side*(60+far)<VIEW+60&&x+side*(60+far)>-60)add(l.z+.1,()=>{const X=x+side*(60+far);el(cx,X,y,20,5,'#2b1d3340',null);cx.save();cx.translate(X,y);cx.scale((run&&b.f>34?side:-side)*1.15,1.15);tinyMouse(cx,run&&b.f>34?'walk':run?'hurt':'idle',t);cx.restore()})}}
   if(p){const[x,y]=at(p.x,p.z),q=Math.min(1,p.f/pawAt(G));add(p.down?p.z+.3:-1,()=>{el(cx,x,y,74,26,p.down?'#1d1218aa':'#e0435e55',p.down?null:'#e0435e',3);if(!p.down)el(cx,x,y,74*q,26*q,'#1d121888',null)});
@@ -74,6 +74,7 @@ talks:[
  {who:'Playdough',v:'playdough',s:'I’m Playdough. I hide in the shadows, so nobody sees how small I am.',art:(c,t)=>{pageAt(c,-90,94,.9,c=>bigShadow(c,t,false,'#8d83a8'));pageAt(c,110,96,2,c=>tinyMouse(c,'idle',t))}},
  {s:'He read his name off a can! He’d love school. Come out of the shadows, Playdough!',art:(c,t)=>{pageAt(c,-140,92,1.1,doughCan);pageAt(c,-20,94,2,c=>tinyMouse(c,'walk',t));pageDot(c,t,140,94,.8,{happy:1,aF:[-.4,36]},-1)}}]],
 hear:{lamp:e=>{burst(e,16,'#ffe07a',{star:1});shakeT=10;pop(e,['','EEK!','NOT AGAIN!','OH NO!'][e.n],'#ffe07a',1);e.n===1?squeal():bossSay(e.n===2?'eek2':'eek3');[900,700,500].forEach((f,i)=>beep(f,f*.6,.12,'square',.05,i*.08));tell(['','A mouse?! It ran off with the light. Find it again!','He’s running out of places to hide. Once more!',''][e.n],320)},
+ glow:e=>{burst(e,10,'#ffe07a',{star:1});beep(700,1400,.18,'sine',.05);if(msgT<120)tell('There is the flashlight! Swipe it!',200)},
  paw:()=>{tell('The shadow is reaching for you. Move!',110);beep(95,60,.5,'sawtooth',.06)}}};
 
 // ---------- Grandpa's Shop ----------

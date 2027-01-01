@@ -120,12 +120,12 @@ function throne(G,b,c,dx,dz){b.face=Math.sign(dx)||-1;
 
 // ---------- The level ----------
 // rooms: the front garden, the greenhouse, the playroom, and the throne room behind it. traps: [x, z, 1 if it grows back]. poppy: she runs through this fight. looks: how often she stops to look for Dot
-STAGES.garden={length:10700,pages:[2,3,3],outro:2,boss:PRINCE_RULES,
+STAGES.garden={giant:1,bold:1,length:10700,pages:[2,3,3],outro:2,boss:PRINCE_RULES,
 rooms:[[0,2500],[3000,5300],[5800,8200],[8700,10700]],
 doors:[{x:2180,to:3130,on:1,n:'GREENHOUSE'},{x:5040,to:5930,on:1,n:'CAT FLAP'},{x:7960,to:8830,on:1,n:'KEEP OUT'}],
 traps:[[770,60],[1240,62],[3540,30],[3890,62],[4330,60],[4690,28],[7470,34],[9390,40,1],[9640,20,1]],
 bowls:[[2010,92],[4880,100],[6050,98],[7760,70],[9060,96],[9110,44]],
-crates:[[940,104,'milk'],[1690,28,''],[3330,104,'milk'],[4120,30,'milk'],[6110,34,''],[6900,100,'milk'],[9230,30,'milk']],
+crates:[[940,104,'milk'],[1690,28,''],[3330,104,'milk'],[4120,30,'milk'],[6110,34,''],[6900,100,'milk'],[9230,30,'milk'],[1000,26,'mouse'],[1750,104,''],[4060,104,''],[4200,104,'gerbil'],[6960,28,''],[7000,70,'mouse']],
 waves:[
 {x:560,foes:[['ant',1],['ant',1],['ant',1],['mouse',1]]},
 {x:1400,foes:[['mouse',1],['spider',1]],more:[[['gerbil',1],['ant',-1]]],poppy:90},

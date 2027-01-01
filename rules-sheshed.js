@@ -95,10 +95,10 @@ function bossHint(G){const b=G.boss,c=G.cat,s=b.sh;const q=b.quills.find(q=>q.f<
   if(G.love===2){const y=G.yarns.filter(y=>!y.y).sort((a,d)=>Math.abs(a.x-c.x)-Math.abs(d.x-c.x))[0],to=-b.dir;if(b.st==='glide'&&(b.x-c.x)*to<170&&(b.x-c.x)*to>-40&&Math.abs(b.z-c.z)<40*deep()&&!(y&&y.vx))return{avoid:{x:b.x,z:b.z}};if(y&&!y.vx&&(b.st==='line'||b.st==='glide')){if(b.st==='glide')return{hit:y};return{go:{x:y.x-to*62,z:y.z}}}}
   return{}}
 
-STAGES.sheshed={length:7700,pages:[3,4,3],outro:2,boss:LUNA,
+STAGES.sheshed={bold:1,length:7700,pages:[3,4,3],outro:2,boss:LUNA,
 rooms:[[0,2900],[3200,7700]],doors:[{x:2570,z:70,floor:1,to:3360,on:1}],
 bowls:[[1680,40],[4300,96],[5230,40],[6480,100]],
-crates:[[980,30,''],[1640,100,'milk'],[2330,34,'milk'],[4260,34,''],[5180,100,'milk'],[6150,36,'milk']],
+crates:[[980,30,''],[1640,100,'milk'],[2330,34,'milk'],[4260,34,''],[5180,100,'milk'],[6150,36,'milk'],[1700,24,''],[2280,100,'mouse'],[4420,100,'gerbil'],[5240,100,''],[6200,100,'']],
 yarns:[[640,74],[1180,60],[1420,92],[1930,50],[2170,88],[4930,84],[5800,76]],
 lamps:[[3690,44],[4060,86],[4560,52],[4960,40],[5420,80],[5790,40],[6520,44],[6800,44],[7080,44]],
 baskets:[3560,4180,4700,5560,6060],

@@ -179,8 +179,10 @@ function armsOf(p){const k=v=>Math.max(0,Math.min(1,v)),[a,l]=p.aF,[b,m]=p.aB,wi
   return{sF,sB,up:p.net===undefined&&Math.sin(a)<-.55,front:[sF+Math.cos(a)*l,-72+Math.sin(a)*l],back:[sB+Math.cos(b)*m,-72+Math.sin(b)*m]}}
 // Where a paw is, counted from his feet, for whatever he holds in it
 const dotPaw=(p,which='front')=>{const[x,y]=armsOf(p)[which],q=Math.abs(p.lean)>.6?0:p.lean,Y=y+36;return[x*Math.cos(q)-Y*Math.sin(q),-36+x*Math.sin(q)+Y*Math.cos(q)-(p.bob||0)]};
+// What Dot wears in a fight: see KIT in fight.js
+let worn={};
 function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',big=Math.abs(p.lean)>.6,limb=(x0,y0,x1,y1,w,bend)=>{const mx=(x0+x1)/2+(y1-y0)*bend,my=(y0+y1)/2-(x1-x0)*bend;rope(c,`M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}`,fur,w)};
-  const leg=(x,a,up=0)=>{const fx=x+Math.sin(a)*32,fy=-31+Math.cos(a)*27-up;limb(x,-33,fx,fy,12,(a>0?-.18:.12)-Math.min(.5,up*.03));el(c,fx+4,fy,10,6,dot)};
+  const leg=(x,a,up=0)=>{const fx=x+Math.sin(a)*32,fy=-31+Math.cos(a)*27-up;limb(x,-33,fx,fy,12,(a>0?-.18:.12)-Math.min(.5,up*.03));if(worn.boots){const red=worn.boots>1?'#ffc933':'#e0435e';for(let i=0;i<2;i++)curve(c,`M${fx-3} ${fy+5-i*3}h14`,null,INK,2.6);rr(c,fx-6,fy-13,13,12,4,red,INK,2.6);el(c,fx+5,fy-2,12,6.5,red,INK,2.6)}else el(c,fx+4,fy,10,6,dot)};
   c.save();
   // The wind of a pounce or a slide lies flat, whichever way he leans
   if(p.arc===4){c.save();c.globalAlpha*=p.fade??1;for(const[x,y]of p.lean<0?[[-52,-62],[-66,-42],[-56,-22]]:[[-62,-84],[-74,-60],[-60,-36]])curve(c,`M${x} ${y}h-32`,null,'#fffffff0',5);c.restore()}
@@ -189,17 +191,18 @@ function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',big=Math.abs(p.lean)
   const small=big?0:p.lean;c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
   // A long-haired tail: thick, with a shaggy end
   c.save();c.translate(-14,-34);c.rotate(p.tw||0);const ty=-44+p.tail;tufts(c,[[-31,ty+13,-11,-9],[-34,ty+27,-13,-3],[-24,ty+3,-3,-14],[-20,-8,-9,8]],fur);rope(c,`M0 0C-32 14 -42 -18 -32 ${ty}`,fur,17);curve(c,`M-41 ${ty+2}Q-41 ${ty-9} -28 ${ty-19}Q-22 ${ty-8} -23 ${ty+2}`,fur);el(c,-32,ty+3,7.5,8,fur,null);c.restore();
-  const A=armsOf(p),hold=(x,[px,py])=>{limb(x,-72,px,py,10,-.22*Math.max(-1,Math.min(1,(px-x+6)/16)));el(c,px,py,8,7.5,dot)};
+  const A=armsOf(p),hold=(x,[px,py])=>{limb(x,-72,px,py,10,-.22*Math.max(-1,Math.min(1,(px-x+6)/16)));el(c,px,py,8,7.5,dot);if(worn.wraps){const col=worn.wraps>1?'#e0435e':'#7fb2e5';el(c,px,py,9.5,9,col,INK,2.6);curve(c,`M${px-7} ${py-3}l13 5M${px-6} ${py+3}l11 3`,null,'#fff8ea',2.2)}};
   hold(A.sB,A.back);
+  if(worn.lunch){rr(c,-37,-72,20,18,4,worn.lunch>1?'#ffc933':'#8fd14f',INK,3);curve(c,'M-32-72q5-8 10 0M-37-64h20',null,INK,2.6)}
   // Shaggy fur down his back
   tufts(c,[[-20,-58,-9,8],[-22,-42,-9,8]],fur);
   curve(c,'M-13-88C-28-66-30-34-14-26Q0-19 16-26C30-36 26-68 14-88Z',fur);poly(c,[[1,-86],[20,-82],[23,-66],[17,-69],[14,-54],[8,-62],[2,-58]],dot,INK,2.4);
   c.restore();leg(9,p.lF,p.uF);c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
-  if(A.up)hold(A.sF,A.front);c.save();c.translate(8,-92);c.rotate((big?-p.lean*.75:0)+(p.head||0));c.translate(-8,92);catHead(c,9,-106,{hurt:p.hurt,happy:p.happy,shut:p.shut},p.tail);c.restore();
-  if(p.net!==undefined){const[px,py]=A.front;c.save();c.translate(px,py);c.rotate(p.net);
+  if(A.up)hold(A.sF,A.front);c.save();c.translate(8,-92);c.rotate((big?-p.lean*.75:0)+(p.head||0));c.translate(-8,92);catHead(c,9,-106,{hurt:p.hurt,happy:p.happy,shut:p.shut},p.tail);if(worn.collar){rr(c,-11,-90,36,12,6,worn.collar>1?'#ffc933':'#7fb2e5',INK,3);for(const x of[-3,7,17])el(c,x,-84,2.6,2.6,worn.collar>1?'#e0435e':'#ffc933',null)}c.restore();
+  if(p.net!==undefined){const[px,py]=A.front;c.save();c.translate(px,py);c.rotate(p.net);if(worn.net)c.scale(1+worn.net*.16,1+worn.net*.16);
     // Like a real butterfly net: the hoop lies in line with the pole and opens towards the swing, so it comes down over a mouse. The bag trails behind
     curve(c,'M55-3C50-34 66-54 84-52C102-50 112-26 107-3Q81-14 55-3Z','#ffffff66',INK,2);for(const q of['M60-8L93-49','M76-10L105-36','M59-32L78-10','M68-48L97-9','M88-51L107-20'])curve(c,q,null,'#ffffffcc',1.6);
-    curve(c,'M-22 0H56',null,INK,9);curve(c,'M-22 0H56',null,'#c98d4c',5);el(c,81,0,26,8,null,INK,8);el(c,81,0,26,8,null,'#ffc933',4);c.restore()}
+    curve(c,'M-22 0H56',null,INK,9);curve(c,'M-22 0H56',null,'#c98d4c',5);el(c,81,0,26,8,null,INK,8);el(c,81,0,26,8,null,worn.net>1?'#e0435e':'#ffc933',4);c.restore()}
   if(!A.up)hold(A.sF,A.front);c.restore();
   if(p.arc){c.globalAlpha*=p.fade??1;const s=(d)=>{curve(c,d,null,'#ffffffe6',7);curve(c,d,null,'#ffe07a',3)};
     if(p.arc===1){s('M52-104Q92-78 66-46');s('M42-98Q76-76 55-52')}if(p.arc===2){s('M34-20Q110-50 62-132');s('M30-34Q88-60 50-120')}if(p.arc===3){s('M30-86Q92-62 62-14');s('M26-74Q74-56 52-20')}if(p.arc===5){c.scale(1/Math.max(.5,p.turn??1),1);el(c,0,-48,84,24,null,'#ffffffe6',7);el(c,0,-48,84,24,null,'#ffe07a',3)}}

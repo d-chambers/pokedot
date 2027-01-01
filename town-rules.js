@@ -25,7 +25,10 @@ caps:{r:16,cost:4,up:1,max:5,junk:1,wall:58,hp:5},spring:{r:44,cost:8,up:5,max:3
 hive:{r:26,cost:12,up:8,max:2,hp:5,reach:135,rest:2.2,hit:1},cellar:{r:34,cost:16,max:1},bell:{r:26,cost:22,max:1},market:{r:40,cost:20,max:1},
 // Only in peace: nothing but nice
 fountain:{r:38,cost:20,max:1},bloom:{r:24,cost:5,up:3,max:4,flat:1},
-heap:{r:34},school:{r:50},gym:{r:38,reach:120},shop:{r:42},tower:{r:24,reach:270,rest:1.5,hit:1.5},perch:{r:20,reach:160},kitchen:{r:40,reach:95},pond:{r:52,reach:145},den:{r:36},goose:{r:20},hen:{r:42,fixed:1},nest:{r:44,fixed:1}};
+heap:{r:34},gear:{r:38},school:{r:50},gym:{r:38,reach:120},shop:{r:42},tower:{r:24,reach:270,rest:1.5,hit:1.5},perch:{r:20,reach:160},kitchen:{r:40,reach:95},pond:{r:52,reach:145},den:{r:36},goose:{r:20},hen:{r:42,fixed:1},nest:{r:44,fixed:1}};
+// What Dot can buy for himself in the Gear Shop, and for how much scrap: the first one, and the better one. What it does in a fight is in KIT, in fight.js.
+// Every tool from Grandpa's Shop takes one scrap off every price
+const GEARS={collar:[12,22],lunch:[10,20],wraps:[14,24],boots:[10,18],net:[12,22]};
 // What each finished level brings, and where it lands
 const BRINGS={coop:[['hen',62,330],['nest',62,96],['heap',372,212],['house',498,150]],crawl:[['school',236,86],['house',498,318]],shop:[['shop',226,344]],royal:[['gym',130,214]],ted:[['spring',716,210],['caps',800,330]],feeders:[['tower',624,96],['hose',668,356]],sheshed:[['perch',400,48],['horn',760,96]],pantry:[['kitchen',290,232]],basement:[['pond',612,232]],park:[['den',392,352]],pond:[['goose',560,250]],garden:[]};
 const LEVELS=Object.keys(BRINGS);
@@ -47,7 +50,7 @@ const NIGHTS=[
 [[1,'ant',11],[2,'ant',11],[6,'silver',9],[8,'spider',4],[11,'snake',1],[14,'ant',11],[16,'centi',3],[19,'silver',9],[21,'big',2],[24,'ant',11],[27,'spider',4],[29,'silver',9],[31,'big',2],[33,'ant',11],[36,'centi',3],[37,'ant',11]]];
 // ---------- Setting up, from the saved game ----------
 // Where the rodents go by day
-const JOBS=['heap','school','gym','shop','kitchen','den','pond','garden','tower','statue','hive','bell','market','fountain','bloom'];
+const JOBS=['heap','gear','school','gym','shop','kitchen','den','pond','garden','tower','statue','hive','bell','market','fountain','bloom'];
 // The market sells this much food for so much scrap
 const SELL=[2,5];
 // In peace: wishes a day, and the scrap that one brings
@@ -58,7 +61,7 @@ const add=(S,k,x,y)=>{const t={id:S.ids++,k,x,y,hp:T[k].hp||9,wait:0,on:0,song:0
 const asleep=S=>{const n={};for(const k of S.rodents)n[k]=(n[k]||0)+1;for(const p of S.folk)if(p.h>=0)n[p.k]--;const a=Object.entries(n).filter(e=>e[1]>0),i=a.length>3?(S.turn||0)%a.length:0;return[...a.slice(i),...a.slice(0,i)]};
 const named=S=>{const used=new Set([...S.folk.map(p=>p.n),...S.gone.map(g=>g.n)]);for(let i=0;i<9999;i++)if(!used.has(i))return i};
 const nameOf=n=>WHO[n%WHO.length][0]+(n<WHO.length?'':' '+['','the Second','the Third','the Fourth'][Math.floor(n/WHO.length)]),habitOf=n=>WHO[n%WHO.length][1];
-function make(save,rand=Math.random){const w=save.town,S={rand,ids:1,ver:0,t:0,phase:'day',done:save.done.filter(k=>BRINGS[k]),party:save.done.includes('finale'),rodents:[...save.rodents],things:[],folk:[],gone:[],nights:w?.nights||0,food:w?.food??6,scrap:w?.scrap??8,books:w?.books||0,stolen:w?.stolen||0,best:w?.best||0,safe:w?.safe||0,seen:[...w?.seen||[]],told:[...w?.told||[]],foes:[],balls:[],ev:[],news:[],coins:0,wood:true,granted:w?.granted||0,g:save.g||0,tries:w?.tries||0};
+function make(save,rand=Math.random){const w=save.town,S={rand,ids:1,ver:0,t:0,phase:'day',done:save.done.filter(k=>BRINGS[k]),party:save.done.includes('finale'),rodents:[...save.rodents],things:[],folk:[],gone:[],nights:w?.nights||0,food:w?.food??6,scrap:w?.scrap??8,books:w?.books||0,stolen:w?.stolen||0,best:w?.best||0,safe:w?.safe||0,seen:[...w?.seen||[]],told:[...w?.told||[]],foes:[],balls:[],ev:[],news:[],coins:0,wood:true,granted:w?.granted||0,g:save.g||0,tries:w?.tries||0,gear:{...w?.gear},paid:{...w?.paid},tools:Math.min(3,save.tools?.length||0),brought:0,shop:0};
   if(w){const ids=[];for(const[k0,x,y]of w.things){// An older town had lamps, and flowers where the gardens are now
       const k=k0==='flowers'?'garden':k0,spare=k0==='lamp'||k0==='flowers'&&all(S,'garden').length>=T.garden.max;if(spare)S.scrap+=k0==='lamp'?4:2;ids.push(T[k]&&!spare?add(S,k,x,y).id:-1)}
     // Before there was peace, the third number meant something else
@@ -71,10 +74,14 @@ function make(save,rand=Math.random){const w=save.town,S={rand,ids:1,ver:0,t:0,p
   // The list of who was caught is the truth: nobody can live here who is not on it
   const left=[...S.rodents];S.folk=S.folk.filter(p=>{const i=left.indexOf(p.k);if(i<0||!S.things.some(t=>t.id===p.h))return false;left.splice(i,1);return true});
   for(const id of LEVELS)if(have(S,id)&&!S.seen.includes(id)){S.seen.push(id);S.news.push(id);if(id!=='coop'){S.food+=3;S.scrap+=id==='ted'?20:10}if(id==='crawl')S.books=3;else if(S.books||have(S,'crawl'))S.books++;for(const[k,x,y]of BRINGS[id]){const t=add(S,k,x,y);if(T[k].fixed)continue;[t.x,t.y]=free(S,t,x,y)||[x,y]}}
+  // The Gear Shop opens together with the workshop, also in a town that is older than the Gear Shop
+  if(have(S,'shop')&&!one(S,'gear')){const t=add(S,'gear',330,60);[t.x,t.y]=free(S,t,330,60)||[330,60];S.shop=1}
+  // The scrap that Dot found in the levels. Each piece arrives once
+  for(const[id,got]of Object.entries(save.loot||{})){const n=got.reduce((a,w)=>a+(typeof w==='number'?3:1),0),more=n-(S.paid[id]||0);if(more>0){S.paid[id]=n;S.scrap+=more;S.brought+=more}}
   fill(S);S.ev=[];S.plan=plan(S);for(const p of S.folk)stand(S,p);return S}
 const pal=(k,n,h)=>({k,n,h,x:0,y:0,st:'stand',wait:0,dir:1,glad:0});
 // What goes into the save. Houses are remembered by their place in the list of things. A night that is not over counts for nothing yet, except who was lost
-function pack(S){const q=S.phase==='night'?S.start:{},things=S.things.slice(0,q.n??S.things.length);return{nights:S.nights,food:q.food??S.food,scrap:q.scrap??S.scrap,books:q.books??S.books,stolen:q.stolen??S.stolen,best:S.best,safe:S.safe,granted:S.granted,tries:S.tries,seen:S.seen,told:S.told,things:things.map(t=>[t.k,Math.round(t.x),Math.round(t.y)]),folk:S.folk.map(p=>[p.k,p.n,p.glad,S.things.findIndex(t=>t.id===p.h)]),gone:S.gone.map(g=>[g.k,g.n])}}
+function pack(S){const q=S.phase==='night'?S.start:{},things=S.things.slice(0,q.n??S.things.length);return{nights:S.nights,food:q.food??S.food,scrap:q.scrap??S.scrap,books:q.books??S.books,stolen:q.stolen??S.stolen,best:S.best,safe:S.safe,granted:S.granted,tries:S.tries,gear:S.gear,paid:S.paid,seen:S.seen,told:S.told,things:things.map(t=>[t.k,Math.round(t.x),Math.round(t.y)]),folk:S.folk.map(p=>[p.k,p.n,p.glad,S.things.findIndex(t=>t.id===p.h)]),gone:S.gone.map(g=>[g.k,g.n])}}
 // ---------- The day ----------
 const spanOf=t=>T[t.k].wall?{x0:t.x-14,x1:t.x+14,y0:t.y-T.caps.wall,y1:t.y+T.caps.wall}:{x0:t.x-T[t.k].r,x1:t.x+T[t.k].r,y0:t.y-T[t.k].r*.82,y1:t.y+T[t.k].r*.82};
 const overlap=(a,b)=>a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1;
@@ -82,6 +89,9 @@ function fits(S,t,x,y){const q=spanOf({...t,x,y});return q.x0>=8&&q.x1<=L-50&&q.
 // The nearest place where it fits, so that "it doesn't fit there" is never said
 function free(S,t,x,y,max=420){for(let r=0;r<=max;r+=9)for(let a=0;a<(r?20:1);a++){const u=x+Math.cos(a*Math.PI/10)*r,v=y+Math.sin(a*Math.PI/10)*r;if(fits(S,t,u,v))return[u,v]}return null}
 const price=(S,k)=>T[k].cost+(T[k].up||0)*Math.max(0,all(S,k).length-(k==='house'?2:0));
+// ---------- The Gear Shop ----------
+const gearCost=(S,k)=>{const at=S.gear[k]||0;return at<GEARS[k].length?GEARS[k][at]-S.tools:0},canGear=(S,k)=>S.phase==='day'&&!!one(S,'gear')&&gearCost(S,k)>0&&S.scrap>=gearCost(S,k);
+function buyGear(S,k){if(!canGear(S,k))return false;S.scrap-=gearCost(S,k);S.gear[k]=(S.gear[k]||0)+1;return true}
 // At night there is only time for defenses
 const shelf=S=>(peace(S)?['house','garden','fountain','bloom','hive','cellar','bell','market','statue']:['sling','spring','caps','hose','horn','house','garden','hive','cellar','bell','market','statue']).filter(k=>have(S,SHOWN[k])&&(S.phase==='day'||T[k].junk));
 // In peace there is room for more houses, so that nobody has to sleep in the nest boxes
@@ -213,11 +223,12 @@ function step(S,dt){S.t+=dt;if(S.phase!=='night'){dayStep(S,dt);return}S.nt+=dt;
 const TOUGH=[0,.13];
 // ---------- Morning ----------
 // Food grows in the gardens. Every rodent who has something to eat finds scrap, and books give them ideas where to look
-const fed=S=>Math.min(S.food,S.folk.length),income=S=>2+all(S,'garden').length*(peace(S)?4:2)+all(S,'hive').length+(one(S,'perch')?1:0),finds=S=>3+Math.ceil(fed(S)*.6)+Math.ceil(S.books/3);
+const fed=S=>Math.min(S.food,S.folk.length),income=S=>2+all(S,'garden').length*(peace(S)?4:2)+all(S,'hive').length+(one(S,'perch')?1:0),// Whoever sleeps in the nest boxes helps too, a little
+helpers=S=>Math.min(5,Math.floor((S.rodents.length-S.folk.length)/4)),finds=S=>3+Math.ceil(fed(S)*.6)+Math.ceil(S.books/3)+helpers(S);
 function dawn(S){const s=S.score;S.phase='day';S.balls=[];S.tries++;s.practice=S.practice;s.total=S.total;s.grown=0;s.found=0;s.sold=0;s.eaten=0;s.quiet=S.quiet;
   if(S.practice&&!S.quiet){S.food=Math.max(S.food,S.start.food);S.books=Math.max(S.books,S.start.books)}
   else{s.grown=income(S);S.food+=s.grown;s.found=finds(S);S.scrap+=s.found;if(S.quiet){S.granted=0;s.eaten=fed(S);S.food-=s.eaten}if(one(S,'market')&&S.food>=S.folk.length+SELL[0]){S.food-=SELL[0];S.scrap+=SELL[1];s.sold=1}if(!S.quiet)S.nights++;
     // When everybody is happy, a few think of something new every morning
     else{if(S.folk.every(p=>p.glad))for(let i=0;i<Math.min(3,S.folk.length);i++)S.folk[(S.tries*3+i)%S.folk.length].glad=0}}
   fill(S);for(const t of S.things){t.hp=T[t.k].hp||9;t.song=0}for(const p of S.folk){p.st='stand';p.go=null}S.plan=plan(S);S.ver++;S.ev.push(['dawn',s])}
-return{L,D,DOOR,BEDS,T,BUG,BRINGS,SHOWN,LEVELS,NIGHTS,TOUGH,WHO,make,pack,step,nightfall,layEgg,onSpring,buy,move,fill,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,asleepAt,wet,post,real,peace,disarm,wishes,grant,WISH,JOBS,SELL,have,income,finds,fed,plan,dice,far,goals,steer,walls}})();
+return{GEARS,gearCost,canGear,buyGear,helpers,L,D,DOOR,BEDS,T,BUG,BRINGS,SHOWN,LEVELS,NIGHTS,TOUGH,WHO,make,pack,step,nightfall,layEgg,onSpring,buy,move,fill,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,asleepAt,wet,post,real,peace,disarm,wishes,grant,WISH,JOBS,SELL,have,income,finds,fed,plan,dice,far,goals,steer,walls}})();

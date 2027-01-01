@@ -98,14 +98,14 @@ function hint(G){const c=G.cat,T=G.train,b=G.boss,z=laneZ(),round=b&&!['end','ba
 
 // On a deeper floor the milk and the boxes move along, so that they never stand on the rails
 const spread=(G,k)=>{for(const o of[...G.bowls,...G.crates])o.z*=k};
-STAGES.basement={length:5400,pages:[2,3,3],outro:2,boss:ARLOW,rail:{laneZ,signalZ,carX,past,CARS,DECK,LONG,WARN,TURNS,PUFFS,FILL,SEAT,CROUCH,JUMP,TOSS,tubZ,spotZ},
+STAGES.basement={giant:1,bold:1,length:5400,pages:[2,3,3],outro:2,boss:ARLOW,rail:{laneZ,signalZ,carX,past,CARS,DECK,LONG,WARN,TURNS,PUFFS,FILL,SEAT,CROUCH,JUMP,TOSS,tubZ,spotZ},
 make(G){Object.assign(G,{train:null,riding:0,lift:0,railAt:-1,railT:0,runs:0,groups:0,noDuck:0,signals:[1700,2700,4000,4875].map(x=>({x,f:0}))});spread(G,DEPTH/130)},
 step(G){railStep(G)},
 strike(G,c,m){for(const s of G.signals)if(!G.train&&s.f<=0&&!c.hit.includes('signal')&&inReach({x:s.x,z:signalZ()},c,m)){c.hit.push('signal');s.f=60;say(G,'ding',{x:s.x,z:signalZ(),y:120});callTrain(G,G.boss?1:c.x<G.cam+VIEW/2?1:-1)}},
 resize(G,k){spread(G,k);const b=G.boss;if(b)for(const n of['tz','z0','z1'])if(b[n]!==undefined)b[n]*=k;if(b?.duck)b.duck.z*=k},
 hint,
 bowls:[[2330,92],[3780,24],[4470,92]],
-crates:[[900,92,'milk'],[1480,24,''],[2210,92,'milk'],[3040,22,'milk'],[3560,94,''],[4300,94,'milk'],[5200,96,'milk']],
+crates:[[900,92,'milk'],[1480,24,''],[2210,92,'milk'],[3040,22,'milk'],[3560,94,''],[4300,94,'milk'],[5200,96,'milk'],[840,26,''],[1540,92,'gerbil'],[2270,26,''],[3000,94,'rat'],[3700,26,'']],
 waves:[
 {x:480,foes:[['mouse',1],['ant',1]]},
 {x:1150,foes:[['ant',1],['mouse',-1]],more:[[['ant',1],['ant',1],['hamster',1]]],think:0,train:{first:70,every:330,dirs:[1,-1]}},

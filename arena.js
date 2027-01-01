@@ -28,11 +28,14 @@ function drawFoe(f,t){const F=FOES[f.k],[x,y]=at(f.x,f.z,f.y),k=F.size*near(f.z)
   cx.scale(k*f.face,k);if(f.st==='wind'){const q=Math.min(1,f.f/F.windup);cx.scale(1+q*.14,1-q*.24);cx.translate(-q*7,0)}if(f.st==='lunge'){cx.scale(1.18,.92);cx.rotate(-.1)}if(f.st==='fall'&&f.y>0)cx.rotate(-.5);if(f.st==='dizzy')cx.rotate(wave(t,5,.09));
   if(F.roll&&!F.bug&&f.st==='lunge'&&!still.matches){cx.translate(0,-24);cx.rotate(f.f*.42);cx.translate(0,24)}
   if(FOE_ART[f.k]){if(f.st==='flee')cx.globalAlpha=Math.min(1,(46-f.f)/16);FOE_ART[f.k](cx,f,t+f.off,f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee')}
-  else if(F.bug){if(f.st==='flee')cx.globalAlpha=Math.min(1,(46-f.f)/16);BUGS[f.k](cx,t+f.off,f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee',f.st==='wind')}else drawRodent(cx,f.k,{t:t+f.off,hat:f.hat?'thimble':f.fit?'band':'',sleep:f.st==='nap',walk:f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge',dizzy:f.st==='dizzy'||f.st==='hurt'||f.st==='fall'||f.st==='caught'});cx.restore();
+  else if(F.bug){if(f.st==='flee')cx.globalAlpha=Math.min(1,(46-f.f)/16);BUGS[f.k](cx,t+f.off,f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee',f.st==='wind')}else drawRodent(cx,f.k,{t:t+f.off,hat:f.hat?'thimble':f.fit?'band':'',sleep:f.st==='nap',walk:f.st==='come'&&Math.abs(f.vx)>.3||f.st==='lunge'||f.st==='flee',dizzy:f.st==='dizzy'||f.st==='hurt'||f.st==='fall'||f.st==='caught'});cx.restore();
   if(f.st==='wind')alarm(x,y-F.h*k-16-(f.hat?22:0));
   if(f.st!=='dizzy'&&!out(f)&&f.hp<f.top){const w=46;rr(cx,x-w/2,y-F.h*k-14,w,9,4,'#fff8ea',INK,2.5);rr(cx,x-w/2+1.5,y-F.h*k-12.5,Math.max(1,(w-3)*f.hp/f.top),6,3,'#e0435e',null)}
   // How long it stays dizzy
   if(f.st==='dizzy'){const q=1-f.f/DIZZY;if(q>.3||f.f%16<10)drawIcon(cx,'basket',x,y-F.h*k-34,.72);cx.beginPath();cx.arc(x,y-F.h*k-36,20,-Math.PI/2,-Math.PI/2+TAU*q);cx.strokeStyle=q<.3?'#e0435e':'#ffc933';cx.lineWidth=4;cx.stroke()}}
+// Somebody is asleep in this crate, and does not quite fit
+function drawPeek(c,b,x,y,t){const k=b.item,s=FOES[k].size*.82,nap=wave(t+b.x,1.6,1.6);c.save();c.beginPath();c.rect(x-90,y-190,180,146);c.clip();c.translate(x-6,y-37+nap);c.rotate(-.1);c.scale(s,s);if(FOE_ART[k])FOE_ART[k](c,{k,st:'dizzy',f:60,x:b.x,z:b.z,y:0,vx:0,vy:0,face:1,hp:1,top:1,off:0,shake:0},t,false);else drawRodent(c,k,{t,sleep:true});c.restore();
+  c.font='800 20px Grandstander,sans-serif';c.textAlign='center';c.fillStyle='#fff8ea';c.strokeStyle=INK;c.lineWidth=5;c.lineJoin='round';for(let i=0;i<2;i++){const u=still.matches?i*.5:(t*.5+i*.5)%1;c.globalAlpha=1-u;c.strokeText('z',x+34+u*16,y-74-u*34);c.fillText('z',x+34+u*16,y-74-u*34)}c.globalAlpha=1}
 // ---------- Seeds for Bessie, and what Dot knows about Bessie ----------
 function loveHeart(c,x,y,s,full){c.save();c.translate(x,y);c.scale(s,s);curve(c,'M0 14C-26-4-16-22 0-10C16-22 26-4 0 14Z',full?'#e0435e':'#fff8ea55',INK,4);if(full)el(c,-7,-8,3,3,'#ffb3c0',null);c.restore()}
 const seeds=(c,x,y,s=1)=>{for(let i=0;i<22;i++)el(c,x+Math.cos(i*2.4)*Math.sqrt(i)*11*s,y+Math.sin(i*2.4)*Math.sqrt(i)*3.6*s,5*s,3.4*s,i%3?'#f1d264':'#d9a93c',INK,1.6)};
@@ -46,7 +49,7 @@ function thoughtArt(c,n,page,t){const hen=(x,y,s,dir=1)=>{c.save();c.translate(x
   else if(!page){hen(60,96,1.12);c.font='800 74px Grandstander,sans-serif';c.textAlign='center';c.fillStyle='#ffc933';c.strokeStyle=INK;c.lineWidth=12;c.lineJoin='round';c.strokeText('?',-140,44+wave(t,3,5));c.fillText('?',-140,44+wave(t,3,5))}
   else if(page===1){dot(-150,92,.72,{lean:.2,aF:[-.1,44]});seedSack(c,-18,90,.9);seeds(c,110,84,1.15);star(c,-66,44,20,'#ffe07a')}
   else{lane(-230,66,460);seeds(c,-60,84,1);hen(100-(t*30%60),90-step,.84);dot(-168,40-Math.abs(wave(t,5,22)),.56,{aF:[-.72,42],aB:[-2.45,40],lF:.9});for(let i=0;i<3;i++)loveHeart(c,-50+i*44,-80,.9,1)}}
-SCENES.coop={after:'bessie',n:'The chicken coop',blurb:'Clear it out for Millie. Knock the rodents dizzy and net them, and chase off the bugs.',alt:'Polkadot in the chicken coop',wall,back(){},items(){},over(){},
+SCENES.coop={after:'bessie',n:'The chicken coop',blurb:'Clear it out for Millie. Knock the rodents dizzy and net them, and chase off the bugs.',alt:'Polkadot in the chicken coop',crate:'#d9a563',wall,back(){},items(){},over(){},
 talks:THOUGHTS.map((a,n)=>a.map((s,page)=>({s,art:(c,t)=>thoughtArt(c,n,page,t)}))),goal:G=>G.L.waves[G.wave].boss?G.love>=LOVE?'':G.sacks.some(s=>s.st==='full')?'Swipe a seed sack!':'Get Bessie to walk over the seeds!':'',
 tips:touch=>[TIPS(touch)[0],'Ants! They can’t be caught, but you can bop them. When anybody flashes a !, step aside.',`Rats are tougher. Push forward twice to run, then ${touch?'tap Pounce':'press K'} for a big leap.`,'','Surrounded? Swipe, Swipe, Pounce spins and hits both sides.','Bessie is back! Watch the floor. And something is after the eggs...',''],
 won:G=>['Coop cleared!',`Dot caught ${G.caught.length} rodents and made one very large friend.`]};
@@ -63,21 +66,21 @@ function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,-TOP*ink);c.save();if(s
   scene.wall(c,G.cam);if(EDGE>540){const g=c.createLinearGradient(0,FLOOR+DEPTH,0,EDGE);g.addColorStop(0,'#2b1d3300');g.addColorStop(1,'#2b1d3366');c.fillStyle=g;c.fillRect(0,FLOOR+DEPTH,VIEW,EDGE-FLOOR-DEPTH)}scene.back(c,G,t);const h=G.hen;
   if(h&&!h.eat&&!h.happy){const y=FLOOR+h.z;c.fillStyle=h.f<100&&h.f%24<13?'#e0435e55':'#e0435e26';c.fillRect(0,y-24,VIEW,48)}
   const all=[];for(const b of G.bowls)if(!b.gone)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,28);curve(c,`M${x-27} ${y-20}H${x+27}L${x+18} ${y+2}H${x-18}Z`,'#7fb2e5');el(c,x,y-20,27,8,'#fff');const g=wave(t,3,3);drawIcon(c,'milk',x,y-54+g,.8)}]);
-  scene.items(G,t,(z,f)=>all.push([z,f]));for(const b of G.crates)if(!b.gone&&b.x>G.cam-80&&b.x<G.cam+VIEW+80)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,38);rr(c,x-32,y-50,64,52,4,scene.crate,INK,4.5);LV==='shop'?curve(c,`M${x-30} ${y-48}L${x+30} ${y}M${x-32} ${y-34}H${x+32}M${x-32} ${y-14}H${x+32}`,null,INK,3.5):curve(c,`M${x-32} ${y-36}H${x+32}M${x-9} ${y-50}V${y-34}M${x+9} ${y-50}V${y-34}`,null,'#8a6238',4)}]);
+  scene.items(G,t,(z,f)=>all.push([z,f]));for(const b of G.crates)if(!b.gone&&b.x>G.cam-80&&b.x<G.cam+VIEW+80)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,38);if(FOES[b.item])drawPeek(c,b,x,y,t);rr(c,x-32,y-50,64,52,4,scene.crate,INK,4.5);LV==='shop'?curve(c,`M${x-30} ${y-48}L${x+30} ${y}M${x-32} ${y-34}H${x+32}M${x-32} ${y-14}H${x+32}`,null,INK,3.5):curve(c,`M${x-32} ${y-36}H${x+32}M${x-9} ${y-50}V${y-34}M${x+9} ${y-50}V${y-34}`,null,'#8a6238',4)}]);
   for(const s of G.sacks)if(s.st!=='gone')all.push([s.z-.1,()=>drawSack(s,t)]);
   for(const f of G.foes)all.push([f.z+(f.shake>0&&Math.abs(f.z-G.cat.z)<16?16.2:0),()=>{shadow(f.x,f.z,32*FOES[f.k].size,f.y);drawFoe(f,t)}]);
-  const k=G.cat;all.push([k.z+.1,()=>{shadow(k.x,k.z,34,k.y);if(k.safe>0&&k.st!=='hurt'&&k.st!=='down'&&k.safe%10<5)c.globalAlpha=.45;const[x,y]=at(k.x,k.z,k.y),s=near(k.z);c.save();c.translate(x,y);const p=poseOf(G.over==='won'&&k.y<=0?{...k,st:'win'}:k,t);c.scale(s*k.face*(p.flip?-1:1),s);if(scene.hero)scene.hero(c,k,t,p,G);else drawFighter(c,p);c.restore();c.globalAlpha=1}]);
+  const k=G.cat;worn={...G.gear,lunch:G.snack};all.push([k.z+.1,()=>{shadow(k.x,k.z,34,k.y);if(k.safe>0&&k.st!=='hurt'&&k.st!=='down'&&k.safe%10<5)c.globalAlpha=.45;const[x,y]=at(k.x,k.z,k.y),s=near(k.z);c.save();c.translate(x,y);const p=poseOf(G.over==='won'&&k.y<=0?{...k,st:'win'}:k,t);c.scale(s*k.face*(p.flip?-1:1),s);if(scene.hero)scene.hero(c,k,t,p,G);else drawFighter(c,p);c.restore();c.globalAlpha=1}]);
   if(h&&h.f>=100)all.push([h.z,()=>{shadow(h.x,h.z,130);const[x,y]=at(h.x,h.z);c.save();const still=h.eat||h.happy;c.translate(x,y-(still?0:Math.abs(Math.sin(h.f*.143))*16));c.rotate(still?0:Math.sin(h.f*.143)*.05);c.scale(1.9,1.9);if(h.dir===1)c.scale(-1,1);if(h.eat){c.translate(0,0);c.rotate(-.3-Math.abs(Math.sin(h.eat*.25))*.14)}CAST.bessie.draw(c,still?t:h.f/60,true,still?0:11);c.restore();if(h.happy)for(let i=0;i<3;i++)loveHeart(c,x-60+i*60,y-400-Math.abs(wave(t+i,2.4,14)),1.1,1)}]);
   all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
   scene.over(c,G,t);
   for(const b of bits){c.globalAlpha=mid(b.life/18,0,1);b.star?star(c,b.x-G.cam,b.y,b.r,b.col,INK,1.5):el(c,b.x-G.cam,b.y,b.r,b.r*.7,b.col,null);c.globalAlpha=1}
-  for(const p of pops){const s=Math.min(1,p.age/5)*(p.big?1.25:1);c.save();c.translate(p.x-G.cam,p.y-p.age*.7);c.rotate(p.a);c.scale(s,s);c.globalAlpha=mid((44-p.age)/12,0,1);c.font='800 32px Grandstander,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=8;c.strokeText(p.m,0,0);c.fillStyle=p.col;c.fillText(p.m,0,0);c.restore()}
   c.restore();
   // Through a hole
   if(G.door){c.fillStyle=`rgba(21,15,36,${Math.min(1,1.25-Math.abs(G.door.f-DARK)/DARK)})`;c.fillRect(0,TOP,VIEW,EDGE-TOP)}
   if(G.L.waves[G.wave]?.boss&&G.locked||G.love>=LOVE)for(let i=0;i<LOVE;i++){const f=LV==='coop'?loveHeart:(c,x,y,s,full)=>star(c,x,y,17*s,full?'#ffc933':'#fff8ea55',INK,4);small()?f(c,VIEW/2-62+i*62,496,1.7,i<G.love):f(c,Math.max(572,VIEW*.6)+i*42,TOP+38,1.15,i<G.love)}
   if(G.think){drawThink(c,t);return}
   if(remark&&mode==='play')drawRemark(c);
+  for(const p of pops){const s=Math.min(1,p.age/5)*(p.big?1.25:1);c.save();c.translate(p.x-G.cam,p.y-p.age*.7);c.rotate(p.a);c.scale(s,s);c.globalAlpha=mid((44-p.age)/12,0,1);c.font='800 32px Grandstander,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=8;c.strokeText(p.m,0,0);c.fillStyle=p.col;c.fillText(p.m,0,0);c.restore()}
   if(!G.locked&&!G.over&&(G.wave>0||G.t>150)&&!doorsOpen(G)&&mode==='play'&&Math.floor(t*2.4)%2){c.save();c.translate(VIEW-92,250);poly(c,[[-46,-17],[8,-17],[8,-38],[56,0],[8,38],[8,17],[-46,17]],'#ffc933',INK,5);c.fillStyle=INK;c.font='800 26px Grandstander,sans-serif';c.textAlign='center';c.fillText('GO',-10,9);c.restore()}}
 
 // ---------- Sound ----------
@@ -110,6 +113,12 @@ flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05);if(!G.shooed
 early:e=>{pop(e,'Not dizzy yet!','#c4ecf2');beep(200,150,.12,'square',.04)},
 caught:e=>{pop(e,'GOTCHA!','#b5e0a4',1);burst(e,10,'#b5e0a4',{star:1});[520,660,880].forEach((f,i)=>beep(f,f,.1,'square',.05,i*.08));if(G.caught.length===1)tell(G.boss||G.foes.some(f=>f.st!=='caught')?'Got one!':'Got one! Now head right.',300)},
 woke:e=>{pop(e,'It woke up!','#ffc933');if(!G.caught.length&&!G.boss)tell('Too slow! Bop it again, then use the net.',400);beep(300,700,.15,'square',.04)},
+// Combos, and what is in the crates
+trick:e=>{pop(e,{spin:'TAIL SPIN!',slide:'SLIDE!',leap:'BIG LEAP!'}[e.s]+(e.n?' +1':''),'#ffc933',1);[620,930].forEach((f,i)=>beep(f,f*1.2,.08,'square',.04,i*.07))},
+scrap:e=>{pop(e,`+${e.n} scrap`,'#ffc933');[740,990].forEach((f,i)=>beep(f,f,.07,'square',.04,i*.06));if(!G.toldScrap){G.toldScrap=1;if(msgT<1)tell('Scrap for your town! Look in every crate.',260)}},
+found:e=>{pop(e,'FOUND YOU!','#b5e0a4',1);beep(500,1200,.16,'sine',.06);if(msgT<200)tell('Somebody was asleep in there! Net it, quick!',260)},
+ranoff:e=>{pop(e,'It ran away!','#ffc933');beep(300,800,.15,'square',.04)},
+snack:e=>{pop(e,'LUNCH! +'+e.n,'#b5e0a4',1);beep(440,880,.25,'sine',.07)},
 milk:e=>{pop(e,'+'+e.n,'#b5e0a4');beep(440,880,.25,'sine',.07)},
 wave:e=>tell(scene.tips(touchy)[e.n],520),
 go:()=>[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12)),think:e=>{letGo();document.body.dataset.think=1;const p=scene.talks[e.n][e.page];aloud(p.v?BOSS_SAYS[p.v]:DOT_THINKS[LV+e.n+e.page]);tell((p.who?`${p.who}: “${p.s}”`:p.s)+(touchy?' (Tap)':' (Press Space)'),1e9);},
@@ -154,17 +163,24 @@ const goFull=()=>{const d=document.documentElement;if(touchy&&d.requestFullscree
 const onEnd=matchMedia('(orientation:portrait) and (max-width:620px)');onEnd.addEventListener('change',()=>{if(onEnd.matches&&touchy&&mode==='play'&&!G.over)pause()});
 $('turn').addEventListener('click',goFull);
 speakers();function setMute(){flipSound();if(mute)hush();if(speaker)speaker.gain.value=mute?0:1}
-function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);size();const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:scene.lost?[...scene.lost(G),'Try again']:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('go').textContent=T[2];
+function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);size();const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:scene.lost?[...scene.lost(G),'Try again']:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('loot').textContent=mode==='won'?lootLine():'';$('loot').hidden=!$('loot').textContent;$('go').textContent=T[2];
   // After a win the way home comes first, through the scene that follows this level if there is one. At the start there is only Play
   const won=mode==='won',home=$('home');home.hidden=mode==='title';home.textContent=won&&scene.after?'Go on':'Home';home.setAttribute('href',won&&scene.after?'scene.html?'+scene.after:'index.html?home');home.classList.toggle('main',won);$('go').classList.toggle('main',!won);if(won)$('go').before(home);else $('go').after(home);(won?home:$('go')).focus({preventScroll:true})}
 // From the Dev page a level can start at its last fight, and uses only the tools found this time
 const BOSS_FIRST=DEV&&new URLSearchParams(location.search).has('boss');
 let skipped=false;
 // After a nap, Dot does not think the same thoughts again
-function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';const known=mode==='lost'?G.thought:[];skipped=known.length>0;G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:BOSS_FIRST?STAGES[LV].waves.length-1:0,tools:LV!=='shop'?[]:!DEV?kept().tools:mode==='lost'?G.tools:[]},LV);G.thought=[...known];delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
+function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';const known=mode==='lost'?G.thought:[],old=DEV?[]:kept().loot[LV]||[];skipped=known.length>0;G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:BOSS_FIRST?STAGES[LV].waves.length-1:0,tools:LV!=='shop'?[]:!DEV?kept().tools:mode==='lost'?G.tools:[],got:[...new Set([...old,...mode==='lost'?G.got:[]])],losses:mode==='lost'?again():(lostAt=-1,losses=0),gear:gearNow()},LV);G.before=scrapOf({got:old});G.thought=[...known];delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
+// What Dot has bought in the Gear Shop. In the last battle he is shut in the carrier, and Playdough wears nothing. From the Dev page: &gear=2
+const gearNow=()=>{const n=DEV?+new URLSearchParams(location.search).get('gear')||0:0;return LV==='finale'?{}:n?{net:n,collar:n,boots:n,lunch:n,wraps:n}:kept().town?.gear||{}};
+let losses=0,lostAt=-1;const again=()=>{const w=G.mark.wave;losses=w===lostAt?losses+1:1;lostAt=w;return losses};
 function pause(){if(mode==='play'&&!G.over){mode='pause';spoken?.pause();ac?.suspend();letGo();show()}else if(mode==='pause')begin()}
 $('go').onclick=()=>{goFull();begin()};$('mute').onclick=()=>{if(mode!=='pause')wake();setMute()};$('pause').onclick=pause;
-let lastHud='';function hud(){const n=G.caught.length,k=G.cat.hp+'|'+n;if(k===lastHud)return;lastHud=k;$('hp').style.width=G.cat.hp+'%';$('hpbar').setAttribute('aria-valuenow',G.cat.hp);$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
+// Under the result: what Dot brings home for the town, and who he walked past
+// Not counting what was found the last time he was here
+const newScrap=()=>scrapOf(G)-(G.before||0);
+function lootLine(){const s=newScrap(),m=G.hiding-G.found;return[s?`${s} scrap for your town!`:'',G.hiding?m?`${m===1?'One more rodent was':m+' more rodents were'} hiding somewhere.`:'And he found everybody who was hiding!':''].filter(Boolean).join(' ')}
+let lastHud='';function hud(){const n=G.caught.length,s=newScrap(),q=Math.round(G.cat.hp/G.cat.max*100),k=q+'|'+n+'|'+s;if(k===lastHud)return;lastHud=k;$('hp').style.width=q+'%';$('hpbar').setAttribute('aria-valuenow',q);$('scrap').hidden=!s;$('scrap').lastChild.textContent=s;$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
 // The picture fills the screen: a wider screen shows more of the level. On a phone it also moves up a little and the floor goes further down, so there is room for two thumbs. Dot can walk on nearly all of it
 const sideways=matchMedia('(orientation:landscape)');function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const thumbs=touchy&&sideways.matches,rows=thumbs?Math.max(600,960*r.height/r.width):540;TOP=thumbs?40:0;EDGE=TOP+rows;resizeFight(G,Math.max(960,Math.round(rows*r.width/r.height)),thumbs?Math.min(260,Math.round(EDGE-FLOOR-76)):130);
   const w=Math.min(1920,Math.round(r.width*Math.min(devicePixelRatio||1,2))),h=Math.round(w*rows/VIEW);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ink=w/VIEW}
@@ -173,7 +189,7 @@ function advance(){G.cat.thumb=touchy;stepFight(G,{...held,presses});presses=[];
   if(skipped&&G.boss){skipped=false;if(!G.think)tell(scene.goal(G),360)}// Nothing has worked for a while, so the way to win is said again
   if(!bossNow()||G.love!==loveWas||G.over||G.think){stuckT=0;loveWas=G.love}else if(++stuckT>540&&msgT<1){stuckT=0;const a=scene.goal(G);if(a)tell(a,300)}
   if(shakeT>0)shakeT--;if(msgT>0&&--msgT===0)tell('',0);for(const p of pops)p.age++;pops=pops.filter(p=>p.age<44);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.life--}bits=bits.filter(b=>b.life>0);
-  if(G.over==='won'&&!G.saved){G.saved=true;won(LV,G.caught,G.tools)}if(G.over&&G.ended>(G.over==='won'?130:95)){mode=G.over;show()}}
+  if(G.over==='won'&&!G.saved){G.saved=true;won(LV,G.caught,G.tools,G.got)}if(G.over&&G.ended>(G.over==='won'?130:95)){mode=G.over;show()}}
 // Playdough's music stops dead whenever he is caught
 const tune=()=>{const b=G?.boss;if(b?.k!=='playdough'||mode==='title')return'';if(b.st==='end')return'mouse';return b.st==='lurk'&&!G.over?'shadow':''};
 const music=()=>mode!=='pause'&&spooky.tick(ac,tune(),G?.love||0,mute?0:spoken&&!spoken.ended&&!spoken.paused?.4:1);

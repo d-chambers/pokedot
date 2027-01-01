@@ -14,7 +14,7 @@ const upFor=(G,f)=>!under(f)&&!f.bin&&!['caught','dizzy','fall','flee','nap'].in
 // ---------- Lids ----------
 const shut=(G,b,n=7)=>{b.open=0;b.shake=n;b.sag=12};
 // The first knock on a dumpster shakes out what is in it
-function shakeOut(G,b){if(!b.item)return;b.item='';G.bowls.push({x:b.x,z:BIN.d+floorAt(26)});say(G,'treasure',{x:b.x,z:BIN.d,y:80})}
+function shakeOut(G,b){const k=b.item,z=BIN.d+floorAt(26);if(!k)return;b.item='';if(k==='milk')G.bowls.push({x:b.x,z});else if(k==='scrap')loot(G,{x:b.x,z});else tumble(G,k,b.x,z);say(G,'treasure',{x:b.x,z:BIN.d,y:80})}
 // Whoever was hiding flies out, and lands dizzy in front of it
 function slam(G,f){const b=f.bin,away=b.x<G.cat.x?-1:1;shut(G,b,12);b.who=null;f.bin=null;f.k=FOES[f.k].who;Object.assign(f,{hp:0,top:FOES[f.k].hp,st:'fall',f:0,x:b.x,z:BIN.d+10,y:BIN.h+8,vy:6.5,vx:away*2.4,face:-away});G.stop=5;say(G,'bonk',{x:b.x,z:BIN.d,y:100})}
 function bounce(G,x,z,lid){const c=G.cat;c.chain=c.boing?Math.min(3,c.chain+1):1;start(c,'jump');c.run=0;c.y=BIN.h;c.vy=10.8+c.chain*.7;c.boing=1;c.boingF=0;if(lid)shut(G,lid,5);say(G,'boing',{x,z:z+BIN.d,y:BIN.h,n:c.chain})}
@@ -119,7 +119,7 @@ bonk(G,b){if(b.f>50)goInto(b,'hide')},
 hurt(G,b){if(b.f<74)return;if(G.love>=LOVE){goInto(b,'end');giveUp(G)}else if(b.hits>=NEED[b.round-1])EPICURUS.next(G,b);else{b.x0=b.x;b.x=PERCH[b.x===PERCH[0]?1:0];goInto(b,'climb')}},
 climb(G,b){if(b.f>=44){b.y=0;b.wait=30;goInto(b,'perch')}},
 perch(G,b,c){b.face=b.x>c.x?-1:1;if(c.boing&&c.y>64&&Math.abs(c.x-b.x)<62&&c.z<floorAt(60)){EPICURUS.knockOff(G,b);return}
-  if(--b.wait>0)return;b.wait=b.hits?64:92;const drop=(x,z)=>{const s=PIECES[Math.floor(G.rand()*PIECES.length)],n=Math.max(...s.map(q=>q[0]))+1;b.blocks.push({x:mid(Math.round((x-n*CELL/2)/CELL)*CELL,G.cam+20,G.cam+VIEW-20-n*CELL),z:mid(z,BIN.d+22,DEPTH-10),n,s,col:Math.floor(G.rand()*5),f:0})};
+  if(--b.wait>0)return;b.wait=b.hits?86:112;const drop=(x,z)=>{const s=PIECES[Math.floor(G.rand()*PIECES.length)],n=Math.max(...s.map(q=>q[0]))+1;b.blocks.push({x:mid(Math.round((x-n*CELL/2)/CELL)*CELL,G.cam+20,G.cam+VIEW-20-n*CELL),z:mid(z,BIN.d+22,DEPTH-10),n,s,col:Math.floor(G.rand()*5),f:0})};
   drop(c.x,c.z);if(b.hits)drop(c.x+(c.x>4900?-1:1)*170,c.z+(c.z>DEPTH/2?-1:1)*floorAt(44));say(G,'drop')},
 line(G,b,c){b.x=b.side>0?G.cam+VIEW+26:G.cam-26;if(b.f<30)b.z=mid(c.z-BIN.d/2,BIN.d,DEPTH-BIN.d);if(b.f>=66){goInto(b,'drive');b.hit=[];say(G,'vroom');
     // An empty one comes the other way, if there is room to stand between them
@@ -146,10 +146,10 @@ function hint(G){const P=now(G),c=G.cat,b=G.boss,near=(x,z,rx,rz)=>Math.abs(c.x-
   if(b.st==='perch'){if(c.boing)return{go:{x:b.x,z:10}};const lid=b.home.reduce((a,q)=>Math.abs(q.x-c.x)+Math.abs(q.x-b.x)<Math.abs(a.x-c.x)+Math.abs(a.x-b.x)?q:a,b.home[1]);if(c.y>0)return{go:{x:lid.x,z:10}};return near(lid.x,BIN.d+10,40,20)?{jump:1,go:{x:lid.x,z:10}}:{go:{x:lid.x,z:BIN.d+12}}}
   return G.foes.length?null:{go:{x:4900,z:DEPTH/2}}}
 
-STAGES.park={length:5400,pages:[2,3,2],outro:2,boss:EPICURUS,BIN,FLIGHT,WARN,DROP,GONE,CELL,PAUSE,PERCH,TOPS,NEED,hint,
+STAGES.park={giant:1,length:5400,pages:[2,3,2],outro:2,boss:EPICURUS,BIN,FLIGHT,WARN,DROP,GONE,CELL,PAUSE,PERCH,TOPS,NEED,hint,
 bowls:[[3290,96],[4500,96]],
 // Where every dumpster stands, and what falls out of it
-bins:[[440],[800,'milk'],[960],[1350],[1640],[2130,'milk'],[2370],[2830],[3080,'milk'],[3880],[4130],[4380,'milk'],[4640],[4900],[5160]],
+bins:[[440],[800,'milk'],[960,'scrap'],[1350],[1640,'mouse'],[2130,'milk'],[2370,'scrap'],[2830,'scrap'],[3080,'milk'],[3880,'gerbil'],[4130,'scrap'],[4380,'milk'],[4640],[4900],[5160]],
 balloons:[[630],[1255],[3690]],
 waves:[
 {x:480,foes:[['mouse',1],['ant',1]],more:[[['mouse',-1]]]},
@@ -160,7 +160,7 @@ waves:[
 {x:4100,foes:[['bingerbil',1],['moth',-1],['spider',1]],more:[[['binrat',-1],['big',1]],[['guinea',1],['moth',-1]]]},
 {x:4900,foes:[['mouse',1]],boss:'epicurus',think:1,helpers:3}],
 rushes:[[['moth',1],['rat',-1]],[['mouse',-1],['ant',1]]],
-make(G){const L=STAGES.park;G.park={bins:L.bins.map(([x,item])=>({x,item,open:0,lift:0,shake:0,sag:0,who:null})),balloons:L.balloons.map(([x])=>({x})),junk:[],rolls:[],next:150}},
+make(G){const L=STAGES.park;G.park={bins:L.bins.map(([x,item])=>({x,item:G.got.includes(x)||FOES[item]&&x<=G.cat.x?'':item,open:0,lift:0,shake:0,sag:0,who:null})),balloons:L.balloons.map(([x])=>({x})),junk:[],rolls:[],next:150}},
 step(G,I){lidStep(G,I);junkStep(G);rollers(G)},
 // Knocking on a dumpster nobody is in
 strike(G,c,m){now(G).bins.forEach((b,i)=>{if(b.who||c.hit.includes('lid'+i)||c.y>50||!inReach({x:mid(c.x,b.x-60,b.x+60),z:BIN.d},c,m)||G.boss&&(b===G.boss.bin||b===G.boss.fake))return;c.hit.push('lid'+i);b.shake=8;say(G,b.item?'clang':'knock',{x:b.x,z:BIN.d,y:60});shakeOut(G,b)})},

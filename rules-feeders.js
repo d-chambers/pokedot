@@ -103,7 +103,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,k=DEPTH/130;b.f++;if(b.shake>0)b
     if(b.st==='hurt'){const q=Math.min(1,b.f/88);b.lift=HANG+(HIGH-HANG)*mid((b.f-84)/40,0,1);b.a=q<1?b.from+(b.dir*Math.PI*2-b.from)*q*q*(3-2*q):0;hang();if(b.f>130){b.a=0;set('walk',50);rush(G,G.L.rushes[0]);say(G,'high');gift(G,b.home-b.dir*170,1)}return}
     b.sway=Math.min(1,(b.sway||0)+.015);b.a=Math.sin(G.t*.03)*.14*b.sway+(b.kick>0?Math.sin(b.kick/26*Math.PI)*.4*(b.dir||1):0);hang();
     if(b.st==='walk'){b.face=Math.sign(dx)||1;if(b.f>b.wait){b.big=++b.n%3!==0;set('wind');say(G,'warn',{x:b.x,z:b.z,y:b.y+150})}}
-    else if(b.st==='wind'){if(b.f<32){b.face=Math.sign(dx)||1;b.aim=c.z;b.aimX=c.x}if(b.f>=48){set('hit');if(b.big){toss(G,'boss',b.x+b.face*30,b.y+112,b.z,b.aimX,b.aim,5.6,{big:1});say(G,'toss')}}}
+    else if(b.st==='wind'){if(b.f<32){b.face=Math.sign(dx)||1;b.aim=c.z;b.aimX=c.x}if(b.f>=48){set('hit');if(b.big){toss(G,'boss',b.x+b.face*30,b.y+112,b.z,b.aimX,b.aim,b.hits?5.6:4.5,{big:1});say(G,b.n===1?'firstnut':'toss')}}}
     else if(b.st==='hit'){if(!b.big){follow();if(b.f%5===0){spit();say(G,'spray')}}if(b.f>(b.big?24:50))set('walk',34)}
     return}
   // The branch gives in
@@ -132,7 +132,7 @@ const W=[
 {x:4900,foes:[['ant',-1]],boss:'chestnut',think:1,helpers:0,seeds:[[-260,100]]}];
 STAGES.feeders={length:5400,pages:[2,3,3],outro:2,boss:CHESTNUT,waves:W,
 bowls:[[2310,70],[3760,50],[4480,90]],
-crates:[[860,30,'milk'],[1560,100,''],[3060,96,'milk'],[4560,36,'milk']],
+crates:[[860,30,'milk'],[1560,100,''],[3060,96,'milk'],[4560,36,'milk'],[820,100,''],[1600,24,'chipmunk'],[2240,24,''],[3000,26,'mouse'],[3700,100,''],[4480,24,'']],
 poles:[[2560,40],[3910,34],[4290,92],[4700,34],[5100,94]],
 rushes:[[['chipmunk',1],['ant',-1]],[['squirrel',1]]],
 make(G){const k=DEPTH/130;G.nuts=[];G.lost=0;G.lostAt=0;G.was=G.wave;G.poles=this.poles.map(([x,z])=>({x,z:z*k,shake:0}));G.seeds=W.flatMap((w,i)=>i<G.wave?[]:(w.seeds||[]).map(([x,z])=>({x:w.x+x,z:z*k,by:0,f:0})))},

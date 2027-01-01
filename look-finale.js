@@ -243,7 +243,7 @@ FOE_ART.fluff=(c,f,t,walk)=>fluffy(c,f,t,walk,25,1);FOE_ART.mote=(c,f,t,walk)=>f
 
 // ---------- The page itself is about somebody else today ----------
 if(HERE&&document.getElementById('count')){const q=s=>document.querySelector(s),horn='<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M6 19h9L36 8v32L15 29H6Z"/><path d="M14 30l3 11h6l-3-9" /><path d="M41 18q4 6 0 12" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>';
-  q('#hud .me b').textContent='Playdough';q('#count').innerHTML='Friends <b id="pals">0</b><span id="caught" hidden></span>';const b=q('[data-k=net]');b.innerHTML=horn;b.setAttribute('aria-label','Call everybody');q('#moves .net').innerHTML=horn+'Everybody!';for(const d of document.querySelectorAll('#keys dd'))if(/^Net/.test(d.textContent))d.textContent='Call everybody, once you have friends'}
+  q('#hud .me b').textContent='Playdough';q('#count').innerHTML='Friends <b id="pals">0</b><span id="caught" hidden></span>'+q('#scrap').outerHTML;const b=q('[data-k=net]');b.innerHTML=horn;b.setAttribute('aria-label','Call everybody');q('#moves .net').innerHTML=horn+'Everybody!';for(const d of document.querySelectorAll('#keys dd'))if(/^Net/.test(d.textContent))d.textContent='Call everybody, once you have friends'}
 // Once everything has loaded, Playdough's remarks take the place of Dot's, and so do their recordings
 let dressed=0,shownPals=-1;function dress(G){const n=1+G.pals.filter(p=>p.st==='with').length;if(n!==shownPals){shownPals=n;document.getElementById('pals').textContent=n-1}if(dressed)return;dressed=1;
   const mine=SCENES.finale.foeBarks;for(const k in BARKS)if(k!=='finale'&&!mine[k])delete BARKS[k];
