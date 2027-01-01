@@ -48,4 +48,9 @@ townLost:['Polkadot','We keep the chair by the door. In case of good news.','Qui
 townSaved:['Polkadot','Nobody gets carried off in my town.','Firm, still a little out of breath.'],
 townWonBack:['Polkadot','Our book is back! They even marked the page.','Surprised, and almost impressed.'],
 townStolen:['Polkadot','They took a book. I was at the good part.','Offended.'],
+// The story and the last real night are over
+townPeace:['Polkadot','I thought about it. The bugs only steal because they are hungry.','Thoughtful, quietly sure of himself.'],
+townPeace2:['Polkadot','So we put a bowl outside the door. Nobody has to steal anymore.','Warm and proud, as if it were the simplest thing in the world.'],
+townPeace3:['Playdough','No more attacks! Now we can find out what makes everybody happy.','Relieved and excited.'],
+townFeast:['Polkadot','Everybody is happy. I counted twice. Even the hen.','Deeply content, with a little smile.'],
 townSelf:['Polkadot','I hardly had to get up. That is the dream.','Lazy and deeply satisfied.']};
