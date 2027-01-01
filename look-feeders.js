@@ -109,7 +109,7 @@ SCENES.feeders={after:'chestnut',n:'The bird feeders',blurb:'Squirrels and chipm
 chestnut,house,twig,bird,leaf,acorn,seedHeap,gardenWall,
 wall:(c,cam)=>gardenWall(c,cam,G.t/60,{x:G.cat.x-G.cam,mood:G.t<(G.moodT||0)?G.mood:''}),
 tips:()=>['Acorns! Swipe one, and it flies back.','Chipmunks! Bop them before they run off with the seeds.','','He’s up there? Swipe the pole!','Something is hiding in the grass. Save the seeds!','Two of them, up high! Swipe the poles.',''],
-goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'When his cheeks are empty, push him!':'',
+goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?['When his cheeks are empty, push him!','Swipe the big nuts back at him!','Get a pole between you and him, then swipe!'][G.love]:'',
 won:G=>['The birds have their feeders back!',`Dot caught ${G.caught.length} rodents${G.lost?`, and ${G.lost===1?'only one pile':G.lost+' piles'} of seeds got away.`:' and saved every single seed.'} One of the birds almost looked impressed.`],
 talks:TALKS,
 back(c,G){const b=G.boss;if(!b)return;const Y=at(0,DEPTH/2)[1]-352;oak(c,b.home-G.cam,Y,!!(b.loose||G.love>1&&b.f>63),G.love>0?(1+Math.min(1,G.love===2?b.f/64:0))*5:0)},

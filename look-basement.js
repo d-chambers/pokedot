@@ -139,7 +139,7 @@ const talks=[
 
 SCENES.basement={after:'arlow',n:'Grandpa’s basement',blurb:'It is dark and damp, and all the towels are missing. Find out who is down there.',alt:'Polkadot in Grandpa’s basement, with a model train on the floor',wall,crate:'#c99a62',art:{tub,duck,foot,life,stairs,furnace},
 tips:t=>['Big wet footprints. Somebody lives down here!','','That sock is walking! And here is a signal. Swipe it to call the train.','','Here comes the train. Who is that on it?',`Another signal! Call the train when they line up.`,''],
-goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'Swipe the red tap, and keep it open!':'',
+goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?['Swipe the red tap, and keep it open!','Get Arlow to sit on the bellows!','Swipe the signal, and ride the train to the tub!'][G.love]:'',
 won:G=>['The basement is clear!',`Dot caught ${G.caught.length} rodents and ran one very big bath.`],
 back(c,G,t){life(c,G.cam,t)},
 over(c,G,t){gloom(c,G.cam,t);const b=G.boss,f=b?.st==='bath'&&b.f>=90?b.f-90:-1;

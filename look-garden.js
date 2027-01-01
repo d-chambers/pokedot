@@ -183,7 +183,7 @@ SCENES.garden={after:'prince',n:'Poppy’s House',blurb:'The last letter leads a
 things:{envelope,crowned,paper,portrait,letterBlock},
 wall:(c,cam)=>place(c,cam,G.room,G.t/60,doorsOpen(G)),hero,
 tips:t=>['Ants, marching in a row! And what kind of plant is that?','','Lead the bugs to the flytraps, and stay out of reach yourself.','A snake is too big to swallow. But a bite still helps!','Mice live in the dollhouse! And Poppy is home.','Everybody is here. Is that a tea party?',''],
-goal:G=>G.love>=LOVE?(G.foes.some(f=>!FOES[f.k].bug)?'Catch any that are left!':'Good night, Mister Fluffy.'):G.boss?'Knock his tower down! Watch for his paw.':'Lead the bugs to the plant, and let it eat!',
+goal:G=>G.love>=LOVE?(G.foes.some(f=>!FOES[f.k].bug)?'Catch any that are left!':'Good night, Mister Fluffy.'):G.boss?['Knock his tower down! Watch for his paw.','Hit him when he’s out of breath, or let a plant bite him!','Swipe him while he’s shouting at the others!'][G.love]:'Lead the bugs to the plant, and let it eat!',
 won:G=>['Poppy’s House is clear!',`Dot caught ${G.caught.length} rodents, and the flytraps had ${G.eaten===1?'1 snack':`${G.eaten||'no'} snacks`}. Prince has a new hat.`],
 back(){},
 items(G,t,add){const b=G.boss,p=G.poppy;for(const q of G.traps)if(q.x>G.cam-200&&q.x<G.cam+VIEW+200){if(q.st==='wind')add(-1,()=>{const[x,y]=at(q.x+q.face*54,q.z);el(cx,x,y,58,22,'#e0435e44','#e0435e',3)});add(q.z,()=>drawTrap(q,t))}

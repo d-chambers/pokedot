@@ -134,7 +134,7 @@ function lunaShow(c,G,t,add){const b=G.boss,st=b.st,[x,y]=at(b.x,b.z),k=1.12*nea
 SCENES.sheshed={shed,stitch,loops,lamp,ball,basket,feather,cushion,after:'luna',n:'The She Shed',blurb:'Grandma’s shed is full of yarn, and her yarn is full of rodents. There’s a slide, too!',alt:'Polkadot in Grandma’s She Shed',crate:'#d0764c',
 wall:(c,cam)=>shed(c,cam,G.room,G.t/60),
 tips:t=>['Swipe a ball of yarn. It rolls right over everybody!','A thimble helmet! Yarn knocks those off, too.','','','Dizzy ones don’t stay put for long down here. Net them quickly!','She’s blowing out the lamps now. Swipe her just as she lands!',''],
-goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'When her shadow is near a lamp, swipe the lamp!':'Remember: she stays out of the light.',
+goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?['When her shadow is near a lamp, swipe the lamp!','Which eyes are real? Swipe that lamp!','Roll yarn at her when she flies in!'][G.love]:'Remember: she stays out of the light.',
 won:G=>['The She Shed is clear!',`Dot caught ${G.caught.length} rodents${G.lost?`, and Luna dropped ${G.lost} in the yarn`:''}. Now somebody has to untangle an owl.`],
 back(c,G,t){if(G.room!==1)return;const b=G.boss;for(const[i,X]of[6520,6800,7080].entries()){const x=X-G.cam;if(x<-150||x>VIEW+150)continue;const y=FLOOR-PERCH,here=b?.st==='hide'&&b.at===i,fell=b?.fell?.[0]===i?b.fell[1]:0;
     if(here){c.save();c.translate(x,y+(b.f<20?(1-b.f/20)*-160:0));c.scale(.72,.72);owl(c,b.f<20?'walk':'idle',t);c.restore();continue}

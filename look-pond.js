@@ -150,7 +150,7 @@ back(c,G,t){pondMoves(c,G.cam,t);ground(c,G,G.cam,t)},
 // Reeds at the very front, below everybody's feet
 over(c,G,t){const y=Math.min(EDGE+30,FLOOR+DEPTH+96);for(let i=Math.floor(G.cam*1.15/210)-1;i<=(G.cam*1.15+VIEW)/210+1;i++){const x=i*210-G.cam*1.15+hash(i)*90;if(hash(i+3)<.4)continue;c.globalAlpha=.92;for(const[d,h,l]of[[-16,50,-16],[0,64,wave(t+i,1.2,4)],[14,46,16]])blade(c,x+d,y,h,l+wave(t+i,1.1,3),'#5f8040');c.globalAlpha=1}},
 tips:t=>['Ducks! Shoo them away. They are not rodents, whatever they say.','','A river. Stay on the bridge, and let them come to you.','','A beaver! Jump over the wave. Then hit it, while its tail is stuck.',`Hop from pad to pad. ${t?'Pounce':'K'} goes over water, too.`,''],
-goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'Jump over the honk!':'Stay dry. Let them come to you!',
+goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?['Jump over the honk!','When it charges, get it to run into the mud!','Lure it onto a lily pad!'][G.love]:'Stay dry. Let them come to you!',
 won:G=>['The pond is quiet!',`Dot caught ${G.caught.length} rodents${G.caught.includes('beaver')?', and one of them is a BEAVER':''}. ${G.chick?'And a duckling caught him.':''}`],
 talks:[
 [{s:'Water. I don’t swim. I sink, slowly, with a lot of dignity.',art:(c,t)=>{pagePool(c,20,74,210,34,t);c.save();c.beginPath();c.rect(-300,-200,600,268);c.clip();pageDot(c,t,-10,104,.92,{hurt:1,aF:[-1.15,30],aB:[-2,30],tail:-20});c.restore();dip(c,-10,68,38,t)}},

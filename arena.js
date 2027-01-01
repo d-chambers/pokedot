@@ -143,8 +143,8 @@ const place=()=>{const r=pad.getBoundingClientRect();s.style.left=x0-r.left+'px'
 const move=e=>{let x=e.clientX-x0,y=e.clientY-y0;const d=Math.hypot(x,y);if(d>R*1.3){const k=1-R*1.3/d;x0+=x*k;y0+=y*k;x-=x*k;y-=y*k;place()}held.left=x<-R*.3;held.right=x>R*.3;held.up=y<-R*.38;held.down=y>R*.38;const k=Math.min(1,R*.75/(d||1));nub.style.transform=`translate(${x*k}px,${y*k}px)`};
 const end=e=>{if(e.pointerId===id)liftThumb()};liftThumb=()=>{id=null;held.left=held.right=held.up=held.down=false;nub.style.transform='';s.classList.remove('on')};
 pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=pad.getBoundingClientRect();if(id!==null||e.clientX>r.left+r.width/2)return;id=e.pointerId;pad.setPointerCapture(id);x0=e.clientX;y0=e.clientY;
-  // A thumb that lands on the stick itself pushes it that way at once, even if it then lies still
-  const q=s.getBoundingClientRect(),X=q.left+q.width/2,Y=q.top+q.height/2;if(Math.hypot(x0-X,y0-Y)<R*1.5){x0=X;y0=Y}place();s.classList.add('on','used');move(e)});
+  // A thumb that lands on the stick itself pushes it that way at once, even if it then lies still. Only the first time: after that the stick can't be seen until it is touched
+  const q=s.getBoundingClientRect(),seen=!s.classList.contains('used'),X=q.left+q.width/2,Y=q.top+q.height/2;if(seen&&Math.hypot(x0-X,y0-Y)<R*1.5){x0=X;y0=Y}place();s.classList.add('on','used');move(e)});
 pad.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,end)}
 for(const e of[cv,$('tip')])e.addEventListener('pointerdown',()=>{if(mode==='play'&&G.think)presses.push('swipe')});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;show()}});

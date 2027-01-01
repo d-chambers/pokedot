@@ -90,7 +90,7 @@ const buckUp=(c,x,k,f)=>{c.save();c.beginPath();c.rect(x-150,TOP-40,300,FLOOR-TO
 const ALL_DEAD='Now they’re really dead. Extremely.';
 SCENES.ted={after:'buck',n:'Ted’s Place',blurb:'Cousin Buck’s junk keeps going missing. Swipe the hubcaps, and watch where they go!',alt:'Polkadot in the junkyard at Ted’s Place',wall:yardWall,crate:'#c9a274',
 tips:t=>['Swipe a hubcap, and it bowls over everybody in its way!','A tin can helmet? A hubcap knocks it right off.','Roaches! They only pretend to be beaten. Hit them again.','A rat in a tire! Step aside when it rolls. Mud is slippery.','Let them charge through the mud. They fall on their faces!','What a crowd! Get them in a line, then swipe a hubcap.',''],
-goal:G=>G.love>=LOVE?G.foes.some(f=>f.st==='dizzy')?'Catch any that are left!':ALL_DEAD:G.boss?'Their hubcaps come right at you. Swipe them back!':'Swipe a hubcap at them!',
+goal:G=>G.love>=LOVE?G.foes.some(f=>f.st==='dizzy')?'Catch any that are left!':ALL_DEAD:G.boss?['Their hubcaps come right at you. Swipe them back!','They only move behind your back. Turn away, then spin round and swipe!','Out of the red lane! Then swipe a hubcap at them.'][G.love]:'Swipe a hubcap at them!',
 won:G=>['Ted’s Place is clear!',`Dot caught ${G.caught.length} rodents. Two possums are lying in the yard, and one of them is humming.`],
 back(c,G,t){const b=G.buck;if(b&&b.f<100){const k=Math.min(1,b.f/12,(100-b.f)/14);buckUp(c,mid(b.x-G.cam,90,VIEW-90),k,G.t)}},
 items(G,t,add){G.mud.forEach((m,i)=>add(-3,()=>drawMud(m,i,t)));for(const s of G.stacks)if(s.x>G.cam-90&&s.x<G.cam+VIEW+90)add(s.z,()=>drawStack(s,t));

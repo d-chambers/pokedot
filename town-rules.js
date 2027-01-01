@@ -54,7 +54,7 @@ const NIGHTS=[
 const have=(S,id)=>S.done.includes(id),all=(S,k)=>S.things.filter(t=>t.k===k),one=(S,k)=>S.things.find(t=>t.k===k),home=(S,p)=>S.things.find(t=>t.id===p.h),living=(S,h)=>S.folk.filter(p=>p.h===h.id);
 const add=(S,k,x,y)=>{const t={id:S.ids++,k,x,y,hp:T[k].hp||9,wait:0};S.things.push(t);S.ver++;return t};
 // Everybody who was caught, but has no house, sleeps in the nest boxes. Whoever had a name keeps it, and everything they learned. One of each kind looks out, the newest kind first
-const asleep=S=>{const n={};for(const k of S.rodents)n[k]=(n[k]||0)+1;for(const p of S.folk)if(p.h>=0)n[p.k]--;return Object.entries(n).filter(e=>e[1]>0)};
+const asleep=S=>{const n={};for(const k of S.rodents)n[k]=(n[k]||0)+1;for(const p of S.folk)if(p.h>=0)n[p.k]--;const a=Object.entries(n).filter(e=>e[1]>0),i=a.length>3?(S.turn||0)%a.length:0;return[...a.slice(i),...a.slice(0,i)]};
 const named=S=>{const used=new Set([...S.folk.map(p=>p.n),...S.gone.map(g=>g.n)]);for(let i=0;i<9999;i++)if(!used.has(i))return i};
 const nameOf=n=>WHO[n%WHO.length][0]+(n<WHO.length?'':' '+['','the Second','the Third','the Fourth'][Math.floor(n/WHO.length)]),habitOf=n=>WHO[n%WHO.length][1];
 function make(save,rand=Math.random){const w=save.town,S={rand,ids:1,ver:0,t:0,phase:'day',done:save.done.filter(k=>BRINGS[k]),party:save.done.includes('finale'),rodents:[...save.rodents],things:[],folk:[],gone:[],nights:w?.nights||0,food:w?.food??6,books:w?.books||0,stolen:w?.stolen||0,best:w?.best||0,safe:w?.safe||0,seen:[...w?.seen||[]],told:[...w?.told||[]],foes:[],ev:[],news:[],dot:{x:455,y:262,st:'sit',t:0,rest:0,dir:1},seed:(save.g||0)*97+(w?.nights||0)*31+(w?.tries||0)*7,tries:w?.tries||0};
@@ -112,7 +112,7 @@ const real=S=>S.nights<S.done.length;
 function nightfall(S,practice=!real(S)){Object.assign(S,{phase:'night',practice,wool:null,start:{food:S.food,books:S.books,stolen:S.stolen},nt:0,foes:[],balls:[],ev:[],taken:null,lostOne:0,late:0,light:0,egg:S.nights>0?1:0,played:0,total:S.plan.reduce((n,g)=>n+g.n,0),score:{light:0,town:0,dot:0,junk:0,food:0,books:0,back:0,saved:0,wonBack:0,learned:[],lost:[]}});S.queue=S.plan.flatMap((g,j)=>Array.from({length:g.n},(_,i)=>({at:g.t+3+i*(g.k==='ant'?.62:g.k==='silver'?.55:1.2),k:g.k,y:clamp(g.y+(i%2?1:-1)*(g.k==='ant'?15:24),16,D-16),g:j}))).sort((a,b)=>a.at-b.at);
   // A stolen book comes back in somebody's arms, being read
   if(S.stolen&&!practice){S.queue.push({at:9,k:'silver',y:D*.35+S.rand()*D*.3,reads:1});S.queue.sort((a,b)=>a.at-b.at);S.total++}
-  for(const t of S.things){t.hp=T[t.k].hp||9;t.wait=0;t.held=0;t.on=0}for(const p of S.folk){stand(S,p);p.held=0;p.down=0;p.slept=0;p.did=1}Object.assign(S.dot,{st:'sit',rest:0,t:0});walls(S);S.ver++}
+  for(const t of S.things){t.hp=T[t.k].hp||9;t.wait=0;t.held=0;t.on=0}for(const p of S.folk){stand(S,p);p.held=0;p.down=0;p.slept=0;p.did=1}Object.assign(S.dot,{st:'sit',rest:0,t:0,next:null});walls(S);S.ver++}
 // Lines of hubcaps that touch become one long line
 function walls(S){const w=all(S,'caps').filter(t=>t.hp>0).map(t=>({x:t.x,y0:t.y-T.caps.wall,y1:t.y+T.caps.wall,of:[t]})).sort((a,b)=>a.y0-b.y0);S.walls=[];for(const a of w){const b=S.walls.find(b=>Math.abs(b.x-a.x)<44&&a.y0<b.y1+22);if(b){b.y1=Math.max(b.y1,a.y1);b.of.push(...a.of)}else S.walls.push(a)}}
 const awake=(S,p)=>S.phase==='night'&&p.h>=0&&p.st!=='taken'&&home(S,p)?.hp>0;

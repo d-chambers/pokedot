@@ -175,7 +175,7 @@ over(c,G,t){const b=G.boss;if(!b)return;
 // Head over heels, once for every bounce
 hero(c,k,t,p){if(k.boing&&k.st==='jump'&&k.boingF<26&&!still.matches){const q=k.boingF/26;c.translate(0,-60);c.rotate(TAU*q*q*(3-2*q));c.translate(0,60)}drawFighter(c,p)},
 tips:t=>['Jump at a dumpster. Shut lids bounce!','','A moth! Too high to swipe. Jump first, or wait until it dives.','Two of them! Bounce on their lids.','Runaway dumpster! Get out of the red lane, or bounce on it.','Who needs this many screens?',''],
-goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'The blue light gives him away. Slam that lid!':'A bounce shakes everybody up when I land.',
+goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?['The blue light gives him away. Slam that lid!','He’s high up. Bounce off a lid to reach him!','Keep out of the red lane. When he stops, get him!'][G.boss.round-1]:'A bounce shakes everybody up when I land.',
 won:G=>['Game over!',`Dot caught ${G.caught.length} rodents, and met somebody with a second controller.`],
 talks:[
 [{s:'Somebody is living in there. When the lid rattles, look out for flying trash.',art:(c,t)=>{at0(c,70,58,0,1.35,c=>dumpster2(c,{lift:1,col:PAINTS[1],say:'TREASURE',inside:c=>{c.save();c.translate(0,18);c.scale(-1.4,1.4);drawRodent(c,'mouse',{t});c.restore()}}));at0(c,-40,-50+wave(t,4,6),t*2,1.6,c=>junkArt(c,0));pageDot(c,t,-170,100,.74,{lean:-.12,aF:[-.6,34]})}},
