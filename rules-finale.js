@@ -125,7 +125,7 @@ waves:[
 {x:5600,foes:[],boss:'ivy',think:1,helpers:0}],
 make(G){Object.assign(G,{pals:FRIENDS.filter(o=>o.after<G.wave).map((o,i)=>newPal(o,G.cat.x-60-i*20,'with')),vac:{st:G.wave>4?'friend':'dock',x:3230,z:16,f:0,dir:-1},falls:[],paw:null,call:null,wait:0,calls:0,clock:0,dropped:0,side:1,was:G.wave,later:null})},
 // Friends make every hit count for more
-strike(G,c,m){const more=m.dmg*(power(G)-1);for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id)||f.st==='dizzy'||guarded(f,c))continue;const dx=(f.x-c.x)*c.face,far=m.reach+(FOES[f.k].wide||0);if(dx<(m.both?-far:-18)||dx>far||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90)continue;f.hp=Math.max(1,f.hp-more)}},
+strike(G,c,m){const more=m.dmg*(power(G)-1);for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id)||f.st==='dizzy'||guarded(f,c))continue;const dx=(f.x-c.x)*c.face,far=m.reach+(FOES[f.k].wide||0);if(dx<(m.both?-far:-18)||dx>far||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90||f.guard||shelled(G,f,(m.both&&dx<0?-1:1)*c.face))continue;f.hp=Math.max(1,f.hp-more)}},
 step(G){const c=G.cat;if(G.wave!==G.was){G.was=G.wave;joinIn(G,G.wave-1);G.paw=null;G.later=null;if(['warn','off'].includes(G.vac.st))G.vac.st='off'}
   if(c.st==='net'){if(c.f<10)for(const f of G.foes)if(!c.hit.includes(f.id))c.hit.push(f.id);if(c.f===8)callAll(G)}
   if(G.wait>0&&--G.wait===0&&G.pals.length)say(G,'ready');if(!c.vx||G.call);else G.side+=(Math.sign(c.vx)-G.side)*.05;

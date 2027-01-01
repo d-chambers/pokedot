@@ -61,7 +61,9 @@ const add=(S,k,x,y)=>{const t={id:S.ids++,k,x,y,hp:T[k].hp||9,wait:0,on:0,song:0
 const asleep=S=>{const n={};for(const k of S.rodents)n[k]=(n[k]||0)+1;for(const p of S.folk)if(p.h>=0)n[p.k]--;const a=Object.entries(n).filter(e=>e[1]>0),i=a.length>3?(S.turn||0)%a.length:0;return[...a.slice(i),...a.slice(0,i)]};
 const named=S=>{const used=new Set([...S.folk.map(p=>p.n),...S.gone.map(g=>g.n)]);for(let i=0;i<9999;i++)if(!used.has(i))return i};
 const nameOf=n=>WHO[n%WHO.length][0]+(n<WHO.length?'':' '+['','the Second','the Third','the Fourth'][Math.floor(n/WHO.length)]),habitOf=n=>WHO[n%WHO.length][1];
-function make(save,rand=Math.random){const w=save.town,S={rand,ids:1,ver:0,t:0,phase:'day',done:save.done.filter(k=>BRINGS[k]),party:save.done.includes('finale'),rodents:[...save.rodents],things:[],folk:[],gone:[],nights:w?.nights||0,food:w?.food??6,scrap:w?.scrap??8,books:w?.books||0,stolen:w?.stolen||0,best:w?.best||0,safe:w?.safe||0,seen:[...w?.seen||[]],told:[...w?.told||[]],foes:[],balls:[],ev:[],news:[],coins:0,wood:true,granted:w?.granted||0,g:save.g||0,tries:w?.tries||0,gear:{...w?.gear},learned:[...w?.learned||[]],style:w?.style||'',paid:{...w?.paid},tools:Math.min(3,save.tools?.length||0),brought:0,shop:0};
+// Easy, medium and hard, like MODES in fight.js. n: how many bugs come, nerve: how tough they are
+const MODES={easy:{n:.9,nerve:.95},medium:{n:1.1,nerve:1.12},hard:{n:1.25,nerve:1.3}},modeOf=S=>MODES[S.mode]||{n:1,nerve:1};
+function make(save,rand=Math.random){const w=save.town,S={mode:save.level||'',tiger:[...w?.tiger||[]],wears:w?.wears||'',rand,ids:1,ver:0,t:0,phase:'day',done:save.done.filter(k=>BRINGS[k]),party:save.done.includes('finale'),rodents:[...save.rodents],things:[],folk:[],gone:[],nights:w?.nights||0,food:w?.food??6,scrap:w?.scrap??8,books:w?.books||0,stolen:w?.stolen||0,best:w?.best||0,safe:w?.safe||0,seen:[...w?.seen||[]],told:[...w?.told||[]],foes:[],balls:[],ev:[],news:[],coins:0,wood:true,granted:w?.granted||0,g:save.g||0,tries:w?.tries||0,gear:{...w?.gear},learned:[...w?.learned||[]],style:w?.style||'',paid:{...w?.paid},tools:Math.min(3,save.tools?.length||0),brought:0,shop:0};
   if(w){const ids=[];for(const[k0,x,y]of w.things){// An older town had lamps, and flowers where the gardens are now
       const k=k0==='flowers'?'garden':k0,spare=k0==='lamp'||k0==='flowers'&&all(S,'garden').length>=T.garden.max;if(spare)S.scrap+=k0==='lamp'?4:2;ids.push(T[k]&&!spare?add(S,k,x,y).id:-1)}
     // Before there was peace, the third number meant something else
@@ -81,7 +83,7 @@ function make(save,rand=Math.random){const w=save.town,S={rand,ids:1,ver:0,t:0,p
   fill(S);S.ev=[];S.plan=plan(S);for(const p of S.folk)stand(S,p);return S}
 const pal=(k,n,h)=>({k,n,h,x:0,y:0,st:'stand',wait:0,dir:1,glad:0});
 // What goes into the save. Houses are remembered by their place in the list of things. A night that is not over counts for nothing yet, except who was lost
-function pack(S){const q=S.phase==='night'?S.start:{},things=S.things.slice(0,q.n??S.things.length);return{nights:S.nights,food:q.food??S.food,scrap:q.scrap??S.scrap,books:q.books??S.books,stolen:q.stolen??S.stolen,best:S.best,safe:S.safe,granted:S.granted,tries:S.tries,gear:S.gear,learned:S.learned,style:S.style,paid:S.paid,seen:S.seen,told:S.told,things:things.map(t=>[t.k,Math.round(t.x),Math.round(t.y)]),folk:S.folk.map(p=>[p.k,p.n,p.glad,S.things.findIndex(t=>t.id===p.h)]),gone:S.gone.map(g=>[g.k,g.n])}}
+function pack(S){const q=S.phase==='night'?S.start:{},things=S.things.slice(0,q.n??S.things.length);return{nights:S.nights,food:q.food??S.food,scrap:q.scrap??S.scrap,books:q.books??S.books,stolen:q.stolen??S.stolen,best:S.best,safe:S.safe,granted:S.granted,tries:S.tries,gear:S.gear,tiger:S.tiger,wears:S.wears,learned:S.learned,style:S.style,paid:S.paid,seen:S.seen,told:S.told,things:things.map(t=>[t.k,Math.round(t.x),Math.round(t.y)]),folk:S.folk.map(p=>[p.k,p.n,p.glad,S.things.findIndex(t=>t.id===p.h)]),gone:S.gone.map(g=>[g.k,g.n])}}
 // ---------- The day ----------
 const spanOf=t=>T[t.k].wall?{x0:t.x-14,x1:t.x+14,y0:t.y-T.caps.wall,y1:t.y+T.caps.wall}:{x0:t.x-T[t.k].r,x1:t.x+T[t.k].r,y0:t.y-T[t.k].r*.82,y1:t.y+T[t.k].r*.82};
 const overlap=(a,b)=>a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1;
@@ -95,6 +97,9 @@ function buyGear(S,k){if(!canGear(S,k))return false;S.scrap-=gearCost(S,k);S.gea
 // Royal's gym: Dot learns to get his energy back faster, or to make his special stronger. He can learn both, but he only ever uses one of them, and changing over is free
 const TRAIN={fast:14,strong:14},canTrain=(S,k)=>S.phase==='day'&&!!one(S,'gym')&&!S.learned.includes(k)&&S.scrap>=TRAIN[k];
 function train(S,k){if(S.phase!=='day'||!TRAIN[k])return false;if(!S.learned.includes(k)){if(!canTrain(S,k))return false;S.scrap-=TRAIN[k];S.learned.push(k)}S.style=k;return true}
+// Secret gear: the first two are for sale in a medium game, and all four in a hard one. Dot wears one piece of it at a time, and may change it every day. The mask and the bell need energy, so Royal comes first
+const TIGER={claws:24,mask:24,bell:28,lives:32},tigerCost=(S,k)=>TIGER[k]-S.tools,tigerShelf=S=>Object.keys(TIGER).filter(k=>(S.mode==='hard'||S.mode==='medium'&&['claws','mask'].includes(k))&&one(S,'gear')&&(['claws','lives'].includes(k)||one(S,'gym')));
+function wearTiger(S,k){if(S.phase!=='day'||!tigerShelf(S).includes(k))return false;if(!S.tiger.includes(k)){if(S.scrap<tigerCost(S,k))return false;S.scrap-=tigerCost(S,k);S.tiger.push(k)}S.wears=k;return true}
 // At night there is only time for defenses
 const shelf=S=>(peace(S)?['house','garden','fountain','bloom','hive','cellar','bell','market','statue']:['sling','spring','caps','hose','horn','house','garden','hive','cellar','bell','market','statue']).filter(k=>have(S,SHOWN[k])&&(S.phase==='day'||T[k].junk));
 // In peace there is room for more houses, so that nobody has to sleep in the nest boxes
@@ -112,7 +117,7 @@ const toward=(o,x,y,d)=>{const l=hyp(x-o.x,y-o.y);if(l<=d){o.x=x;o.y=y;return tr
 function dayStep(S,dt){for(const p of S.folk){if(p.held)continue;if(p.want){const at=post(S,p);p.st=toward(p,at.x,at.y,58*dt)?'stand':'walk';p.go=null;continue}if(!p.go){p.go=errand(S,p);p.st='walk'}if(p.st==='walk'){if(toward(p,p.go.x,p.go.y,58*dt)){p.st='work';p.busy=p.go.t}}else if((p.busy-=dt)<0)p.go=null}}
 // ---------- Tonight ----------
 // Which gangs come, and where. Chosen in the morning, so that the day can show it, and the same again after the page was closed. Without a school there are no silverfish
-function plan(S){if(peace(S))return[];const r=dice(S.g*97+S.nights*31+S.tries*7+5),n=Math.min(S.nights,NIGHTS.length-1),out=[];for(const[t,k0,m]of NIGHTS[n]){const k=k0==='silver'&&!one(S,'school')?'ant':k0;let y=0;for(let i=0;i<30;i++){y=DOOR[0]+24+r()*(DOOR[1]-DOOR[0]-48);if(!out.some(g=>Math.abs(g.t-t)<7&&Math.abs(g.y-y)<80))break}out.push({t,k,n:m,y})}return out}
+function plan(S){if(peace(S))return[];const r=dice(S.g*97+S.nights*31+S.tries*7+5),n=Math.min(S.nights,NIGHTS.length-1),out=[];for(const[t,k0,m]of NIGHTS[n]){const k=k0==='silver'&&!one(S,'school')?'ant':k0;let y=0;for(let i=0;i<30;i++){y=DOOR[0]+24+r()*(DOOR[1]-DOOR[0]-48);if(!out.some(g=>Math.abs(g.t-t)<7&&Math.abs(g.y-y)<80))break}out.push({t,k,n:Math.max(1,Math.round(m*modeOf(S).n)),y})}return out}
 // Every finished level brings one real night. After that there are practice nights, and nothing can be lost in those
 const real=S=>S.nights<S.done.length;
 // ---------- Peace. After the story and its last night nobody attacks any more, because there is a bowl of food outside the door ----------
@@ -220,7 +225,7 @@ function away(S,f){f.st='gone';if(f.has==='pal'){const p=f.pal;S.taken=null;if(S
 // ---------- One step ----------
 // Each night the same bugs are a little tougher and quicker
 function step(S,dt){S.t+=dt;if(S.phase!=='night'){dayStep(S,dt);return}S.nt+=dt;if(S.quiet){if(S.nt>4.5)dawn(S);return}const late=Math.min(11,S.nights);
-  while(S.queue.length&&S.queue[0].at<=S.nt){const q=S.queue.shift(),B=BUG[q.k],f={id:S.ids++,k:q.k,x:L+30,y:q.y,st:'come',nerve:B.nerve*(1+Math.max(0,late-TOUGH[0])*TOUGH[1]),fast:1+late*.03,stun:0,t:0,dir:-1,enter:1,has:q.reads?'book':'',reads:q.reads||0};f.full=f.nerve;if(one(S,'den')&&S.played<2&&!B.heavy&&!q.reads&&S.nt>12+S.played*18){S.played++;f.plays=7}S.foes.push(f)}
+  while(S.queue.length&&S.queue[0].at<=S.nt){const q=S.queue.shift(),B=BUG[q.k],f={id:S.ids++,k:q.k,x:L+30,y:q.y,st:'come',nerve:B.nerve*modeOf(S).nerve*(1+Math.max(0,late-TOUGH[0])*TOUGH[1]),fast:1+late*.03,stun:0,t:0,dir:-1,enter:1,has:q.reads?'book':'',reads:q.reads||0};f.full=f.nerve;if(one(S,'den')&&S.played<2&&!B.heavy&&!q.reads&&S.nt>12+S.played*18){S.played++;f.plays=7}S.foes.push(f)}
   defend(S,dt);for(const p of S.folk)if(p.st==='back'){const at=post(S,p);if(toward(p,at.x,at.y,105*dt)){p.st='stand';p.dir=1}}for(const b of S.balls)ballStep(S,b,dt);S.balls=S.balls.filter(b=>!b.end);for(const f of S.foes)bugStep(S,f,dt);S.foes=S.foes.filter(f=>f.st!=='gone');
   // First light. Bugs with empty hands go home, so no night takes much longer than a minute
   if(!S.queue.length&&(S.late+=dt)>20){if(S.light<1){S.light=1;S.ev.push(['light'])}for(const f of S.foes)if(!f.has&&!f.fly&&f.st!=='flee'&&!f.grab)run(S,f);
@@ -238,4 +243,4 @@ function dawn(S){const s=S.score;S.phase='day';S.balls=[];S.tries++;s.practice=S
     // When everybody is happy, a few think of something new every morning
     else{if(S.folk.every(p=>p.glad))for(let i=0;i<Math.min(3,S.folk.length);i++)S.folk[(S.tries*3+i)%S.folk.length].glad=0}}
   fill(S);for(const t of S.things){t.hp=sturdy(S,t);t.song=0}for(const p of S.folk){p.st='stand';p.go=null}S.plan=plan(S);S.ver++;S.ev.push(['dawn',s])}
-return{TRAIN,canTrain,train,sturdy,GEARS,gearCost,canGear,buyGear,helpers,L,D,DOOR,BEDS,T,BUG,BRINGS,SHOWN,LEVELS,NIGHTS,TOUGH,WHO,make,pack,step,nightfall,layEgg,onSpring,buy,move,fill,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,asleepAt,wet,post,real,peace,disarm,wishes,grant,WISH,JOBS,SELL,have,income,finds,fed,plan,dice,far,goals,steer,walls}})();
+return{tigerCost,tigerShelf,wearTiger,TRAIN,canTrain,train,sturdy,GEARS,gearCost,canGear,buyGear,helpers,L,D,DOOR,BEDS,T,BUG,BRINGS,SHOWN,LEVELS,NIGHTS,TOUGH,WHO,make,pack,step,nightfall,layEgg,onSpring,buy,move,fill,free,fits,price,shelf,can,left,asleep,all,one,home,living,nameOf,habitOf,asleepAt,wet,post,real,peace,disarm,wishes,grant,WISH,JOBS,SELL,have,income,finds,fed,plan,dice,far,goals,steer,walls}})();

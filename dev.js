@@ -16,7 +16,7 @@ for(const b of BOSSES)for(const[row,draw,k,poses,left=0]of b.rows){const id=row?
 for(const id in SPECIES){const s=SPECIES[id],k=Math.min(2.1,76/s.look.w),r=o=>scaled(k,(c,t)=>drawRodent(c,id,{t,...o}));addPerson('rodent-'+id,'Rodents',s.n,'Can be caught','',"#d6e6b8",[['Stand',r({})],['Walk',r({walk:1})],['Dizzy',r({dizzy:1})],['Asleep',r({sleep:1})],['On guard',r({guard:1})],['Thimble helmet',r({hat:'thimble'})]])}
 // Drawn as big next to each other as they are in the fights
 for(const[k,n,d,draw,words]of KITCHEN){const pose=(st,...a)=>scaled(1.3,(c,t)=>{c.translate(k==='roll'?st==='hit'?-60:-34:0,0);draw(c,st,t,...a)});addPerson('cook-'+k,'Cooks in Grandma’s Pantry',n,'Can be caught',d,'#f7dfc0',[...POSES(words).map(([st,w])=>[w,pose(st)]),...k==='roll'?[['Roll a cabbage',pose('push','cabbage')],['Roll a cheese',pose('push','cheese')]]:[]])}
-const BUG_NAMES={ant:'Ant',spider:'Spider',centi:'Centipede',big:'Large spider',snake:'Snake'};
+const BUG_NAMES={ant:'Ant',spider:'Spider',centi:'Centipede',big:'Large spider',beetle:'Armor beetle (medium)',stink:'Stinkbug (medium)',queen:'Ant queen (hard)',mantis:'Mantis (hard)',snake:'Snake'};
 for(const id in BUGS){const n=BUG_NAMES[id]||id,k=(FOES[id]?.size||1.2)*.87,b=(go,curl)=>scaled(k,(c,t)=>BUGS[id](c,t,go,curl));addPerson('bug-'+id,'Bugs',n,'Can be fought, never caught','','#cfd8e6',[['Stand',b(0)],['Walk',b(1)],...id==='centi'?[['Rolled up',b(0,1)]]:[]])}
 const linesOf=id=>ALL_LINES.filter(l=>l.who===id);
 // ---------- Pictures. Only those on the screen are drawn ----------

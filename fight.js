@@ -26,7 +26,28 @@ centi:{hp:40,speed:2.2,dmg:16,windup:44,lunge:7.4,rest:80,size:1.05,h:48,roll:46
 big:{hp:58,speed:1.5,dmg:22,windup:48,lunge:7,rest:76,size:1.49,h:86,bug:1,wide:26},
 snake:{hp:70,speed:1.6,dmg:22,windup:50,lunge:9.6,rest:84,size:1.15,h:84,bug:1}};
 // From the basement on (giant:1 in a level) the giant spiders are the scary ones: tougher, faster, and they hit harder
-const GIANT={...FOES.big,hp:96,speed:2.1,dmg:28,windup:40,lunge:8.8,rest:52},traits=(G,k)=>k==='big'&&G.L.giant?GIANT:FOES[k];
+const GIANT={...FOES.big,hp:96,speed:2.1,dmg:28,windup:40,lunge:8.8,rest:52},traits=(G,k)=>{const M=G.M;return G.kinds[k]||=(F=>M===PLAIN?F:{...F,hp:Math.round(F.hp*M.hp),speed:F.speed*M.speed,windup:Math.round(F.windup*M.wind),rest:Math.round(F.rest*M.rest)})(k==='big'&&G.L.giant?GIANT:FOES[k])};
+// ---------- Easy, medium and hard ----------
+// Easy is for 8 to 10 years, medium for 12 and 13, and hard for people who play a lot. Chosen with a new game, and it stays that way, so in hard there is a little help too, but only after five losses: nobody should be stuck for good.
+// hurt: damage to Dot. hp, speed, wind, rest: of every enemy (wind is how long the ! shows before an attack, rest how long it waits after one). more: how many more attack at once. help: after how many losses in the same fight it gets easier . milk: how much a bowl heals
+const PLAIN={hurt:1,hp:1,speed:1,wind:1,rest:1,more:0,help:2,milk:40},MODES={easy:{...PLAIN,hurt:.85,wind:1.15,rest:1.15,help:1},medium:{hurt:1.2,hp:1.05,speed:1.06,wind:.84,rest:.7,more:1,help:2,milk:35},hard:{hurt:1.5,hp:1.12,speed:1.1,wind:.75,rest:.55,more:1,help:5,milk:32}};
+// The beetle and the stinkbug come with medium, and the queen and the mantis only with hard. Each needs something else. The beetle's shell stops everything from the front: get behind it, land on it, or wait until it rests.
+// The stinkbug bursts into a cloud when somebody stays close. The queen keeps away and calls ants until she is beaten.
+// The mantis puts up its arms (f.guard), and whoever hits it then is hit back at once. Wait until the arms are down, or until it has struck
+const shelled=(G,f,push)=>f.k==='beetle'&&!['rest','fall','hurt'].includes(f.st)&&Math.sign(push)!==f.face&&!['leap','shadow'].includes(G.cat.st);
+Object.assign(FOES,{
+beetle:{hp:60,speed:1.7,dmg:17,windup:44,lunge:9,rest:96,size:1.35,h:60,bug:1,tiger:1,block(G,f,dmg,push){if(!shelled(G,f,push))return false;f.shake=8;say(G,'tink',{x:f.x,z:f.z,y:60});return true}},
+stink:{hp:34,speed:1.9,dmg:16,windup:44,lunge:0,rest:80,size:1.25,h:50,bug:1,tiger:1,step(G,f,walk){const c=G.cat,near=Math.abs(c.x-f.x)<96&&Math.abs(c.z-f.z)<34;if(f.st==='come'){f.face=Math.sign(c.x-f.x)||1;if(f.cool<=0&&near){f.st='wind';f.f=0;f.vx=0;say(G,'warn',{x:f.x,z:f.z,y:50});return true}walk(c.x-f.face*70,c.z,this.speed);return true}
+  if(f.st!=='wind')return false;f.vx=0;if(f.f>=this.windup){f.st='rest';f.f=0;f.cloud=40;say(G,'stinks',{x:f.x,z:f.z,y:30});if(Math.abs(c.x-f.x)<112&&Math.abs(c.z-f.z)<42&&c.y<80)wound(G,this.dmg,f.x);for(const o of G.foes)if(o!==f&&!out(o)&&!under(o)&&!['dizzy','fall','nap'].includes(o.st)&&Math.abs(o.x-f.x)<112&&Math.abs(o.z-f.z)<42)harm(G,o,10,Math.sign(o.x-f.x||1)*5,1)}return true}},
+mantis:{hp:56,speed:2.3,dmg:15,windup:30,lunge:9.4,rest:64,size:1.4,h:84,bug:1,tiger:1,
+step(G,f){f.guard=f.st==='come'&&(G.t+Math.floor(f.off*40))%190<110&&Math.abs(G.cat.x-f.x)<240;return false},
+block(G,f){if(!f.guard||G.cat.st==='shadow')return false;f.guard=false;f.shake=8;f.face=Math.sign(G.cat.x-f.x)||1;f.st='lunge';f.f=0;f.hitOnce=0;f.vy=3.6;say(G,'parry',{x:f.x,z:f.z,y:80});return true}},
+queen:{hp:52,speed:2.2,dmg:10,windup:50,lunge:0,rest:60,size:1.5,h:70,bug:1,tiger:1,step(G,f,walk){const c=G.cat;if(!['come','wind'].includes(f.st))return false;f.face=Math.sign(c.x-f.x)||1;f.calls=(f.calls||0)+1;
+  if(f.st==='come'){const side=f.x<c.x?-1:1;let x=c.x+side*330;if(x<G.cam+50||x>G.cam+VIEW-50)x=mid(x,G.cam+50,G.cam+VIEW-50);walk(x,DEPTH*.5+Math.sin(G.t*.01+f.off)*DEPTH*.3,this.speed);if(f.calls>280&&G.foes.filter(o=>o.k==='ant'&&!out(o)).length<3&&f.x>G.cam&&f.x<G.cam+VIEW){f.st='wind';f.f=0;f.vx=0;say(G,'warn',{x:f.x,z:f.z,y:70})}}
+  else{f.vx=0;if(f.f>=this.windup){f.calls=0;f.st='come';f.f=0;say(G,'summon',{x:f.x,z:f.z,y:80});for(const s of[-1,1])spawn(G,'ant',s,0,0)}}return true}}});
+// Where they turn up: in medium in two fights of a level and in hard in three, always another one, and never in a fight with a boss. The level itself stays as it is
+const TIGERS={medium:['beetle','stink'],hard:['beetle','queen','stink','mantis']};
+function reinforce(L,id,mode){const T=TIGERS[mode];if(!T)return L;const n=Object.keys(STAGES).indexOf(id);return{...L,waves:L.waves.map((w,i)=>{if(w.boss||(mode==='hard'?i%2<1:i%3<2))return w;const k=T[((mode==='hard'?i>>1:(i+1)/3)+n)%T.length],m=(w.more||[]).map(g=>[...g]);if(!m.length)return{...w,foes:[...w.foes,[k,1]]};m[m.length-1].push([k,-1]);return{...w,more:m}})}}
 const out=f=>f.st==='caught'||f.st==='flee';
 const under=f=>!!FOES[f.k].dig&&(f.st==='come'||f.st==='wind');
 // dur = length, on/off = when it can hit, reach = how far in front, z = how far to the side
@@ -72,15 +93,15 @@ crates:[[820,20,''],[1520,104,'mouse'],[2240,24,''],[2980,106,''],[3000,18,'rat'
 const DIZZY=480,HP=100,MISS=16;
 const mid=(v,a,b)=>Math.max(a,Math.min(b,v));
 // losses = how many times in a row Dot has lost this fight. gear = see KIT.
-// from = {wave,tools,got,losses,gear,special,style}: start again at that fight, with an empty net but any tools and scrap already found. mark = the fight to go back to, and how many were caught when it began
-function newFight(rand=Math.random,from,id='coop'){const L=STAGES[id],w=from?.wave||0,room=roomOf(L,L.waves[w].x),x0=w&&roomOf(L,L.waves[w-1].x)===room?L.waves[w-1].x:roomEnds(L,room)[0]+150,tools=[...from?.tools||[]],got=[...from?.got||[]],gear={net:0,collar:0,boots:0,lunch:0,wraps:0,...from?.gear},max=HP+KIT.collar.hp*gear.collar,soft=from?.losses>1?Math.min(.5,.15*from.losses):0;const G={L,tools,boss:null,got,gear,special:SPECIALS.includes(from?.special)?from.special:'',style:from?.style||'',energy:POWER.start,hairballs:[],soft,snack:gear.lunch,found:0,hiding:[...L.crates||[],...L.bins||[]].filter(b=>b[0]>x0&&FOES[b.at(-1)]).length,crates:(L.crates||[]).filter(b=>b[0]>x0&&!tools.includes(b[2])&&!got.includes(b[0])).map(([x,z,item])=>({x,z,item})),steam:(L.steam||[]).map(([x,z,o])=>({x,z,o,hit:[]})),rand,think:null,thought:[],more:0,sacks:[],love:0,mark:{wave:w,had:0},t:0,room,door:null,been:[],naps:(L.naps||[]).map(([x,z,k])=>({x,z,k})),cam:camIn(L,room,x0-VIEW*.42),wave:w,locked:false,over:'',ended:0,stop:0,caught:[],foes:[],hen:null,henIn:0,bowls:L.bowls.filter(b=>b[0]>x0).map(([x,z])=>({x,z})),next:1,ev:[],
+// from = {wave,tools,got,losses,gear,special,style,tiger,mode}: start again at that fight, with an empty net but any tools and scrap already found. mark = the fight to go back to, and how many were caught when it began
+function newFight(rand=Math.random,from,id='coop'){const M=MODES[from?.mode]||PLAIN,L=reinforce(STAGES[id],id,from?.mode),w=from?.wave||0,room=roomOf(L,L.waves[w].x),x0=w&&roomOf(L,L.waves[w-1].x)===room?L.waves[w-1].x:roomEnds(L,room)[0]+150,tools=[...from?.tools||[]],got=[...from?.got||[]],gear={net:0,collar:0,boots:0,lunch:0,wraps:0,...from?.gear},max=HP+KIT.collar.hp*gear.collar,again=from?.losses>=M.help?from.losses+2-M.help:0,soft=Math.min(.5,.15*again);const G={L,M,mode:from?.mode||'',kinds:{},tiger:from?.tiger||'',lives:from?.tiger==='lives'?1:0,met:[],tools,boss:null,got,gear,special:SPECIALS.includes(from?.special)?from.special:'',style:from?.style||'',energy:POWER.start,hairballs:[],soft,snack:gear.lunch,found:0,hiding:[...L.crates||[],...L.bins||[]].filter(b=>b[0]>x0&&FOES[b.at(-1)]).length,crates:(L.crates||[]).filter(b=>b[0]>x0&&!tools.includes(b[2])&&!got.includes(b[0])).map(([x,z,item])=>({x,z,item})),steam:(L.steam||[]).map(([x,z,o])=>({x,z,o,hit:[]})),rand,think:null,thought:[],more:0,sacks:[],love:0,mark:{wave:w,had:0},t:0,room,door:null,been:[],naps:(L.naps||[]).map(([x,z,k])=>({x,z,k})),cam:camIn(L,room,x0-VIEW*.42),wave:w,locked:false,over:'',ended:0,stop:0,caught:[],foes:[],hen:null,henIn:0,bowls:L.bowls.filter(b=>b[0]>x0).map(([x,z])=>({x,z})),next:1,ev:[],
   cat:{x:x0,z:70,y:0,vx:0,vy:0,vz:0,face:1,hp:max,max,st:'idle',f:0,safe:0,combo:0,comboT:0,rest:0,hit:[],queue:[],run:0,tap:0,tapT:0,was:0}};L.make?.(G);
   // After two losses in the same fight everything hurts a little less, and there is a bowl of milk next to Dot
   if(soft)G.bowls.push({x:x0+70,z:DEPTH*.7});return G}
 // What Dot wears from the Gear Shop in the town: how often each thing was bought, 0 to 2. Every level can be won without any of it
 const KIT={net:{reach:22,z:9},collar:{hp:15},boots:{jump:.6,pounce:.9},lunch:{heal:[0,35,60],low:30},wraps:{dmg:.12}};
 // hat: 1 = a thimble helmet, 2 = goes to Royal's gym, so it is bigger and can take more
-function spawn(G,k,side,lazy,i,hat){const F=traits(G,k),fit=hat===2;if(fit)hat=0;const hp=fit?Math.round(F.hp*1.4):F.hp;G.foes.push({id:G.next++,k,x:side>0?G.cam+VIEW+50+i*46:G.cam-50-i*46,z:20+G.rand()*(DEPTH-40),y:0,vx:0,vy:0,face:-side,fit,hp,top:hp,st:'come',f:0,cool:50+G.rand()*70,lazy,hat,off:G.rand()*7,shake:0})}
+function spawn(G,k,side,lazy,i,hat){const F=traits(G,k),fit=hat===2;if(fit)hat=0;const hp=fit?Math.round(F.hp*1.4):F.hp;G.foes.push({id:G.next++,k,x:side>0?G.cam+VIEW+50+i*46:G.cam-50-i*46,z:20+G.rand()*(DEPTH-40),y:0,vx:0,vy:0,face:-side,fit,hp,top:hp,st:'come',f:0,cool:50+G.rand()*70,lazy,hat,off:G.rand()*7,shake:0});if(F.tiger&&!G.met.includes(k)){G.met.push(k);say(G,'meet',{s:k})}}
 const say=(G,k,o={})=>G.ev.push({k,...o});
 // Scrap for the town. G.got lists the crates it came out of and the combos that earned some, so that each pays once in a level, even after a loss
 const SCRAP=3,TRICKS=['spin','slide','leap'];
@@ -103,7 +124,9 @@ function harm(G,f,dmg,push,down){if(FOES[f.k].block?.(G,f,dmg,push,down))return;
   // Light swipes bounce off a thimble helmet. A heavy hit knocks it off
   if(f.hat){if(!down){f.shake=8;f.vx=push*.3;say(G,'tink',{x:f.x,z:f.z,y:60});return}f.hat=0;say(G,'hatoff',{x:f.x,z:f.z,y:60})}
   f.hp=Math.max(0,f.hp-dmg);f.vx=push;f.f=0;f.shake=8;G.stop=down?6:3;say(G,'hit',{x:f.x,z:f.z,y:34,big:!!down});if(f.hp<=0||down){f.st='fall';f.vy=down?5.5:4}else f.st='hurt'}
-function wound(G,dmg,from){const c=G.cat;if(c.safe>0||c.st==='down'||c.f<=MOVES[c.st]?.safe||G.over)return false;c.hp=Math.max(0,c.hp-Math.ceil(dmg*(1-G.soft)));c.f=0;c.combo=0;c.queue=[];c.vx=Math.sign(c.x-from||-c.face)*4;c.safe=70;c.st=c.hp<=0?'down':'hurt';if(c.y>0||c.hp<=0)c.vy=4;G.stop=5;say(G,'ouch',{x:c.x,z:c.z,y:60});if(c.hp<=0){G.over='lost';say(G,'lost')}return true}
+function wound(G,dmg,from){const c=G.cat;if(c.st==='dodge'&&c.f<=MOVES.dodge.safe&&G.tiger==='bell'&&!c.hit.includes('bell')){c.hit.push('bell');G.energy=Math.min(POWER.full,G.energy+POWER.dodge);say(G,'perfect',{x:c.x,z:c.z,y:110})}if(c.safe>0||c.st==='down'||c.f<=MOVES[c.st]?.safe||G.over)return false;c.hp=Math.max(0,c.hp-Math.ceil(dmg*G.M.hurt*(1-G.soft)));
+  // Nine lives: once in every fight Dot gets up again
+  if(c.hp<=0&&G.lives){G.lives=0;c.hp=40;c.f=0;c.queue=[];start(c,'hurt');c.vy=4;c.safe=120;G.energy=G.special?POWER.full:G.energy;G.stop=10;say(G,'again',{x:c.x,z:c.z,y:110});return true}c.f=0;c.combo=0;c.queue=[];c.vx=Math.sign(c.x-from||-c.face)*4;c.safe=70;c.st=c.hp<=0?'down':'hurt';if(c.y>0||c.hp<=0)c.vy=4;G.stop=5;say(G,'ouch',{x:c.x,z:c.z,y:60});if(c.hp<=0){G.over='lost';say(G,'lost')}return true}
 // Remembers the next two presses for a moment, so quick tapping still makes a combo
 // I.presses gives them in the order they were made
 const remember=(c,I)=>{for(const b of I.presses||['swipe','pounce','jump','net','power'].filter(b=>I[b]))if(c.queue.length<2)c.queue.push({b,t:34});else if(b!=='swipe')c.queue[1]={b,t:34}};
@@ -120,13 +143,16 @@ function usePower(G,I){const c=G.cat;if(!G.special||G.held||c.st==='down')return
   // A dodge goes where the stick points, or straight back
   G.energy-=POWER.dodge;const mx=pushX(I),mz=(I.down?1:0)-(I.up?1:0);start(c,'dodge');c.combo=0;c.queue=[];c.vx=(mx||(mz?0:-c.face))*10.5;c.vz=mz*6;say(G,'dodge',{x:c.x,z:c.z,y:20})}
 function powerStep(G){const c=G.cat;
+  // Secret gear, one piece at a time: not for sale in an easy game. The third swipe sends out a wave, or a dodge hits whoever is in the way. The bell and the nine lives are in wound
+  if(G.tiger==='claws'&&c.st==='swipe3'&&c.f===8)G.hairballs.push({x:c.x+c.face*70,z:c.z,y:0,face:c.face,st:'wave',hit:[...c.hit],f:0});
+  if(G.tiger==='mask'&&c.st==='dodge'&&c.f>1&&c.f<18)strike(G,c,{reach:50,z:34,dmg:12,push:5,down:1,both:1});
   if(c.st==='hairball'&&c.f===12){G.hairballs.push({x:c.x+c.face*40,z:c.z,y:0,face:c.face,st:'ball',hit:[],f:0});say(G,'coughed',{x:c.x+c.face*40,z:c.z,y:40})}
   // Gone for a moment, and then behind somebody
   if(c.st==='shadow'&&c.f===12){const f=prey(G),b=G.boss,to=f||(b&&Number.isFinite(b.x)&&Math.abs(b.x-c.x)<VIEW?b:null);c.y=0;c.vy=0;if(to){const side=Math.sign(to.x-c.x)||c.face,room=x=>mid(x,Math.max(G.cam,roomEnds(G.L,G.room)[0])+44,Math.min(G.cam+VIEW,roomEnds(G.L,G.room)[1])-44);let x=room(to.x+side*62);if(Math.abs(x-to.x)<30)x=room(to.x-side*62);c.x=x;c.z=mid(to.z||0,0,DEPTH);c.face=Math.sign(to.x-c.x)||1}c.hit=[];c.prey=f?.id||0;say(G,'stepped',{x:c.x,z:c.z,y:40})}
   // The one he went for gets all of it, and whoever stands there too is only knocked over
   if(c.st==='shadow'&&c.f===17){const f=G.foes.find(f=>f.id===c.prey),n=POWER.shadow[G.style==='strong'?1:0];if(f&&!out(f)&&f.st!=='fall'&&f.st!=='dizzy'&&Math.abs(f.x-c.x)<130){c.hit.push(f.id);f.up=0;harm(G,f,n,c.face*6,1)}strike(G,c,{reach:96,z:36,dmg:12,push:6,down:1})}
   // A hairball rolls through everybody in its way, until it is off the screen
-  for(const b of G.hairballs){b.f++;b.x+=b.face*9.5;const big=G.style==='strong';strike(G,b,{reach:30,z:big?40:30,dmg:POWER.ball[big?1:0],push:8,down:1});if(b.x<G.cam-60||b.x>G.cam+VIEW+60)b.gone=1}
+  for(const b of G.hairballs){b.f++;b.x+=b.face*9.5;if(b.st==='wave'){strike(G,b,{reach:30,z:34,dmg:8,push:6,down:1});if(b.f>24)b.gone=1;continue}const big=G.style==='strong';strike(G,b,{reach:30,z:big?40:30,dmg:POWER.ball[big?1:0],push:8,down:1});if(b.x<G.cam-60||b.x>G.cam+VIEW+60)b.gone=1}
   G.hairballs=G.hairballs.filter(b=>!b.gone)}
 function catStep(G,I){const c=G.cat;c.f++;charge(G,POWER.rest);if(c.safe>0)c.safe--;if(c.rest>0)c.rest--;if(c.comboT>0&&--c.comboT===0)c.combo=0;
   remember(c,I);if(c.queue.some(q=>q.b==='power')){c.queue=c.queue.filter(q=>q.b!=='power');usePower(G,I)}powerStep(G);c.queue=c.queue.filter(q=>--q.t>0);
@@ -154,7 +180,7 @@ function catStep(G,I){const c=G.cat;c.f++;charge(G,POWER.rest);if(c.safe>0)c.saf
   {const[a,b]=roomEnds(G.L,G.room);c.x=mid(c.x,Math.max(G.cam,a)+44,Math.min(G.cam+VIEW,b)-44)}
   // The lunch box opens by itself when Dot is nearly out of health
   if(G.snack&&c.hp>0&&c.hp<=KIT.lunch.low){const n=Math.min(KIT.lunch.heal[G.snack],c.max-c.hp);G.snack=0;c.hp+=n;say(G,'snack',{n,x:c.x,z:c.z,y:110})}
-  for(const b of G.bowls)if(!b.gone&&c.hp<c.max&&c.st!=='down'&&Math.abs(b.x-c.x)<34&&Math.abs(b.z-c.z)<24*DEPTH/130&&c.y<20){const n=Math.min(40,c.max-c.hp);b.gone=1;c.hp+=n;say(G,'milk',{n,x:c.x,z:c.z,y:110})}}
+  for(const b of G.bowls)if(!b.gone&&c.hp<c.max&&c.st!=='down'&&Math.abs(b.x-c.x)<34&&Math.abs(b.z-c.z)<24*DEPTH/130&&c.y<20){const n=Math.min(G.M.milk,c.max-c.hp);b.gone=1;c.hp+=n;say(G,'milk',{n,x:c.x,z:c.z,y:110})}}
 // Rodents go dizzy, and bugs run for it
 function beaten(G,f){const bug=FOES[f.k].bug;f.st=bug?'flee':'dizzy';f.f=0;say(G,bug?'flee':'dizzy',{x:f.x,z:f.z,y:FOES[f.k].h,s:f.k})}
 // Whoever is knocked flying bowls over the others
@@ -162,7 +188,7 @@ const bowl=(G,f)=>{if(f.y>0&&Math.abs(f.vx)>3)for(const o of G.foes)if(o!==f&&!(
 function foeStep(G,f){const F=traits(G,f.k),c=G.cat;f.f++;if(f.up>0)f.up--;if(f.shake>0)f.shake--;if(f.cool>0)f.cool--;const dx=c.x-f.x,dz=c.z-f.z,busy=G.foes.filter(o=>o!==f&&(o.st==='wind'||o.st==='lunge')).length;
   const walk=(tx,tz,s)=>{const ax=tx-f.x,az=tz-f.z,d=Math.hypot(ax,az);if(d<4){f.vx=0;return}f.vx=ax/d*s;f.z+=az/d*s*.7};
   if(F.step?.(G,f,walk)){}
-  else if(f.st==='come'){f.face=Math.sign(dx)||1;let side=f.x<c.x?-1:1;const ready=f.cool<=0&&f.x>G.cam+30&&f.x<G.cam+VIEW-30&&busy<(G.wave>2?3:2)+(F.bug?2:0)+(G.L.bold||0)&&!f.lazy&&!G.over;
+  else if(f.st==='come'){f.face=Math.sign(dx)||1;let side=f.x<c.x?-1:1;const ready=f.cool<=0&&f.x>G.cam+30&&f.x<G.cam+VIEW-30&&busy<(G.wave>2?3:2)+(F.bug?2:0)+(G.L.bold||0)+G.M.more&&!f.lazy&&!G.over;
     // The practice mouse comes close, then waits to be bopped
     if(f.lazy){if(Math.abs(dx)>130)f.vx=f.face*F.speed;else f.vx*=.8;f.x+=f.vx;return}
     // Those who are not attacking keep their distance and shuffle about
@@ -172,9 +198,9 @@ function foeStep(G,f){const F=traits(G,f.k),c=G.cat;f.f++;if(f.up>0)f.up--;if(f.
     if(ready&&Math.abs(Math.abs(dx)-gap)<(F.roll?70:26)&&Math.abs(dz)<12){f.st='wind';f.f=0;f.vx=0;say(G,'warn',{x:f.x,z:f.z,y:F.h})}}
   else if(f.st==='wind'){f.vx=F.dig?0:-f.face*.4;if(f.f>=F.windup){f.f=0;f.hitOnce=0;f.vy=F.roll?0:3.6;f.st='lunge';if(F.dig){f.st='rest';f.vy=6;say(G,'popup',{x:f.x,z:f.z,y:0});if(Math.abs(dx)<46&&Math.abs(dz)<24&&c.y<50)wound(G,F.dmg,f.x)}else if(F.roll)say(G,'roll')}}
   else if(f.st==='lunge'){f.vx=f.face*F.lunge;if(!f.hitOnce&&Math.abs(dx)<44&&Math.abs(dz)<22&&c.y<30&&wound(G,F.dmg,f.x))f.hitOnce=1;if(f.f>(F.roll||18)||F.roll&&(f.x<G.cam+36||f.x>G.cam+VIEW-36)){f.st='rest';f.f=0}}
-  else if(f.st==='rest'){f.vx*=.85;if(f.f>F.rest){f.st='come';f.cool=((G.wave>2?30:60)+G.rand()*(G.wave>2?50:80))/(1+(G.L.bold||0)*.5)}}
+  else if(f.st==='rest'){f.vx*=.85;if(f.f>F.rest){f.st='come';f.cool=((G.wave>2?30:60)+G.rand()*(G.wave>2?50:80))/(1+(G.L.bold||0)*.5)*G.M.rest}}
   else if(f.st==='hurt'){f.vx*=.85;if(f.f>20){f.st='come';f.cool=Math.max(f.cool,24)}}
-  else if(f.st==='fall'){f.vx*=.96;bowl(G,f);if(f.y<=0&&f.f>4){f.vx*=.7;if(f.hp<=0){if(f.f>14)beaten(G,f)}else if(f.f>46){const tough=f.top>=40;f.st='come';f.cool=tough&&!G.L.gentle?0:40;f.up=tough?26:0}}}
+  else if(f.st==='fall'){f.vx*=.96;bowl(G,f);if(f.y<=0&&f.f>4){f.vx*=.7;if(f.hp<=0){if(f.f>14)beaten(G,f)}else if(f.f>46){const tough=f.top>=40;f.st='come';f.cool=tough&&(!G.L.gentle||G.mode==='hard')?0:40;f.up=tough?26:0}}}
   else if(f.st==='dizzy'){f.vx*=.85;if(f.f>DIZZY&&!(G.boss&&G.love>=LOVE)){f.hp=Math.round(F.hp*.4);f.f=0;f.st=f.hid?'flee':'come';f.cool=60;say(G,f.hid?'ranoff':'woke',{x:f.x,z:f.z,y:F.h})}}
   else if(f.st==='flee'){f.face=f.x<c.x?-1:1;f.vx=f.face*7;if(f.f>45)f.gone=1}
   else if(f.st==='caught'){f.vx=0;if(f.f>24)f.gone=1}
@@ -221,7 +247,7 @@ function stepFight(G,I={}){G.t++;if(G.think){thinkStep(G,I);return}if(G.door){pa
   if(!G.locked){const here=G.L.rooms,to=camIn(G.L,G.room,here?G.cat.x-VIEW*.42:Math.max(G.cam,G.cat.x-VIEW*.42));G.cam+=(to-G.cam)*.12;if(here&&doorsOpen(G)&&G.t%105===0)say(G,'thump');if(W&&roomOf(G.L,W.x)===G.room&&G.cat.x>=W.x-VIEW*.08){G.locked=true;W.foes.forEach(([k,s,hat],i)=>spawn(G,k,s,W.lazy,i,hat));if(W.boss&&G.L.boss)G.boss=G.L.boss.make(G);G.more=0;G.henIn=W.hen?200:W.boss===1?120:1e9;if(W.boss===1)G.sacks=[[250,40],[690,88]].map(([x,z])=>({x:W.x-480+x,z,y:420,st:'full',f:0}));say(G,'wave',{n:G.wave});if(W.think!==undefined&&!G.thought.includes(W.think)){G.thought.push(W.think);ponder(G,W.think)}}}
   else{const to=camIn(G.L,G.room,W.x-VIEW/2);G.cam+=(to-G.cam)*.06;const left=G.foes.filter(f=>!out(f)).length,group=W.boss?G.love<LOVE&&left<1&&G.t%240===0&&G.more<(W.helpers??6)?[[G.more%2?'mouse':'spider',1],['ant',-1]]:null:left<=1&&W.more?.[G.more];
     if(group&&!G.over){G.more++;group.forEach(([k,s,hat],i)=>spawn(G,k,s,0,i,hat));say(G,'rush')}
-    if(!G.over&&!G.foes.length&&(!W.boss||G.love>=LOVE&&(!G.boss||G.boss.st==='end'&&!G.think))){G.wave++;G.mark={wave:G.wave,had:G.caught.length};G.locked=false;G.henIn=1e9;if(G.wave>=G.L.waves.length){G.over='won';say(G,'won')}else say(G,doorsOpen(G)?'fork':'go',{n:G.room})}}
+    if(!G.over&&!G.foes.length&&(!W.boss||G.love>=LOVE&&(!G.boss||G.boss.st==='end'&&!G.think))){G.wave++;G.soft=0;G.mark={wave:G.wave,had:G.caught.length};if(G.tiger==='lives')G.lives=1;G.locked=false;G.henIn=1e9;if(G.wave>=G.L.waves.length){G.over='won';say(G,'won')}else say(G,doorsOpen(G)?'fork':'go',{n:G.room})}}
   // Bessie finishes her walk even when the last rodent is caught
   if(G.hen||G.locked&&(W.hen||W.boss===1))henStep(G);
   if(G.over)G.ended++}

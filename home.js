@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),cv=$('stage'),cx=cv.getContext('2d'),W=960
 const SHOW_DEV=true;
 // Set this to true once town.html is there. Until then, Rodent Utopia shows the inside of the coop
 const TOWN=true;
-// What is on screen: title, sure, coop, utopia, fork, carrier (the start of the last mission) or map (every place again).
+// What is on screen: title, sure, coop, utopia, fork, level (easy, medium or hard), carrier (the start of the last mission) or map (every place again).
 // giver: who is at the fork. MISSIONS: what is on the signs. n: how many missions are finished
 let giver,MISSIONS,n=0;const isDone=m=>S.done.includes(m.id);
 // index.html is the front page, and index.html?home goes straight to the coop. A refresh leads to the front page again
@@ -32,12 +32,16 @@ function forkButtons(){return MISSIONS.map((m,i)=>btn('go'+i,`${m.n}. ${isDone(m
 // A small picture of a place, for the map
 const placePic=id=>shot('place-'+id,150,112,c=>{c.translate(75,102);c.scale(.48,.48);SPOTS[id](c,1)});
 const mapButtons=()=>STORY_ORDER.filter(isDone).map(m=>`<button data-a="to-${m.id}"><img alt="" src="${placePic(m.id)}">${m.n}</button>`).join('');
+// What the three are called, and who they are for.
+const HOW_HARD={easy:['Kitten','Easy'],medium:['Cat','Medium. Some new enemies and gear'],hard:['Tiger','Hard. All the enemies, all the gear!']};
 const VIEWS={title:'Polkadot beside the chicken coop',utopia:'Inside the chicken coop, where the rodents live',fork:'A fork in the road, with a signpost',carrier:'An open cat carrier beside the chicken coop, with a trail of snacks',map:'Every place you have been to'};
 function show(focus){const c=$('choices'),home=S.done.includes('coop');n=stageOf(S.done);if(!bye)giver=giverNow(S.done);MISSIONS=signsOf(giver,S.done).map((m,i)=>({...m,side:i?1:-1}));
   document.body.dataset.at=at;const letter=at==='fork'&&!bye&&giver.letter;document.body.toggleAttribute('data-letter',!!letter);$('letter').hidden=!letter;if(letter)$('letter').firstElementChild.textContent=letter;
   $('note').hidden=true;$('opening').hidden=at!=='coop';$('dev').hidden=!SHOW_DEV||at!=='title';$('map').hidden=at!=='map';
   if(at==='fork')say(giverName(giver),giverSays(giver,S.done));else say('','');
-  if(at==='title'){c.innerHTML=btn('new','New Game','big')+btn('load','Load','big');c.lastElementChild.disabled=!started(S)}
+  if(at==='title'){c.innerHTML=btn('new','New Game','big')+btn('load','Load'+(started(S)?`<small>${HOW_HARD[S.level][0]}</small>`:''),'big');c.lastElementChild.disabled=!started(S)}
+  // Only with a new game, and then it stays that way. Everybody gets the same story
+  else if(at==='level'){c.innerHTML=Object.keys(HOW_HARD).map(k=>btn('is-'+k,`${HOW_HARD[k][0]}<small>${HOW_HARD[k][1]}</small>`,'big path')).join('')+btn('title','Back','corner');$('note').textContent='How hard should it be? It stays that way for the whole game.';$('note').hidden=false}
   else if(at==='sure'){c.innerHTML=btn('title','Keep my game','big')+btn('over','Start over');$('note').textContent='A new game erases the one you have saved. Start over?';$('note').hidden=false}
   else if(at==='coop')c.innerHTML=(home?btn('utopia','Rodent Utopia<small>Visit your rodents</small>','big path'):'')+btn('quest',`${n===STORY_ORDER.length?'Map':'Quest'}<small>${questHint()}</small>`,'big path');
   else if(at==='utopia'){c.innerHTML=btn('back','Home','corner');const k=S.rodents.length;$('note').textContent=`${k===1?'1 rodent lives':k+' rodents live'} here so far. Next we build them a city!`;$('note').hidden=false}
@@ -54,7 +58,9 @@ const onlySkip=()=>{$('choices').innerHTML=btn('skip','Go!','sr');$('choices').f
 const hurry=()=>{if(bye)bye.t=-1e9;else if(walk)walk.t=-1e9};
 function walkTo(m){look=m.side;walk={m,t:clock,d:Math.max(m.say?reading(m.say):0,2.1,speak(m.id)+.4)};if(m.say)say(giverName(giver),m.say);else $('line').hidden=true;onlySkip()}
 function go(a){if(walk||bye){if(a==='skip')hurry();return}if(a==='mute'){flipSound();hush();return}hush();look=0;const home=S.done.includes('coop'),quest=a==='quest'||a==='utopia'&&!home;
-  if(a==='over'||a==='new'&&!started(kept())){newGame();location.href=passOn('intro.html');return}
+  if(a==='over'||a==='new'&&!started(kept())){at='level';show(true);return}
+  if(a.startsWith('is-')){// Somebody played on in another tab in the meantime: ask again before that is erased
+    const now=kept();if(now.g!==S.g||now.n!==S.n){S=now;at=started(S)?'sure':'level';show(true);return}const k=a.slice(3);newGame(k);location.href=passOn('intro.html');return}
   if(a.startsWith('to-')){location.href=passOn(STORY_ORDER.find(m=>m.id===a.slice(3)).page);return}
   if(a.startsWith('go'))return walkTo(MISSIONS[+a.slice(2)]);
   if(quest&&!home){location.href=passOn('coop.html');return}
@@ -124,6 +130,6 @@ function forkScreen(c,t){const P=seasonOf(n);skyOf(c,P);clouds(c,t,P,[[180,70,.9
   if(bye&&t-bye.t>=bye.d)arrive();if(walk&&k===1&&!walk.gone){walk.gone=true;hush();location.href=passOn(walk.m.page)}}
 let clock=0;function size(){ink=fitStage(cv)}new ResizeObserver(size).observe(cv);
 // Also when a browser brings this page back with its Back button
-addEventListener('pageshow',()=>{S=kept();walk=bye=null;look=0;if(at==='carrier'||at==='fork')at='coop';if(at==='sure'||!S.done.includes('coop')&&at!=='coop')at='title';show()});
+addEventListener('pageshow',()=>{S=kept();walk=bye=null;look=0;if(at==='carrier'||at==='fork')at='coop';if(at==='sure'||at==='level'||!S.done.includes('coop')&&at!=='coop')at='title';show()});
 function frame(ms){clock=ms/1000;wholeStage(cx,ink);if(at!=='map')(at==='utopia'?utopiaScreen:at==='fork'?forkScreen:coopScreen)(cx,clock);requestAnimationFrame(frame)}
 size();show();requestAnimationFrame(frame);

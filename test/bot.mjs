@@ -6,7 +6,7 @@ const src=read('fight.js')+read('levels.js')+RULES.map(read).join('\n');
 export const G=vm.runInNewContext(src+';({newFight,stepFight,under,steamAt,WAVES,STAGES,FOES,DIZZY,HP,THINK_TIME,DEPTH,VIEW,LEVEL,setView,resizeFight,doorsIn,doorsOpen,roomOf,camIn,FLY,KIT,scrapOf,MISS})',{Math});
 export const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // A bot that plays like a person: walks up, swipes, nets the dizzy ones, and dodges as well as `skill` allows
-export function play(seed,{skill=.6,net=true,max=60*480,level='coop',view=960,deep=130}={}){G.setView(view,deep);const g=G.newFight(seeded(seed),null,level),r=seeded(seed+999);let hits=0;
+export function play(seed,{skill=.6,net=true,max=60*480,level='coop',mode,view=960,deep=130}={}){G.setView(view,deep);const g=G.newFight(seeded(seed),mode?{mode}:null,level),r=seeded(seed+999);let hits=0;
   while(!g.over&&g.t<max){const c=g.cat,I={},go=(x,z)=>{if(x>c.x+8)I.right=1;else if(x<c.x-8)I.left=1;if(z>c.z+6)I.down=1;else if(z<c.z-6)I.up=1};
     const dizzy=net&&g.foes.filter(f=>f.st==='dizzy').sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x))[0],foe=g.foes.filter(f=>!['dizzy','caught','flee'].includes(f.st)&&!G.under(f)).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x))[0],threat=g.foes.find(f=>(f.st==='wind'||f.st==='lunge')&&Math.abs(f.x-c.x)<(G.FOES[f.k].roll?330:150)&&Math.abs(f.z-c.z)<40);
     const boss=g.L.waves[g.wave]?.boss===1&&g.locked&&g.love<3,pile=boss&&g.sacks.find(s=>s.st==='spilt'),sack=boss&&!pile&&g.sacks.find(s=>s.st==='full'&&s.y===0);
