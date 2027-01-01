@@ -21,7 +21,6 @@ function draw(c,b,i,k,t,talk){const A=SCENES.basement.art,was=TALE.lines[Math.ma
   if(wet){c.globalAlpha=wet;curve(c,'M322 474Q340 438 520 442T860 438Q985 444 956 478T780 512T520 504T322 474Z','#a9d3e0','#dcf1f6',4);el(c,400,472,40,5,'#e6f6fa',null);el(c,820,494,30,4,'#e6f6fa',null);c.globalAlpha=1}
   el(c,TUB[0],TUB[1]+4,170,14,'#2b1d3344',null);const low=v=>v==='hide'?1:0,sunk=blend(low(was.at),low(b.at),smooth(part(k,0,b.at==='hide'?.3:.6)));
   pageAt(c,...TUB,1.16,c=>{c.scale(-1,1);A.tub(c,t,{fill:go?.7:1,warm:.6,arlow:go?'':'idle',low:sunk*.74,duck:go<.05})});
-  if(b.who==='Arlow'&&!out&&talk>.2)for(let n=0;n<2;n++)el(c,TUB[0]-60-n*30,TUB[1]-116-wave(t+n,6,4),4+n*2,4+n*2,'#eafcffbb','#fff',2);
   standing(c,b,t,talk,DOT);
   if(go>0){const x=blend(TUB[0]+16,OUT[0],go),y=blend(TUB[1]-30,OUT[1],go)-Math.sin(go*Math.PI)*46;el(c,x,OUT[1]+4,130,14,'#2b1d3340',null);pageAt(c,x,y-(b.who==='Arlow'?talk*3:0),1.24,c=>{c.scale(-1,1);packed(c,t,go<1)});
     // Still dripping

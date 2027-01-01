@@ -190,8 +190,8 @@ function score(){const S=[],on=(t,f)=>S.push({t,f});
   on(BURP,(x,o,w)=>tone(x,o,w,150,.34,{type:'sawtooth',v:.12,to:85,attack:.03,cut:520}));on((BARS+.05),(x,o,w)=>{noise(x,o,w,.12,{v:.16,f:900,q:3});tone(x,o,w,210,.2,{type:'square',v:.05,to:150})});for(const t of[(SAY[4]+.2),(SAY[4]+1.5),(SAY[5]+.2),SAY[3]+THINKS[3].d*.2,SAY[3]+THINKS[3].d*.42,SAY[3]+THINKS[3].d*.8])on(t+.1,(x,o,w)=>noise(x,o,w,.07,{v:.13,f:500,q:2}));
   for(const e of S)e.t=real(e.t);
   return S.sort((a,b)=>a.t-b.t)}
-// The recordings, unpacked when the scene starts. Until then, or if that fails, Millie and Ivy babble
-const clips=[];let unpacked=null;
+// The recordings, unpacked when the scene starts. Without all of them it does not begin
+const clips=[];let unpacked=null,gone=false;
 function unpack(a){return unpacked??=Promise.all(SPOKEN.map(async(m,i)=>{try{clips[i]=await a.decodeAudioData(Uint8Array.from(atob(m.mp3),c=>c.charCodeAt(0)).buffer)}catch{}}))}
 const SCORE=score();
 
@@ -205,10 +205,11 @@ function loud(){if(!silent)return;woke=performance.now();ac.resume().then(()=>{i
 for(const n of['pointerup','keydown'])addEventListener(n,loud,true);
 const line=l=>{const k=l?l.a:-1;if(k===shown)return;shown=k;const b=$('line');b.hidden=!l;if(l){$('who').textContent=l.think?'Polkadot, the Philosopher':l.who;$('words').textContent=l.s;b.dataset.who=l.who;b.classList.toggle('thinks',!!l.think)}};
 const from=t=>{T=t;next=SCORE.findIndex(e=>e.t>=t-.02);if(next<0)next=SCORE.length};
-function show(){const over=T>=END;$('veil').hidden=on;$('veil').classList.toggle('loading',starting);$('bar').hidden=!on;$('vh').textContent=starting?'Loading…':over?'Off to the coop!':T>0?'Pawzed':'The opening scene';$('vp').textContent=over||T>0?'':'A little over a minute long. Turn your sound on.';$('start').textContent=over?'Watch again':T>0?'Keep watching':'Watch';$('coop').textContent=over?'Go to the main screen':'Skip';if(!on&&!starting)$('start').focus({preventScroll:true})}
-// "Loading…" stays until every voice is ready. If the phone refuses the sound once, it goes back to Watch. The second time it goes on anyway, for a device that has no sound at all
-let starting=false,refused=false;async function start(){if(on||starting)return;starting=true;show();try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();unpack(ac)}catch{}
-  if(!mute&&ac){const runs=mayPlay(ac,1500);await atMost(unpacked,20000);if(!await runs&&!refused){refused=true;starting=false;return show()}}
+function show(){const over=T>=END;$('veil').hidden=on;$('veil').classList.toggle('loading',starting);$('bar').hidden=!on;const no=refused>1;$('vh').textContent=starting?'Loading…':gone?'The voices did not load':over?'Off to the coop!':no?'This device plays no sound':T>0?'Pawzed':'The opening scene';$('vp').textContent=over||T>0?'':'A little over a minute long. Turn your sound on.';$('start').textContent=gone?'Try again':over?'Watch again':no?'Watch without sound':T>0?'Keep watching':'Watch';$('coop').textContent=over?'Go to the main screen':'Skip';if(!on&&!starting)$('start').focus({preventScroll:true})}
+// "Loading…" stays until every voice is ready. If the phone refuses the sound once, it goes back to Watch. After the second time the button says that there will be no sound, for a device that has none at all
+// broken: the sound got stuck, and needs a new start. Only a touch may begin that
+let starting=false,refused=0,broken=false,deaf=false;async function start(){if(on||starting)return;if(gone)return location.reload();if(refused>1)deaf=true;if(broken&&!deaf){try{ac?.close()}catch{}ac=bus=unpacked=null;clips.length=0;broken=false}starting=true;show();try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();unpack(ac)}catch{}
+  if(!mute&&!deaf){const runs=mayPlay(ac,2000);await atMost(unpacked,20000);if(!await runs){refused++;broken=true;starting=false;return show()}refused=0;if(SPOKEN.some((m,i)=>!clips[i])){gone=true;starting=false;return show()}}
   starting=false;if(document.hidden)return show();if(T>=END||!bus){from(T>=END?0:T);if(ac)newBus()}on=true;silent=!!ac&&ac.state!=='running';muteText();show()}
 // The sound is frozen too, so a sentence carries on from where it stopped
 function halt(){on=false;ac?.suspend();show()}
@@ -225,7 +226,7 @@ addEventListener('keydown',e=>{if(e.target.closest?.('button,a')&&(e.code==='Spa
 for(const i of['stage','line'])$(i).addEventListener('click',()=>{if(on&&!silent&&performance.now()-woke>500)onward()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)halt()});
 function size(){ink=fitStage(cv)}new ResizeObserver(size).observe(cv);
-// The picture follows the sound's clock, so they stay together on a slow phone. If that clock stands still, it follows the screen's
-let heard=0,quiet=0;function passed(byScreen){if(ac?.state!=='running')return byScreen;const d=ac.currentTime-heard;heard=ac.currentTime;quiet=d>0?0:quiet+byScreen;return quiet>.5?byScreen:Math.min(2,Math.max(0,d))}
+// The picture follows the sound's clock, so they stay together on a slow phone. If that clock stops in the middle, the scene stops too, and waits for a tap
+let heard=0,quiet=0;function passed(byScreen){const runs=ac?.state==='running';if(mute&&!runs||deaf)return byScreen;const d=runs?ac.currentTime-heard:0;if(ac)heard=ac.currentTime;quiet=d>0||!on?0:quiet+byScreen;if(quiet>.8){quiet=0;if(mute)return byScreen;broken=true;halt();return 0}return Math.min(2,Math.max(0,d))}
 function frame(ms){const byScreen=Math.min(.1,(ms-last)/1000);last=ms;const dt=passed(byScreen);if(on){T=Math.min(END,T+dt);while(next<SCORE.length&&SCORE[next].t<=T+.12){const e=SCORE[next++];if(ac&&bus&&!silent)e.f(ac,bus,ac.currentTime+Math.max(0,e.t-T)+.01)}if(T>=END){on=false;show();leave()}}draw(scene(T>=END?END-.01:T||1.4));line(T<END?lineAt(scene(T)):null);requestAnimationFrame(frame)}
 size();autostart();requestAnimationFrame(ms=>{last=ms;frame(ms)});

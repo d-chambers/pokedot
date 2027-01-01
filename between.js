@@ -116,12 +116,14 @@ const NOISES={coming:(g,t)=>{cluck(ac,g,t,'coming');cluck(ac,g,t+.75,'love')},pe
 function chimeIn(b){effects?.gain.setTargetAtTime(0,ac.currentTime,.05);effects=null;if(!running()||mute)return;const t=ac.currentTime+.02,g=effects=ac.createGain();g.connect(bus);if(b.shadow==='scary')tone(ac,g,t+.5,70,1.4,{v:.05,to:58});(TALE.noises?.[b.sound||b.under]||NOISES[b.sound])?.(g,t);if(b.crash>0){noise(ac,g,t+b.crash+.1,.22,{v:.22,f:700,q:.8});[180,140,210].forEach((f,i)=>tone(ac,g,t+b.crash+.14+i*.09,f,.12,{type:'square',v:.04,to:f*.6}))}if(b.tarp==='off'){noise(ac,g,t+b.d*.55,.6,{v:.08,f:900,to:2600,q:.7});[67,71,74,79].forEach((n,i)=>pluck(ac,g,t+b.d*.55+.35+i*.11,n,.05,.6))}if(b.hat==='flies')tone(ac,g,t+.5,320,.7,{type:'sine',v:.03,to:760});if(b.pd?.hat&&!b.shadow)[72,79].forEach((n,i)=>pluck(ac,g,t+i*.09,n,.05));if(b.shadow==='mayor')[60,64,67,72,76,79,84].forEach((n,i)=>pluck(ac,g,t+.3+i*.16,n,.045,.6))}
 // ---------- Playing it ----------
 const leave=()=>{quiet();if(ac&&effects)effects.gain.setTargetAtTime(0,ac.currentTime,.03);location.href=passOn(TALE.next)};
-function show(){const more=T>0;$('veil').hidden=on;$('veil').classList.toggle('loading',starting);$('bar').hidden=!on;$('vh').textContent=starting?'Loading…':more?'Pawzed':lost()?'The voices did not load':TALE.n;$('start').textContent=more?'Keep watching':lost()?'Try again':'Watch';if(!on&&!starting)$('start').focus({preventScroll:true})}
+function show(){const more=T>0;$('veil').hidden=on;$('veil').classList.toggle('loading',starting);$('bar').hidden=!on;const no=refused>1;$('vh').textContent=starting?'Loading…':lost()?'The voices did not load':no?'This device plays no sound':more?'Pawzed':TALE.n;$('start').textContent=lost()?'Try again':no?'Watch without sound':more?'Keep watching':'Watch';if(!on&&!starting)$('start').focus({preventScroll:true})}
+// A phone whose sound got stuck needs a new start, and only a touch may begin that
+function freshSound(){quiet();try{ac?.close()}catch{}ac=bus=voice=effects=unpacked=null;for(const k in clips)delete clips[k];broken=false}
 const unlock=()=>{woke=performance.now();wake().then(()=>{speakers(mute||!running());if(on)speak()})};
-// The scene never plays without its voices. It says "Loading…" until all of them are ready and the sound runs, and goes back to its start if the phone still refuses. The second time it goes on anyway, for a device that has no sound at all
+// The scene never plays without its voices. It says "Loading…" until all of them are ready and the sound runs, and goes back to its start if the phone still refuses. After the second time the button says that there will be no sound, for a device that has none at all
 // visit: goes up when somebody comes back with the Back button, and whatever was still waiting then is forgotten
-let starting=false,visit=0,refused=false;async function startNow(){if(on||starting)return;if(lost())return location.reload();const v=visit;starting=true;show();wake();
-  if(!mute){const runs=mayPlay(ac,1500);await atMost(unpacked,20000);const may=await runs;if(v!==visit)return;if(!may&&!refused){refused=true;starting=false;return show()}}
+let starting=false,visit=0,refused=0,broken=false,deaf=false;async function startNow(){if(on||starting)return;if(lost())return location.reload();const v=visit;if(refused>1)deaf=true;if(broken&&!deaf)freshSound();starting=true;show();wake();
+  if(!mute&&!deaf){const runs=mayPlay(ac,2000);await atMost(unpacked,20000);const may=await runs;if(v!==visit)return;if(!may){refused++;broken=true;starting=false;return show()}refused=0;if(BEATS.some(b=>TOLD[b.k]&&!clips[b.k])){window.voicesLost=true;starting=false;return show()}}
   starting=false;on=!document.hidden;show();speakers(mute||!running());if(on)speak()}
 // The file with the voices did not arrive
 const lost=()=>!mute&&window.voicesLost===true;
@@ -141,6 +143,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)halt()}
 addEventListener('pageshow',e=>{if(e.persisted){effects?.disconnect();effects=null;visit++;starting=false;on=false;T=0;now=-1;$('line').hidden=true;show()}});
 const size=()=>{ink=fitStage(cv)};new ResizeObserver(size).observe(cv);
 // The sound's own clock leads while it runs, so that slow phones keep the words and pictures together
-let heard=0,stuck=0;function passed(byScreen){if(!running())return byScreen;const d=ac.currentTime-heard;heard=ac.currentTime;stuck=d>0?0:stuck+byScreen;return stuck>.5?byScreen:Math.min(2,Math.max(0,d))}
+// When it stops in the middle, the scene stops too, and waits for a tap
+let heard=0,stuck=0;function passed(byScreen){if(mute&&!running()||deaf)return byScreen;const d=running()?ac.currentTime-heard:0;if(ac)heard=ac.currentTime;stuck=d>0||!on?0:stuck+byScreen;if(stuck>.8){stuck=0;if(mute)return byScreen;broken=true;halt();return 0}return Math.min(2,Math.max(0,d))}
 function frame(ms){const dt=passed(Math.min(.1,(ms-last)/1000));last=ms;requestAnimationFrame(frame);if(on){T+=dt;if(T>=END){on=false;quiet();draw(END);leave();return}said(BEATS.findLastIndex(b=>T>=b.t))}draw(T)}
 size();autostart();requestAnimationFrame(ms=>{last=ms;frame(ms)});

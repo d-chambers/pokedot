@@ -1,8 +1,10 @@
 // Sounds and music for the story scenes, all made from oscillators and noise.
 // Every sound takes an audio context, where to send it, and when, so a whole scene can also be rendered silently for tests.
 "use strict";
-// Phones keep a new page silent until somebody touches it. Says whether this one may be heard, and waits a moment for the answer. Nothing to play with counts as yes, because waiting would not help
-const mayPlay=(a,ms=700)=>new Promise(ok=>{if(!a||a.state==='running')return ok(true);const say=()=>{clearTimeout(late);ok(a.state==='running')},late=setTimeout(say,ms);a.resume().then(say,say)});
+// An iPhone with its silent switch on plays recordings, but not what a page mixes itself, and the scenes are mixed. This asks for the same rule for both
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+// Phones keep a new page silent until somebody touches it. Says whether this one is really heard, and waits a moment for the answer. Some phones say that the sound runs while its clock stands still, so the clock has to move
+const mayPlay=(a,ms=700)=>new Promise(ok=>{if(!a)return ok(false);const from=a.currentTime,end=performance.now()+ms,look=()=>a.state==='running'&&a.currentTime>from?ok(true):performance.now()>end?ok(false):setTimeout(look,30);a.resume().catch(()=>{});look()});
 const atMost=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
 const NOTE=n=>440*2**((n-69)/12);
 function tone(a,out,at,f,d,{type='triangle',v=.1,to=f,attack=.008,cut=0}={}){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,at);if(to!==f)o.frequency.exponentialRampToValueAtTime(Math.max(20,to),at+d);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+attack);g.gain.exponentialRampToValueAtTime(.0001,at+d);let end=o;if(cut){const q=a.createBiquadFilter();q.type='lowpass';q.frequency.value=cut;o.connect(q);end=q}end.connect(g).connect(out);o.start(at);o.stop(at+d+.03)}
