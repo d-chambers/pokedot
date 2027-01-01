@@ -51,7 +51,7 @@ function lurk(G,f){const F=FOES[f.k],c=G.cat;
   else{if(f.f===44)throwAt(G,b.x,8,BIN.h+30,Math.floor(G.rand()*4));if(f.f>128){set('hide');shut(G,b,3);f.wait=70+G.rand()*60;say(G,'lid')}}
   return true}
 // While the lid is down, nothing gets through
-function lidBlocks(G,f){if(f.mode==='up'){slam(G,f);return true}f.bin.shake=8;say(G,'tink',{x:f.x,z:f.z,y:50});return true}
+function lidBlocks(G,f){if(f.mode==='up'){slam(G,f);return true}if(f.bin)f.bin.shake=8;say(G,'tink',{x:f.x,z:f.z,y:50});return true}
 for(const who of['mouse','rat','gerbil','spider'])FOES['bin'+who]={...FOES[who],who,size:.01,wide:20,bug:0,no:'Occupied!',step:lurk,block:lidBlocks};
 
 // ---------- Moths ----------

@@ -236,7 +236,8 @@ badge=k=>shot('town-b-'+k,48,40,c=>{if(k==='ant'){put(c,24,30,.5,c=>BUGS.ant(c,0
 face=k=>shot('town-f-'+k,64,64,c=>{const f={dot:[1,c=>catHead(c,32,38,{s:.5})],mayor:[1,c=>put(c,30,142,1.12,c=>mayor(c,'idle',0))],carpenter:[1,c=>put(c,26,112,.98,c=>carpenter(c,'idle',0))],royal:[1,c=>put(c,32,102,.52,c=>CAST.royal.draw(c,0))],buck:[1,c=>put(c,32,104,.5,c=>CAST.buck.draw(c,0))],chestnut:[1,c=>put(c,32,88,.42,c=>feeder(c,'idle',0))],luna:[1,c=>put(c,32,90,.5,c=>owl(c,'idle',0))],chef:[1,c=>put(c,30,122,.9,c=>mouseChef(c,'walk',0))],arlow:[1,c=>put(c,16,70,.42,c=>capybara(c,'idle',0))],epicurus:[1,c=>put(c,28,112,.86,c=>raccoon(c,'idle',0))],goose:[1,c=>put(c,18,96,.5,c=>goose(c,'idle',0))]}[k];f?.[1](c)});
 // For the Gear Shop: what is for sale, and Dot with everything he has
 const wares=(k,lv)=>shot('town-g-'+k+lv,76,60,c=>put(c,38,{net:40,collar:28,boots:32,lunch:32,wraps:28}[k],k==='net'?.56:.95,c=>GEARPIC[k](c,lv)));
+const drill=k=>shot('town-d-'+k,76,60,c=>{if(k==='fast'){for(let i=0;i<3;i++)curve(c,`M${6+i*3} ${20+i*11}h${18-i*3}`,null,INK,4);poly(c,[[44,4],[26,34],[39,34],[32,56],[58,24],[44,24],[54,4]],'#ffc933',INK,4)}else{rr(c,16,26,44,8,3,'#dfe7ee',INK,3.5);for(const x of[8,56])rr(c,x,12,12,36,4,'#e0435e',INK,4);for(const x of[2,68])rr(c,x,20,6,20,3,'#b53049',INK,3)}});
 const model=g=>shot('town-dot-'+Object.values(g).join('')+Object.keys(g),170,216,c=>{const was=worn;worn=g;put(c,76,208,1.08,c=>{const p=stanceOf({st:'idle',f:0,vx:0,vy:0,y:0},1);p.tail=3;if(g.net){p.net=-1.25;p.aF=[.45,34]}drawFighter(c,p)});worn=was});
 // In which window Dot is, by day
 const dotAt=t=>Math.floor(t/15)%3;
-return{wares,model,V,fit,at,from,span,draw,panes,dotAt,portraitAt,wishAt,card,badge,face,mate,forget:()=>{old={}}}})();
+return{wares,drill,model,V,fit,at,from,span,draw,panes,dotAt,portraitAt,wishAt,card,badge,face,mate,forget:()=>{old={}}}})();

@@ -36,6 +36,8 @@ function drawFoe(f,t){const F=FOES[f.k],[x,y]=at(f.x,f.z,f.y),k=F.size*near(f.z)
 // Somebody is asleep in this crate, and does not quite fit
 function drawPeek(c,b,x,y,t){const k=b.item,s=FOES[k].size*.82,nap=wave(t+b.x,1.6,1.6);c.save();c.beginPath();c.rect(x-90,y-190,180,146);c.clip();c.translate(x-6,y-37+nap);c.rotate(-.1);c.scale(s,s);if(FOE_ART[k])FOE_ART[k](c,{k,st:'dizzy',f:60,x:b.x,z:b.z,y:0,vx:0,vy:0,face:1,hp:1,top:1,off:0,shake:0},t,false);else drawRodent(c,k,{t,sleep:true});c.restore();
   c.font='800 20px Grandstander,sans-serif';c.textAlign='center';c.fillStyle='#fff8ea';c.strokeStyle=INK;c.lineWidth=5;c.lineJoin='round';for(let i=0;i<2;i++){const u=still.matches?i*.5:(t*.5+i*.5)%1;c.globalAlpha=1-u;c.strokeText('z',x+34+u*16,y-74-u*34);c.fillText('z',x+34+u*16,y-74-u*34)}c.globalAlpha=1}
+// A ball of fur, rolling
+function drawBall(b,t){const[x,y]=at(b.x,b.z),r=G.style==='strong'?27:21,c=cx;shadow(b.x,b.z,r);c.save();c.translate(x,y-r);c.rotate((still.matches?0:b.f*.34)*b.face);tufts(c,[[-r+4,-4,-9,-7],[r-4,2,9,7],[-3,-r+4,7,-9],[3,r-4,-7,9]],'#3a3145');el(c,0,0,r,r,'#3a3145',INK,4);for(let i=0;i<3;i++)curve(c,`M${-r*.6} ${(i-1)*r*.45}q${r*.6} ${i%2?-9:9} ${r*1.2} 0`,null,'#7d7090',2.5);c.restore()}
 // ---------- Seeds for Bessie, and what Dot knows about Bessie ----------
 function loveHeart(c,x,y,s,full){c.save();c.translate(x,y);c.scale(s,s);curve(c,'M0 14C-26-4-16-22 0-10C16-22 26-4 0 14Z',full?'#e0435e':'#fff8ea55',INK,4);if(full)el(c,-7,-8,3,3,'#ffb3c0',null);c.restore()}
 const seeds=(c,x,y,s=1)=>{for(let i=0;i<22;i++)el(c,x+Math.cos(i*2.4)*Math.sqrt(i)*11*s,y+Math.sin(i*2.4)*Math.sqrt(i)*3.6*s,5*s,3.4*s,i%3?'#f1d264':'#d9a93c',INK,1.6)};
@@ -67,9 +69,10 @@ function draw(t){const c=cx;c.setTransform(ink,0,0,ink,0,-TOP*ink);c.save();if(s
   if(h&&!h.eat&&!h.happy){const y=FLOOR+h.z;c.fillStyle=h.f<100&&h.f%24<13?'#e0435e55':'#e0435e26';c.fillRect(0,y-24,VIEW,48)}
   const all=[];for(const b of G.bowls)if(!b.gone)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,28);curve(c,`M${x-27} ${y-20}H${x+27}L${x+18} ${y+2}H${x-18}Z`,'#7fb2e5');el(c,x,y-20,27,8,'#fff');const g=wave(t,3,3);drawIcon(c,'milk',x,y-54+g,.8)}]);
   scene.items(G,t,(z,f)=>all.push([z,f]));for(const b of G.crates)if(!b.gone&&b.x>G.cam-80&&b.x<G.cam+VIEW+80)all.push([b.z,()=>{const[x,y]=at(b.x,b.z);shadow(b.x,b.z,38);if(FOES[b.item])drawPeek(c,b,x,y,t);rr(c,x-32,y-50,64,52,4,scene.crate,INK,4.5);LV==='shop'?curve(c,`M${x-30} ${y-48}L${x+30} ${y}M${x-32} ${y-34}H${x+32}M${x-32} ${y-14}H${x+32}`,null,INK,3.5):curve(c,`M${x-32} ${y-36}H${x+32}M${x-9} ${y-50}V${y-34}M${x+9} ${y-50}V${y-34}`,null,'#8a6238',4)}]);
+  for(const b of G.hairballs)all.push([b.z,()=>drawBall(b,t)]);
   for(const s of G.sacks)if(s.st!=='gone')all.push([s.z-.1,()=>drawSack(s,t)]);
   for(const f of G.foes)all.push([f.z+(f.shake>0&&Math.abs(f.z-G.cat.z)<16?16.2:0),()=>{shadow(f.x,f.z,32*FOES[f.k].size,f.y);drawFoe(f,t)}]);
-  const k=G.cat;worn={...G.gear,lunch:G.snack};all.push([k.z+.1,()=>{shadow(k.x,k.z,34,k.y);if(k.safe>0&&k.st!=='hurt'&&k.st!=='down'&&k.safe%10<5)c.globalAlpha=.45;const[x,y]=at(k.x,k.z,k.y),s=near(k.z);c.save();c.translate(x,y);const p=poseOf(G.over==='won'&&k.y<=0?{...k,st:'win'}:k,t);c.scale(s*k.face*(p.flip?-1:1),s);if(scene.hero)scene.hero(c,k,t,p,G);else drawFighter(c,p);c.restore();c.globalAlpha=1}]);
+  const k=G.cat;worn={...G.gear,lunch:G.snack};all.push([k.z+.1,()=>{shadow(k.x,k.z,34,k.y);if(k.safe>0&&k.st!=='hurt'&&k.st!=='down'&&k.safe%10<5)c.globalAlpha=.45;if(k.st==='dodge'&&k.f<18)c.globalAlpha=.6;if(k.st==='shadow'&&k.f<17)c.globalAlpha=k.f<12?1-k.f/12:(k.f-11)/6;const[x,y]=at(k.x,k.z,k.y),s=near(k.z);c.save();c.translate(x,y);const p=poseOf(G.over==='won'&&k.y<=0?{...k,st:'win'}:k,t);c.scale(s*k.face*(p.flip?-1:1),s);if(scene.hero)scene.hero(c,k,t,p,G);else drawFighter(c,p);c.restore();c.globalAlpha=1}]);
   if(h&&h.f>=100)all.push([h.z,()=>{shadow(h.x,h.z,130);const[x,y]=at(h.x,h.z);c.save();const still=h.eat||h.happy;c.translate(x,y-(still?0:Math.abs(Math.sin(h.f*.143))*16));c.rotate(still?0:Math.sin(h.f*.143)*.05);c.scale(1.9,1.9);if(h.dir===1)c.scale(-1,1);if(h.eat){c.translate(0,0);c.rotate(-.3-Math.abs(Math.sin(h.eat*.25))*.14)}CAST.bessie.draw(c,still?t:h.f/60,true,still?0:11);c.restore();if(h.happy)for(let i=0;i<3;i++)loveHeart(c,x-60+i*60,y-400-Math.abs(wave(t+i,2.4,14)),1.1,1)}]);
   all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
   scene.over(c,G,t);
@@ -119,6 +122,14 @@ scrap:e=>{pop(e,`+${e.n} scrap`,'#ffc933');[740,990].forEach((f,i)=>beep(f,f,.07
 found:e=>{pop(e,'FOUND YOU!','#b5e0a4',1);beep(500,1200,.16,'sine',.06);if(msgT<200)tell('Somebody was asleep in there! Net it, quick!',260)},
 ranoff:e=>{pop(e,'It ran away!','#ffc933');beep(300,800,.15,'square',.04)},
 snack:e=>{pop(e,'LUNCH! +'+e.n,'#b5e0a4',1);beep(440,880,.25,'sine',.07)},
+// Energy
+full:()=>{[700,1050].forEach((f,i)=>beep(f,f,.09,'triangle',.05,i*.07));if(!G.toldFull&&msgT<200){G.toldFull=1;tell(`Full energy! ${touchy?'Tap the purple button':'Press I'} for ${POWERS[G.special]}.`,260)}},
+tired:e=>{pop(e,'Not yet!','#c4ecf2');beep(200,150,.12,'square',.04)},
+dodge:e=>{burst(e,7,'#fff8ea');beep(300,900,.1,'triangle',.06)},
+hairball:e=>{pop(e,'Hck... hck...','#cdbcff');[150,130,110].forEach((f,i)=>beep(f,f*.7,.05,'sawtooth',.06,i*.065))},
+coughed:e=>{pop(e,'HAIRBALL!','#cdbcff',1);shakeT=6;beep(420,90,.25,'sawtooth',.07)},
+shadow:e=>{burst(e,14,'#4b3b66');beep(700,90,.22,'triangle',.08)},
+stepped:e=>{burst(e,12,'#4b3b66');pop(e,'SHADOW STEP!','#cdbcff',1);beep(120,900,.1,'triangle',.07)},
 milk:e=>{pop(e,'+'+e.n,'#b5e0a4');beep(440,880,.25,'sine',.07)},
 wave:e=>tell(scene.tips(touchy)[e.n],520),
 go:()=>[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12)),think:e=>{letGo();document.body.dataset.think=1;const p=scene.talks[e.n][e.page];aloud(p.v?BOSS_SAYS[p.v]:DOT_THINKS[LV+e.n+e.page]);tell((p.who?`${p.who}: “${p.s}”`:p.s)+(touchy?' (Tap)':' (Press Space)'),1e9);},
@@ -136,8 +147,8 @@ crate:e=>{burst(e,12,scene.crate);shakeT=6;beep(240,70,.13,'square',.07)},tool:e
 won:()=>{[523,659,784,1047].forEach((f,i)=>beep(f,f,.18,'square',.05,i*.14))},lost:()=>{[400,330,260,190].forEach((f,i)=>beep(f,f*.9,.22,'triangle',.08,i*.18))}};
 
 // ---------- Controls ----------
-const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'swipe',KeyZ:'swipe',KeyK:'pounce',KeyX:'pounce',KeyL:'net',KeyC:'net',Space:'jump'},held={};let presses=[];
-let touchy=matchMedia('(pointer: coarse)').matches;const press=k=>{held[k]=true;if(['swipe','pounce','jump','net'].includes(k))presses.push(k)},drop=k=>{held[k]=false};
+const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyJ:'swipe',KeyZ:'swipe',KeyK:'pounce',KeyX:'pounce',KeyL:'net',KeyC:'net',KeyI:'power',KeyV:'power',Space:'jump'},held={};let presses=[];
+let touchy=matchMedia('(pointer: coarse)').matches;const press=k=>{held[k]=true;if(['swipe','pounce','jump','net','power'].includes(k))presses.push(k)},drop=k=>{held[k]=false};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)pause();return}if(e.code==='KeyM'&&!e.repeat){setMute();return}if(mode!=='play')return;const k=KEYS[e.code];if(!k||k==='jump'&&e.target.closest?.('button'))return;e.preventDefault();if(!e.repeat){keysDown.add(e.code);press(k)}});
 // After a tap or a click, the space bar is for jumping again
 addEventListener('click',e=>{if(e.detail)e.target.closest?.('button')?.blur()});
@@ -164,13 +175,23 @@ const onEnd=matchMedia('(orientation:portrait) and (max-width:620px)');onEnd.add
 $('turn').addEventListener('click',goFull);
 speakers();function setMute(){flipSound();if(mute)hush();if(speaker)speaker.gain.value=mute?0:1}
 function show(){document.body.dataset.mode=mode;document.body.classList.toggle('touchy',touchy);size();const v=$('veil');v.hidden=mode==='play';if(mode==='play')return;const T={title:[scene.n,scene.blurb,'Play'],pause:['Pawzed','','Keep going'],won:[...scene.won(G),'Play again'],lost:scene.lost?[...scene.lost(G),'Try again']:['Polkadot needs a nap',(n=>n?`${n===1?'The rodent he caught':`All ${n} rodents he caught`} got away! He starts again at the same fight.`:'He starts again at the same fight.')(G.caught.length),'Try again']}[mode];$('vh').textContent=T[0];$('vp').textContent=T[1];$('vp').hidden=!T[1];$('loot').textContent=mode==='won'?lootLine():'';$('loot').hidden=!$('loot').textContent;$('go').textContent=T[2];
+  picking();
   // After a win the way home comes first, through the scene that follows this level if there is one. At the start there is only Play
   const won=mode==='won',home=$('home');home.hidden=mode==='title';home.textContent=won&&scene.after?'Go on':'Home';home.setAttribute('href',won&&scene.after?'scene.html?'+scene.after:'index.html?home');home.classList.toggle('main',won);$('go').classList.toggle('main',!won);if(won)$('go').before(home);else $('go').after(home);(won?home:$('go')).focus({preventScroll:true})}
+// ---------- Which special Dot takes along ----------
+// Royal teaches both of them. In the last battle Playdough has enough to do without them. The pictures show who is waiting: in the whole level, or after a loss in this fight
+const POWERS={hairball:'Hairball',shadow:'Shadow Step'},knows=LV!=='finale'&&(DEV||kept().done.includes('royal'));let special=knows?kept().special||'hairball':'';
+function waiting(){const n={},w=mode==='lost'?[G.L.waves[G.mark.wave]]:G.L.waves;for(const W of w)for(const[k]of[...W?.foes||[],...(W?.more||[]).flat()])if(FOES[k]){const q=FOES[k].who||k;n[q]=(n[q]||0)+1}return Object.entries(n).sort((a,b)=>FOES[b[0]].hp-FOES[a[0]].hp).slice(0,7)}
+function mug(c,k){const F=FOES[k],s=F.size*.4;c.setTransform(2,0,0,2,64,92);c.scale(s,s);if(FOE_ART[k])FOE_ART[k](c,{k,st:'come',f:60,x:0,z:0,y:0,vx:0,vy:0,face:1,hp:1,top:1,off:0,shake:0},0,false);else if(F.bug)BUGS[k](c,0,false,false);else drawRodent(c,k,{t:0})}
+function picking(){const on=knows&&(mode==='title'||mode==='lost');$('pick').hidden=!on;for(const e of document.querySelectorAll('.energy'))e.hidden=!knows;if(!on)return;const e=$('foes');e.replaceChildren(...waiting().map(([k,n])=>{const s=document.createElement('span'),q=document.createElement('canvas');q.width=128;q.height=100;s.append(q,'×'+n);try{mug(q.getContext('2d'),k)}catch{q.remove()}return s}));e.hidden=!e.children.length;choose(special)}
+function choose(k){special=k;for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===k)}
+for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>{wake();choose(b.dataset.p);beep(520,780,.09,'triangle',.05);store({...kept(),special})};
 // From the Dev page a level can start at its last fight, and uses only the tools found this time
 const BOSS_FIRST=DEV&&new URLSearchParams(location.search).has('boss');
 let skipped=false;
 // After a nap, Dot does not think the same thoughts again
-function begin(){wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';const known=mode==='lost'?G.thought:[],old=DEV?[]:kept().loot[LV]||[];skipped=known.length>0;G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:BOSS_FIRST?STAGES[LV].waves.length-1:0,tools:LV!=='shop'?[]:!DEV?kept().tools:mode==='lost'?G.tools:[],got:[...new Set([...old,...mode==='lost'?G.got:[]])],losses:mode==='lost'?again():(lostAt=-1,losses=0),gear:gearNow()},LV);G.before=scrapOf({got:old});G.thought=[...known];delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
+function begin(){// Another game was started in another tab: this page belongs to the old one
+  if(!DEV&&kept().g!==game){location.reload();return}wake();letGo();if(mode==='pause'){if(spoken&&!spoken.ended)spoken.play().catch(()=>{})}else{hush();remark=null;barks=newBarks();barks.again=mode==='lost';const known=mode==='lost'?G.thought:[],old=DEV?[]:kept().loot[LV]||[];skipped=known.length>0;G=newFight(Math.random,{wave:mode==='lost'?G.mark.wave:BOSS_FIRST?STAGES[LV].waves.length-1:0,tools:LV!=='shop'?[]:!DEV?kept().tools:mode==='lost'?G.tools:[],got:[...new Set([...old,...mode==='lost'?G.got:[]])],losses:mode==='lost'?again():(lostAt=-1,losses=0),gear:gearNow(),special,style:DEV?new URLSearchParams(location.search).get('style'):kept().town?.style},LV);G.before=scrapOf({got:old});G.thought=[...known];delete document.body.dataset.think;pops=[];bits=[];tell('',0);shakeT=0;lastHud=''}mode='play';show();cv.focus({preventScroll:true})}
 // What Dot has bought in the Gear Shop. In the last battle he is shut in the carrier, and Playdough wears nothing. From the Dev page: &gear=2
 const gearNow=()=>{const n=DEV?+new URLSearchParams(location.search).get('gear')||0:0;return LV==='finale'?{}:n?{net:n,collar:n,boots:n,lunch:n,wraps:n}:kept().town?.gear||{}};
 let losses=0,lostAt=-1;const again=()=>{const w=G.mark.wave;losses=w===lostAt?losses+1:1;lostAt=w;return losses};
@@ -180,7 +201,7 @@ $('go').onclick=()=>{goFull();begin()};$('mute').onclick=()=>{if(mode!=='pause')
 // Not counting what was found the last time he was here
 const newScrap=()=>scrapOf(G)-(G.before||0);
 function lootLine(){const s=newScrap(),m=G.hiding-G.found;return[s?`${s} scrap for your town!`:'',G.hiding?m?`${m===1?'One more rodent was':m+' more rodents were'} hiding somewhere.`:'And he found everybody who was hiding!':''].filter(Boolean).join(' ')}
-let lastHud='';function hud(){const n=G.caught.length,s=newScrap(),q=Math.round(G.cat.hp/G.cat.max*100),k=q+'|'+n+'|'+s;if(k===lastHud)return;lastHud=k;$('hp').style.width=q+'%';$('hpbar').setAttribute('aria-valuenow',q);$('scrap').hidden=!s;$('scrap').lastChild.textContent=s;$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
+let lastHud='',lastPower='';function hud(){{const e=Math.floor(G.energy),k=G.special+e;if(k!==lastPower){lastPower=k;const b=$('power'),s=e>=POWER.full?'full':e>=POWER.dodge?'half':'low';$('enbar').hidden=b.hidden=!G.special;b.className=s+' '+G.special;b.style.setProperty('--e',e);b.setAttribute('aria-label',s==='full'?POWERS[G.special]:'Dodge');$('en').style.width=e+'%';$('enbar').classList.toggle('full',s==='full');$('enbar').setAttribute('aria-valuenow',e)}}const n=G.caught.length,s=newScrap(),q=Math.round(G.cat.hp/G.cat.max*100),k=q+'|'+n+'|'+s;if(k===lastHud)return;lastHud=k;$('hp').style.width=q+'%';$('hpbar').setAttribute('aria-valuenow',q);$('scrap').hidden=!s;$('scrap').lastChild.textContent=s;$('hpbar').classList.toggle('low',G.cat.hp<=30);$('caught').textContent=n}
 // The picture fills the screen: a wider screen shows more of the level. On a phone it also moves up a little and the floor goes further down, so there is room for two thumbs. Dot can walk on nearly all of it
 const sideways=matchMedia('(orientation:landscape)');function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const thumbs=touchy&&sideways.matches,rows=thumbs?Math.max(600,960*r.height/r.width):540;TOP=thumbs?40:0;EDGE=TOP+rows;resizeFight(G,Math.max(960,Math.round(rows*r.width/r.height)),thumbs?Math.min(260,Math.round(EDGE-FLOOR-76)):130);
   const w=Math.min(1920,Math.round(r.width*Math.min(devicePixelRatio||1,2))),h=Math.round(w*rows/VIEW);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ink=w/VIEW}

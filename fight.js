@@ -38,9 +38,18 @@ air:{dur:22,on:3,off:14,reach:90,z:32,dmg:8,push:5,down:1},
 pounce:{dur:30,on:5,off:24,reach:72,z:32,dmg:14,push:8,down:1},
 // Combos: spin is swipe, swipe, pounce. slide and leap start from a run
 spin:{dur:28,on:4,off:20,reach:108,z:46,dmg:16,push:7,down:1,both:1},
-slide:{dur:30,on:3,off:22,reach:84,z:32,dmg:13,push:9,down:1},
+slide:{dur:30,safe:22,on:3,off:22,reach:84,z:32,dmg:13,push:9,down:1},
 leap:{dur:200,on:999,off:0,reach:135,z:62,dmg:18,push:7,down:1,both:1},
-net:{dur:28,on:10,off:17,reach:116,z:40}};
+net:{dur:28,on:10,off:17,reach:116,z:40},
+// These take energy, see POWER. safe = how long nothing can hurt Dot
+dodge:{dur:22,on:999,off:0,safe:20},
+hairball:{dur:34,on:999,off:0,safe:18},
+shadow:{dur:38,on:999,off:0,safe:30}};
+// Energy comes back by itself, and faster when Dot hits somebody. One button: with half of it he dodges, and with all of it he does the special that the player chose before the level.
+// So the choice is to get out of trouble now, or to save up. Hairball is for a crowd, Shadow Step for one big one. Royal teaches them, see rules in the town.
+// style: what Dot trains in Royal's gym, either fast (energy comes quicker) or strong (specials hit harder). Never both at once
+const POWER={full:100,dodge:50,start:50,rest:.07,light:4,heavy:8,fast:1.5,ball:[16,26],shadow:[42,66]},SPECIALS=['hairball','shadow'];
+const charge=(G,n)=>{if(!G.special||G.energy>=POWER.full)return;G.energy=Math.min(POWER.full,G.energy+n*(G.style==='fast'?POWER.fast:1));if(G.energy>=POWER.full)say(G,'full')};
 // more = groups that rush in when only one rodent is left. hen = Bessie walks through. think = Dot stops to think first.
 // helpers = how many times a boss gets help. boss = Bessie has to be won over with seeds, and ants and mice keep turning up until then
 const WAVES=[
@@ -63,8 +72,8 @@ crates:[[820,20,''],[1520,104,'mouse'],[2240,24,''],[2980,106,''],[3000,18,'rat'
 const DIZZY=480,HP=100,MISS=16;
 const mid=(v,a,b)=>Math.max(a,Math.min(b,v));
 // losses = how many times in a row Dot has lost this fight. gear = see KIT.
-// from = {wave,tools,got,losses,gear}: start again at that fight, with an empty net but any tools and scrap already found. mark = the fight to go back to, and how many were caught when it began
-function newFight(rand=Math.random,from,id='coop'){const L=STAGES[id],w=from?.wave||0,room=roomOf(L,L.waves[w].x),x0=w&&roomOf(L,L.waves[w-1].x)===room?L.waves[w-1].x:roomEnds(L,room)[0]+150,tools=[...from?.tools||[]],got=[...from?.got||[]],gear={net:0,collar:0,boots:0,lunch:0,wraps:0,...from?.gear},max=HP+KIT.collar.hp*gear.collar,soft=from?.losses>1?Math.min(.5,.15*from.losses):0;const G={L,tools,boss:null,got,gear,soft,snack:gear.lunch,found:0,hiding:[...L.crates||[],...L.bins||[]].filter(b=>b[0]>x0&&FOES[b.at(-1)]).length,crates:(L.crates||[]).filter(b=>b[0]>x0&&!tools.includes(b[2])&&!got.includes(b[0])).map(([x,z,item])=>({x,z,item})),steam:(L.steam||[]).map(([x,z,o])=>({x,z,o,hit:[]})),rand,think:null,thought:[],more:0,sacks:[],love:0,mark:{wave:w,had:0},t:0,room,door:null,been:[],naps:(L.naps||[]).map(([x,z,k])=>({x,z,k})),cam:camIn(L,room,x0-VIEW*.42),wave:w,locked:false,over:'',ended:0,stop:0,caught:[],foes:[],hen:null,henIn:0,bowls:L.bowls.filter(b=>b[0]>x0).map(([x,z])=>({x,z})),next:1,ev:[],
+// from = {wave,tools,got,losses,gear,special,style}: start again at that fight, with an empty net but any tools and scrap already found. mark = the fight to go back to, and how many were caught when it began
+function newFight(rand=Math.random,from,id='coop'){const L=STAGES[id],w=from?.wave||0,room=roomOf(L,L.waves[w].x),x0=w&&roomOf(L,L.waves[w-1].x)===room?L.waves[w-1].x:roomEnds(L,room)[0]+150,tools=[...from?.tools||[]],got=[...from?.got||[]],gear={net:0,collar:0,boots:0,lunch:0,wraps:0,...from?.gear},max=HP+KIT.collar.hp*gear.collar,soft=from?.losses>1?Math.min(.5,.15*from.losses):0;const G={L,tools,boss:null,got,gear,special:SPECIALS.includes(from?.special)?from.special:'',style:from?.style||'',energy:POWER.start,hairballs:[],soft,snack:gear.lunch,found:0,hiding:[...L.crates||[],...L.bins||[]].filter(b=>b[0]>x0&&FOES[b.at(-1)]).length,crates:(L.crates||[]).filter(b=>b[0]>x0&&!tools.includes(b[2])&&!got.includes(b[0])).map(([x,z,item])=>({x,z,item})),steam:(L.steam||[]).map(([x,z,o])=>({x,z,o,hit:[]})),rand,think:null,thought:[],more:0,sacks:[],love:0,mark:{wave:w,had:0},t:0,room,door:null,been:[],naps:(L.naps||[]).map(([x,z,k])=>({x,z,k})),cam:camIn(L,room,x0-VIEW*.42),wave:w,locked:false,over:'',ended:0,stop:0,caught:[],foes:[],hen:null,henIn:0,bowls:L.bowls.filter(b=>b[0]>x0).map(([x,z])=>({x,z})),next:1,ev:[],
   cat:{x:x0,z:70,y:0,vx:0,vy:0,vz:0,face:1,hp:max,max,st:'idle',f:0,safe:0,combo:0,comboT:0,rest:0,hit:[],queue:[],run:0,tap:0,tapT:0,was:0}};L.make?.(G);
   // After two losses in the same fight everything hurts a little less, and there is a bowl of milk next to Dot
   if(soft)G.bowls.push({x:x0+70,z:DEPTH*.7});return G}
@@ -85,7 +94,7 @@ function strike(G,c,m){
   if(G.love<LOVE)for(const s of G.sacks){const dx=(s.x-c.x)*c.face;if(s.st==='full'&&s.y<=0&&dx>=(m.both?-m.reach:-30)&&dx<=m.reach&&Math.abs(s.z-c.z)<=m.z+6&&c.y<80){s.st='spilt';c.hit.push('sack');say(G,'spill',{x:s.x,z:s.z,y:20})}}
   for(const b of G.crates){const dx=(b.x-c.x)*c.face;if(!b.gone&&dx>=(m.both?-m.reach:-30)&&dx<=m.reach&&Math.abs(b.z-c.z)<=m.z+6&&c.y<80){b.gone=1;c.hit.push('crate');say(G,'crate',{x:b.x,z:b.z,y:30});if(b.item==='milk')G.bowls.push({x:b.x,z:b.z});else if(!b.item)loot(G,b);else if(FOES[b.item])tumble(G,b.item,b.x,b.z);else{G.tools.push(b.item);say(G,'tool',{x:b.x,z:b.z,y:60,item:b.item})}}}
   if(G.boss)G.L.boss.strike(G,c,m);G.L.strike?.(G,c,m);
-  for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id)||guarded(f,c))continue;const dx=(f.x-c.x)*c.face;const far=m.reach+(FOES[f.k].wide||0);if(dx<(m.both?-far:-18)||dx>far||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90)continue;c.hit.push(f.id);
+  for(const f of G.foes){if(out(f)||under(f)||c.hit.includes(f.id)||guarded(f,c))continue;const dx=(f.x-c.x)*c.face;const far=m.reach+(FOES[f.k].wide||0);if(dx<(m.both?-far:-18)||dx>far||Math.abs(f.z-c.z)>m.z||f.y>95||Math.abs(f.y-c.y)>90)continue;c.hit.push(f.id);if(c===G.cat&&f.st!=='dizzy')charge(G,m.down?POWER.heavy:POWER.light);
     if(f.st==='dizzy'){f.vx=c.face*2.5;f.shake=8;say(G,'bump',{x:f.x,z:f.z,y:30});continue}
     harm(G,f,m.dmg*(/swipe|air/.test(c.st)?1+KIT.wraps.dmg*G.gear.wraps:1),(m.both&&dx<0?-1:1)*c.face*m.push,m.down);
     // A combo is called by its name, once each time, and the first one of its kind in a level finds some scrap
@@ -94,24 +103,40 @@ function harm(G,f,dmg,push,down){if(FOES[f.k].block?.(G,f,dmg,push,down))return;
   // Light swipes bounce off a thimble helmet. A heavy hit knocks it off
   if(f.hat){if(!down){f.shake=8;f.vx=push*.3;say(G,'tink',{x:f.x,z:f.z,y:60});return}f.hat=0;say(G,'hatoff',{x:f.x,z:f.z,y:60})}
   f.hp=Math.max(0,f.hp-dmg);f.vx=push;f.f=0;f.shake=8;G.stop=down?6:3;say(G,'hit',{x:f.x,z:f.z,y:34,big:!!down});if(f.hp<=0||down){f.st='fall';f.vy=down?5.5:4}else f.st='hurt'}
-function wound(G,dmg,from){const c=G.cat;if(c.safe>0||c.st==='down'||c.st==='slide'&&c.f<=MOVES.slide.off||G.over)return false;c.hp=Math.max(0,c.hp-Math.ceil(dmg*(1-G.soft)));c.f=0;c.combo=0;c.queue=[];c.vx=Math.sign(c.x-from||-c.face)*4;c.safe=70;c.st=c.hp<=0?'down':'hurt';if(c.y>0||c.hp<=0)c.vy=4;G.stop=5;say(G,'ouch',{x:c.x,z:c.z,y:60});if(c.hp<=0){G.over='lost';say(G,'lost')}return true}
+function wound(G,dmg,from){const c=G.cat;if(c.safe>0||c.st==='down'||c.f<=MOVES[c.st]?.safe||G.over)return false;c.hp=Math.max(0,c.hp-Math.ceil(dmg*(1-G.soft)));c.f=0;c.combo=0;c.queue=[];c.vx=Math.sign(c.x-from||-c.face)*4;c.safe=70;c.st=c.hp<=0?'down':'hurt';if(c.y>0||c.hp<=0)c.vy=4;G.stop=5;say(G,'ouch',{x:c.x,z:c.z,y:60});if(c.hp<=0){G.over='lost';say(G,'lost')}return true}
 // Remembers the next two presses for a moment, so quick tapping still makes a combo
 // I.presses gives them in the order they were made
-const remember=(c,I)=>{for(const b of I.presses||['swipe','pounce','jump','net'].filter(b=>I[b]))if(c.queue.length<2)c.queue.push({b,t:34});else if(b!=='swipe')c.queue[1]={b,t:34}};
+const remember=(c,I)=>{for(const b of I.presses||['swipe','pounce','jump','net','power'].filter(b=>I[b]))if(c.queue.length<2)c.queue.push({b,t:34});else if(b!=='swipe')c.queue[1]={b,t:34}};
 const pushX=I=>(I.right?1:0)-(I.left?1:0);
 // Forward, forward: the second push starts a run, which lasts while it is held
 function steer(c,mx){if(c.tapT>0)c.tapT--;if(mx&&mx!==c.was){if(c.tap===mx&&c.tapT>0)c.run=mx;c.tap=mx;c.tapT=c.thumb?40:24}c.was=mx;if(mx!==c.run)c.run=0}
 const start=(c,st)=>{c.st=st;c.f=0;c.hit=[]};
 const gluey=(G,o)=>!(o.y>0)&&!!G.L.glue?.some(([x,z,r])=>((o.x-x)/r)**2+((o.z-z)/(r*.34))**2<1);
-function catStep(G,I){const c=G.cat;c.f++;if(c.safe>0)c.safe--;if(c.rest>0)c.rest--;if(c.comboT>0&&--c.comboT===0)c.combo=0;
-  remember(c,I);c.queue=c.queue.filter(q=>--q.t>0);
+// Who Shadow Step goes for: the strongest one on the screen, and the nearest of those
+const prey=G=>G.foes.filter(f=>!out(f)&&!under(f)&&!['dizzy','nap','fall'].includes(f.st)&&f.x>G.cam+10&&f.x<G.cam+VIEW-10).sort((a,b)=>b.hp-a.hp||Math.abs(a.x-G.cat.x)-Math.abs(b.x-G.cat.x))[0];
+function usePower(G,I){const c=G.cat;if(!G.special||G.held||c.st==='down')return;
+  if(G.energy>=POWER.full){G.energy=0;start(c,G.special);c.vx=0;c.combo=0;c.queue=[];say(G,G.special,{x:c.x,z:c.z,y:c.y+60});return}
+  if(G.energy<POWER.dodge){say(G,'tired',{x:c.x,z:c.z,y:c.y+50});return}
+  // A dodge goes where the stick points, or straight back
+  G.energy-=POWER.dodge;const mx=pushX(I),mz=(I.down?1:0)-(I.up?1:0);start(c,'dodge');c.combo=0;c.queue=[];c.vx=(mx||(mz?0:-c.face))*10.5;c.vz=mz*6;say(G,'dodge',{x:c.x,z:c.z,y:20})}
+function powerStep(G){const c=G.cat;
+  if(c.st==='hairball'&&c.f===12){G.hairballs.push({x:c.x+c.face*40,z:c.z,y:0,face:c.face,st:'ball',hit:[],f:0});say(G,'coughed',{x:c.x+c.face*40,z:c.z,y:40})}
+  // Gone for a moment, and then behind somebody
+  if(c.st==='shadow'&&c.f===12){const f=prey(G),b=G.boss,to=f||(b&&Number.isFinite(b.x)&&Math.abs(b.x-c.x)<VIEW?b:null);c.y=0;c.vy=0;if(to){const side=Math.sign(to.x-c.x)||c.face,room=x=>mid(x,Math.max(G.cam,roomEnds(G.L,G.room)[0])+44,Math.min(G.cam+VIEW,roomEnds(G.L,G.room)[1])-44);let x=room(to.x+side*62);if(Math.abs(x-to.x)<30)x=room(to.x-side*62);c.x=x;c.z=mid(to.z||0,0,DEPTH);c.face=Math.sign(to.x-c.x)||1}c.hit=[];c.prey=f?.id||0;say(G,'stepped',{x:c.x,z:c.z,y:40})}
+  // The one he went for gets all of it, and whoever stands there too is only knocked over
+  if(c.st==='shadow'&&c.f===17){const f=G.foes.find(f=>f.id===c.prey),n=POWER.shadow[G.style==='strong'?1:0];if(f&&!out(f)&&f.st!=='fall'&&f.st!=='dizzy'&&Math.abs(f.x-c.x)<130){c.hit.push(f.id);f.up=0;harm(G,f,n,c.face*6,1)}strike(G,c,{reach:96,z:36,dmg:12,push:6,down:1})}
+  // A hairball rolls through everybody in its way, until it is off the screen
+  for(const b of G.hairballs){b.f++;b.x+=b.face*9.5;const big=G.style==='strong';strike(G,b,{reach:30,z:big?40:30,dmg:POWER.ball[big?1:0],push:8,down:1});if(b.x<G.cam-60||b.x>G.cam+VIEW+60)b.gone=1}
+  G.hairballs=G.hairballs.filter(b=>!b.gone)}
+function catStep(G,I){const c=G.cat;c.f++;charge(G,POWER.rest);if(c.safe>0)c.safe--;if(c.rest>0)c.rest--;if(c.comboT>0&&--c.comboT===0)c.combo=0;
+  remember(c,I);if(c.queue.some(q=>q.b==='power')){c.queue=c.queue.filter(q=>q.b!=='power');usePower(G,I)}powerStep(G);c.queue=c.queue.filter(q=>--q.t>0);
   const inAir=()=>{const i=c.queue.findIndex(q=>q.b==='swipe'||q.b==='pounce');return i>=0&&!!c.queue.splice(0,i+1)},take=b=>c.queue[0]?.b===b&&!!c.queue.shift(),mx=pushX(I),mz=(I.down?1:0)-(I.up?1:0),m=MOVES[c.st];
   steer(c,mx);
   if(c.st==='down'){c.vx*=.92}
   else if(c.st==='hurt'){c.vx*=.88;if(c.f>18&&c.y<=0)start(c,'idle')}
   else if(m){if(c.f>=m.on&&c.f<=m.off&&c.st!=='net')strike(G,c,m);
     if(c.st==='net'&&c.f>=m.on&&c.f<=m.off)for(const f of G.foes){const dx=(f.x-c.x)*c.face;if(c.hit.includes(f.id)||out(f)||under(f)||dx<-22||dx>m.reach+KIT.net.reach*G.gear.net||Math.abs(f.z-c.z)>m.z+KIT.net.z*G.gear.net)continue;c.hit.push(f.id);if(f.st==='dizzy'||f.st==='nap'){f.st='caught';f.f=0;G.stop=4;G.caught.push(f.k);if(f.hid)G.found++;say(G,'caught',{x:f.x,z:f.z,y:40,s:f.k})}else{f.shake=8;say(G,FOES[f.k].bug?'nobug':'early',{x:f.x,z:f.z,y:50,s:f.k})}}
-    if(c.st==='pounce'){c.vx=c.f<22?c.face*(8.4+KIT.boots.pounce*G.gear.boots):c.vx*.8}else if(c.st==='slide')c.vx*=.965;else if(c.st==='leap')c.vx=c.face*(mx===c.face?8.6:5.2);else if(c.st!=='air')c.vx*=.8;
+    if(c.st==='pounce'){c.vx=c.f<22?c.face*(8.4+KIT.boots.pounce*G.gear.boots):c.vx*.8}else if(c.st==='slide')c.vx*=.965;else if(c.st==='leap')c.vx=c.face*(mx===c.face?8.6:5.2);else if(c.st==='dodge'){c.vx*=.95;c.vz*=.95}else if(c.st!=='air')c.vx*=.8;
     if(c.f>=m.dur+(c.st==='pounce'&&!c.hit.length?MISS:0)){if(c.st==='pounce')c.rest=24;start(c,c.y>0?'jump':'idle')}}
   else{if(mx)c.face=mx;const air=c.y>0;c.vx=mx*(c.run?6:air?3.7:3.5);c.vz=mz*(air?1.4:2.4);
     if(!air){c.st=mx||mz?'walk':'idle';
@@ -123,7 +148,7 @@ function catStep(G,I){const c=G.cat;c.f++;if(c.safe>0)c.safe--;if(c.rest>0)c.res
       else if(c.rest<=0&&take('pounce')){start(c,'pounce');c.vy=6.4;c.combo=0;say(G,'leap')}
       else if(take('net')){start(c,'net');c.combo=0;say(G,'swing')}}
     else if(inAir()){start(c,'air');say(G,'swing')}}
-  if(MOVES[c.st]&&c.st!=='air'||c.st==='hurt'||c.st==='down')c.vz=0;
+  if(MOVES[c.st]&&c.st!=='air'&&c.st!=='dodge'||c.st==='hurt'||c.st==='down')c.vz=0;
   const slow=gluey(G,c);if(slow){if(!c.glued)say(G,'glue',{x:c.x,z:c.z,y:50});c.run=0}c.glued=slow;
   c.x+=c.vx*(slow?.45:1);c.z=mid(c.z+(c.vz||0)*(slow?.45:1),0,DEPTH);if(c.y>0||c.vy>0){c.y+=c.vy;c.vy-=.56;if(c.y<=0){c.y=0;c.vy=0;if(c.st==='leap'){c.hit=[];strike(G,c,MOVES.leap);start(c,'idle');c.vx=0;c.rest=24;say(G,'slam',{x:c.x,z:c.z,y:0})}else{if(c.st==='jump'||c.st==='air')start(c,'idle');say(G,'land')}}}
   {const[a,b]=roomEnds(G.L,G.room);c.x=mid(c.x,Math.max(G.cam,a)+44,Math.min(G.cam+VIEW,b)-44)}

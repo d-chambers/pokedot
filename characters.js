@@ -234,6 +234,10 @@ function stanceOf(c,t){const q=(a,b)=>Math.max(0,Math.min(1,(c.f-a)/(b-a))),mix=
   case'pounce':{const e=q(24,30),d=q(13,24);return{...b,lean:mix(1.15*q(-1,5),.1,e),lF:mix(-.55,.75,d),lB:mix(-.95,.15,d),aF:[mix(-.72+.45*d,.1,e),mix(50,29,e)],aB:[mix(-.95+.35*d,.3,e),mix(50,27,e)],arc:c.f>4&&c.f<24?4:0,fade:1-q(16,24),tail:mix(14,-8,d),tw:mix(-.55,.2,d),bob:-5*Math.sin(e*Math.PI)}}
   // The net goes up and back, comes down over the mouse, and bounces once
   case'net':{const w=q(0,5),k=q(6,12),z=k*k*(3-2*k),e=c.f>12?Math.sin((c.f-12)*.7)*Math.exp(-(c.f-12)*.3):0;return{...b,lean:-.2*w+.5*z,bob:-4*w*(1-k),lF:mix(.4,.75,z),lB:-.5,net:mix(-1.7-.65*w,.2-e*.14,z),aF:[mix(-2.45,.12,z),mix(38,40,z)],aB:[mix(-2.2,.3,z),mix(36,46,z)],tail:-10*w+14*z,tw:.2*w-.5*z,head:-.12*z}}
+  // Energy: a quick dash, a cough that gets out of hand, and a blow out of nowhere
+  case'dodge':{const e=q(13,22),d=Math.sign((c.vx||0)*(c.face||1))||1;return{...b,lean:mix(.42*d,0,e),bob:mix(-7,0,e),lF:mix(1,.32,e),lB:mix(-1,-.32,e),aF:[mix(2.4,.3,e),27],aB:[mix(2.7,.1,e),26],tail:10,tw:-.4*d*(1-e),head:-.1}}
+  case'hairball':{const g=1-q(9,12),k=q(10,13),e=q(20,33),s=wave(c.f,1.3,1)*g;return{...b,lean:mix(mix(.36+s*.07,.62,k),0,e),bob:mix(-6+s*3,-2,k)*(1-e),aF:[mix(.9,.3,e),25],aB:[mix(.8,.1,e),24],lF:.5,lB:-.45,tail:mix(-14,0,e),tw:.3*(1-e),head:mix(mix(.22,-.25,k),0,e),shut:g>.5,hurt:0}}
+  case'shadow':{const k=q(13,18),e=q(26,38);return c.f<12?{...b,lean:.3,bob:-9*q(0,8),lF:.9,lB:-.7,aF:[1.5,24],aB:[1.7,24],tail:12}:{...b,lean:mix(mix(-.3,.5,k),0,e),bob:mix(12,0,k),aF:[mix(mix(-1.9,.5,k),.3,e),mix(46,29,e)],aB:[mix(mix(-1.7,.6,k),.1,e),mix(44,27,e)],lF:.6,lB:-.5,arc:c.f>=15&&c.f<24?2:0,fade:1-q(18,24),tail:-10*(1-e),tw:-.4*(1-e)}}
   case'hurt':{const k=1-q(6,18),z=wave(c.f,1.1,.05)*k;return{...b,lean:-.4*k+z,hurt:1,bob:5*Math.sin(q(0,9)*Math.PI),aF:[mix(.1,-.3,k),mix(29,40,k)],aB:[mix(.3,-2.75,k),mix(27,36,k)],lF:mix(.32,.85,k),lB:mix(-.32,.15,k),uF:8*k,tail:-16*k,tw:.35*k,head:-.12*k}}
   // Flat on his back, paws in the air, after one small bounce
   case'down':{const k=q(0,14),z=k*k,h=Math.sin(q(14,22)*Math.PI)*5;return{...b,lean:-1.62*z,hurt:1,aF:[mix(-.3,.5,z)+wave(t,3,.05)*z,mix(38,28,z)],aB:[mix(-2.6,.05,z),27],lF:mix(.3,.45,z),lB:mix(-.1,-.05,z),uF:4*z,bob:-13*z+h,tail:mix(-10,6,z),tw:mix(.3,.75,z),head:-.05*z}}
@@ -242,4 +246,4 @@ function stanceOf(c,t){const q=(a,b)=>Math.max(0,Math.min(1,(c.f-a)/(b-a))),mix=
 // The game asks for the same cat again and again, so one pose can flow into the next. A copy of him shares his list of hits
 const dotWas=new WeakMap();
 function poseOf(c,t){const P=stanceOf(c,t),was=dotWas.get(c)||c.hit&&dotWas.get(c.hit)||{};dotWas.set(c,was);if(c.hit)dotWas.set(c.hit,was);const net=P.net,turn=P.turn;settle(was,c.st+(c.run?'r':''),t,P,MOVES_FAST.has(c.st)?34:19,0);if(net!==undefined)P.net=net;if(turn!==undefined)P.turn=turn;return P}
-const MOVES_FAST=new Set(['swipe1','swipe2','swipe3','air','hurt','spin','net']);
+const MOVES_FAST=new Set(['swipe1','swipe2','swipe3','air','hurt','spin','net','dodge','shadow']);
