@@ -16,7 +16,7 @@ const QUEST_GIVERS=[
  {id:'feeders',n:'The bird feeders',d:'The seeds keep disappearing',page:lv('feeders'),say:'The bird seeds keep disappearing. That’s a vanishing spell! Or somebody is hungry.'}]},
 {who:'grandma',hello:'Dot! Look at you, skin and bones. Eat something. Then I have three little jobs.',half:'Back already? Sit down, eat up, and then off you go again.',next:'All done! You’ve earned a second dinner. Oh, and there’s an owl with your mail.',
  missions:[{id:'sheshed',n:'The She Shed',d:'Somebody in there keeps asking who',page:lv('sheshed'),say:'Something in my She Shed keeps asking “who?” It’s MY shed. That’s who!'},
- {id:'pantry',n:'Grandma’s pantry',d:'The cookies do not add up',page:lv('pantry'),say:'Somebody is eating my cookies. And this time it isn’t Grandpa. I checked his pockets.'},
+ {id:'pantry',n:'Grandma’s pantry',d:'The cookies do not add up',page:lv('pantry'),say:'I saw a mouse in the pantry! I told Grandpa to take care of it, and he said he would. Eventually. Can you go handle that mouse?'},
  {id:'basement',n:'The basement',d:'Nothing is down there, and it ate the lettuce',page:lv('basement'),say:'Grandpa says there’s nothing in the basement. Well, nothing just ate all my lettuce and tomatoes.'}]},
 // Prince writes these, and nobody says so. They get a little more pleased with themselves each time
 {who:'luna',letter:'Most noble Polkadot! Word of your whiskers has crossed the street. Scoundrels have seized the park, and only YOU can save it. Please, take your time.',hello:'Mail for Dot! There’s no name on it. Now, whoooo could it be from?',
