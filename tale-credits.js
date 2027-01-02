@@ -1,4 +1,4 @@
-// The credits: at night the rodents carry everybody's name past the coop, while Dot naps through most of it. After the last scene, and on the Dev page
+// The credits: the rodents carry everybody's name past the coop, while Dot naps through most of it. After the last scene, and on the Dev page
 // card = the words are on the signs, so the box below stays away (a screen reader still gets them). top = the big words, signs = who carries what
 "use strict";
 (()=>{
@@ -15,7 +15,7 @@ const noises={a:march('a'),b:march('b'),ab:march('ab'),za:march('za'),robots:(g,
 const text=(c,s,x,y,z,col,line=z*.24)=>{c.font=`800 ${z}px Grandstander,sans-serif`;c.textAlign='center';c.lineJoin='round';if(line){c.strokeStyle=INK;c.lineWidth=line;c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)};
 function robot(c,t,col){const b=Math.abs(wave(t,6,3));for(const x of[-15,15])el(c,x,-7,9,8,'#4b4460',INK,4);c.save();c.translate(0,-b);rr(c,-27,-52,54,42,8,col,INK,4.5);curve(c,'M0-90V-104',null,INK,5);el(c,0,-107,6,6,t%1<.5?'#ffc933':'#ff7f6a',INK,3.5);rr(c,-24,-90,48,37,10,'#e9eef5',INK,4.5);for(const x of[-10,10])el(c,x,-73,4.5,t%3.7<.13?1:6.5,INK,null);curve(c,'M-8-62Q0-56 8-62',null,INK,3);c.restore()}
 // [who, hat, words, x, how big the words are, its color]
-function carrier(c,[who,hat,s,x,z,col],t,walk,party){const y=party?402:438,hop=party&&!still.matches?Math.abs(wave(t+x,5.2,12)):0;el(c,x,y+2,38,7,'#15102488',null);c.save();c.translate(x,y-hop);
+function carrier(c,[who,hat,s,x,z,col],t,walk,party){const y=party?402:438,hop=party&&!still.matches?Math.abs(wave(t+x,5.2,12)):0;el(c,x,y+2,38,7,'#2b1d3344',null);c.save();c.translate(x,y-hop);
   if(s){c.save();c.rotate(wave(t+x,walk?9:2.2,walk?.05:.025));curve(c,'M0-30V-120',null,INK,12);curve(c,'M0-30V-120',null,'#b9793f',5);c.font=`800 ${z}px Grandstander,sans-serif`;const w=Math.max(84,c.measureText(s).width+34),h=z*1.55;rr(c,-w/2,-118-h,w,h,8,col,INK,5);text(c,s,0,-118-h/2+z*.33,z,'#3a2440',0);c.restore()}
   if(who==='robot'||who==='robot2')robot(c,t,who==='robot'?'#e08a5f':'#7fb2e5');else{c.scale(1.25,1.25);drawRodent(c,who,{t:t+x,walk,hat})}c.restore()}
 const A='#ffd98a',B='#a9dcb0',C='#a9d6ea',P='#ffb9c9',V='#d9c2f2',row=(names,who)=>names.map((n,i)=>[who[i][0],who[i][1],n,88+i*146,32,[A,B,C,P,V][i]]);
@@ -43,15 +43,16 @@ function curled(c,t){const up=1+wave(t,1.5,.022);c.save();c.scale(1,up);
     for(const k of[-1,1]){curve(c,`M${k*11}-3Q${k*20} 7 ${k*30}-3`,null,DOT,3.6);for(const y of[0,7])curve(c,`M${k*22} ${12+y*.5}L${k*58} ${8+y*1.6}`,null,'#ffffff',2)}
     poly(c,[[-5,8],[5,8],[0,13]],'#75647f',INK,2);curve(c,'M-8 17Q-4 21 0 16Q4 21 8 17',null,INK,2.6)})}
 const PAST=1500,WALK=1.5;
-function night(c,t){const g=c.createLinearGradient(0,0,0,400);g.addColorStop(0,'#231a47');g.addColorStop(1,'#5a4a86');c.fillStyle=g;flood(c);for(let i=0;i<46;i++){const x=(i*211)%1600-FAR,y=(i*73)%300;c.globalAlpha=.45+.4*wave(t+i*1.7,1.4);el(c,x,y,i%5?1.8:3,i%5?1.8:3,'#fff8ea',null)}c.globalAlpha=1;el(c,76,84,38,38,'#fff3c4',null);el(c,92,74,31,31,'#332858',null);
-  drawYard(c,{hill:'#3c5b52',grass:'#4a7355'});drawCoop(c,150,400,{t,lit:1});
-  // Fireflies
-  for(let i=0;i<12;i++){const x=(i*149)%1300-170+wave(t+i*3,.5,26),y=330+(i*47)%150+wave(t+i,.8,12);c.globalAlpha=Math.max(0,.5+.5*wave(t+i*2.1,1.9));el(c,x,y,9,9,'#ffe07a44',null);el(c,x,y,3,3,'#ffe98f',null)}c.globalAlpha=1}
-function draw(c,b,i,k,t,talk){const was=LINES[i-1],go=still.matches?1:smooth(part(k,0,WALK)),walking=go<1;night(c,t);
+function day(c,t){const g=c.createLinearGradient(0,0,0,400);g.addColorStop(0,'#8fd0ec');g.addColorStop(1,'#e6f6ee');c.fillStyle=g;flood(c);el(c,76,84,42,42,'#fff0a8',null);
+  for(const[x,y,z]of[[250,52,.7],[800,196,.9],[-130,150,1],[1100,110,.9]])for(const[a,b,r]of[[-34,6,20],[0,-6,28],[32,5,21]])el(c,x+wave(t,.12,14)+a*z,y+b*z,r*z,r*.75*z,'#fff',null);
+  drawYard(c);drawCoop(c,150,400,{t,lit:1});
+  // Butterflies
+  for(let i=0;i<5;i++){const flap=still.matches?1:.35+.65*Math.abs(Math.sin(t*9+i));at0(c,[330,620,930,-90,1090][i]+wave(t+i*3,.5,40),[250,330,290,300,330][i]+wave(t+i,1.3,16),.2,1,c=>{for(const k of[-1,1]){el(c,k*6*flap,-3,6.5*flap,7,['#ffb9c9','#ffc933','#d9c2f2'][i%3],INK,2);el(c,k*5*flap,5,4.5*flap,5,['#ffb9c9','#ffc933','#d9c2f2'][i%3],INK,2)}curve(c,'M0-7V8',null,INK,3)})}}
+function draw(c,b,i,k,t,talk){const was=LINES[i-1],go=still.matches?1:smooth(part(k,0,WALK)),walking=go<1;day(c,t);
   if(walking&&was)for(const s of was.signs){c.save();c.translate(PAST*go,0);carrier(c,s,t,true);c.restore()}
   c.save();c.translate(-PAST*(1-go),0);for(const s of b.signs)carrier(c,s,t,walking,b.party);c.restore();
   // Dot only wakes up for his own part
-  const solo=b.star&&!b.party,X=solo?500:b.party?850:862,Y=solo?446:b.party?424:510,z=solo?1.5:b.party?.95:1,up=b.star;el(c,X,Y+4,(up?88:108)*z,12,'#15102488',null);if(solo){c.fillStyle='#fff3c42e';c.beginPath();c.moveTo(X-50,-40);c.lineTo(X+50,-40);c.lineTo(X+190,520);c.lineTo(X-190,520);c.fill()}
+  const solo=b.star&&!b.party,X=solo?500:b.party?850:862,Y=solo?446:b.party?424:510,z=solo?1.5:b.party?.95:1,up=b.star;el(c,X,Y+4,(up?88:108)*z,12,'#2b1d3344',null);if(solo){c.fillStyle='#fff8d066';c.beginPath();c.moveTo(X-50,-40);c.lineTo(X+50,-40);c.lineTo(X+190,520);c.lineTo(X-190,520);c.fill()}
   c.save();c.translate(X,Y-talk*3);c.scale(z,z);if(up)sitCat(c,polkadot({happy:1}),t);else curled(c,t);c.restore();
   if(!up)for(let n=0;n<3;n++){const q=still.matches?(n+1)/4:(t*.4+n/3)%1;c.globalAlpha=Math.sin(q*Math.PI);text(c,'z',X-26+q*34,412-q*84,18+q*20,'#fff8ea')}c.globalAlpha=1;
   if(b.hush&&go===1)heart(c,326,292+wave(t,2.4,5),1);
