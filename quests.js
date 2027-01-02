@@ -40,3 +40,5 @@ function giverLine(g,done){const left=g.missions.filter(m=>!done.includes(m.id))
 const giverSays=(g,done)=>g[giverLine(g,done)]||'';
 // The signs at the fork: one new mission at a time, in story order, because the town builds on that order. A finished one stays, with a check mark, until the one after the next needs its place.
 function signsOf(g,done){const two=[],open=g.missions.find(m=>!done.includes(m.id));g.missions.forEach((m,i)=>{if(done.includes(m.id))two[i%2]=m});if(open)two[g.missions.indexOf(open)%2]=open;return two}
+// What Luna reads to Dot: the letter, and who it says it is from
+const readOut=g=>g.letter+' A friend.';

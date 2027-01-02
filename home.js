@@ -20,9 +20,9 @@ for(const f of['grandma','luna'])document.head.append(Object.assign(document.cre
 const VOICES={millie:()=>MILLIE_SAYS,polkadot:()=>DOT_SAYS,grandpa:()=>GRANDPA,ellie:()=>ELLIE_SAYS,grandma:()=>typeof GRANDMA_SAYS==='undefined'?null:GRANDMA_SAYS,luna:()=>typeof LUNA_SAYS==='undefined'?null:LUNA_SAYS};
 // They talk out loud. Without sound, the words are on the screen anyway. Returns how long it takes
 // owed: a line whose recording was not there yet
-let voice=null,owed='';const hush=()=>{voice?.a.pause();voice=null;owed=''};
-function speak(k,who=giver.alone?'polkadot':giver.who){hush();if(tour)tour.shy=0;const v=VOICES[who]?.()?.[k];if(!v&&!mute)owed=k;if(mute||!v)return 0;const me=voice={v,who},a=me.a=utter(v,()=>{if(voice===me)voice=null;if(tour)tour.shy=1});a.onended=()=>{if(voice===me)voice=null};return v.d}
-// Luna has one line for each letter, called after its mission
+let voice=null,owed='',readOn=0;const hush=()=>{clearTimeout(readOn);voice?.a.pause();voice=null;owed=''};
+function speak(k,who=giver.alone?'polkadot':giver.who){hush();if(tour)tour.shy=0;const v=VOICES[who]?.()?.[k];if(!v&&!mute)owed=k;if(mute||!v)return 0;const me=voice={v,who},a=me.a=utter(v,()=>{if(voice===me)voice=null;if(tour)tour.shy=1});a.onended=()=>{if(voice!==me)return;voice=null;if(who==='luna'&&!tour&&VOICES.luna()[k+'letter'])readOn=setTimeout(()=>{if(at==='fork'&&!walk&&!bye)speak(k+'letter')},450)};return v.d}
+// Luna has one line for each letter, called after its mission. Then she reads the letter to Dot
 const speakLine=()=>speak(giver.letter?giver.missions[0].id:giverLine(giver,S.done));
 const reading=s=>1.4+s.length*.05;
 // Whoever has been thanked already does not say goodbye again. Not part of the save: at worst they say it twice
@@ -56,7 +56,7 @@ function show(focus){const c=$('choices'),home=S.done.includes('coop');n=stageOf
 // For the Dev page: index.html?signpost=2&dev plays everything that person says at the signpost. Each tap goes on to the next line, and the last one leads back to the Dev page.
 // shy: the browser wanted a touch before the first line, so the first tap says that one
 let tour=null;function startTour(i){const g=QUEST_GIVERS[i];if(!g)return;const before=QUEST_GIVERS.slice(0,i).flatMap(q=>q.missions.map(m=>m.id)),lines=[];
-  if(g.letter){const m=g.missions[0];lines.push([m.id,g.hello,[]]);if(m.dot)lines.push([m.id,m.dot,[],'polkadot'])}else{if(g.hello)lines.push(['hello',g.hello,[]]);g.missions.forEach((m,j)=>{const done=g.missions.slice(0,j).map(q=>q.id);if(j===1||j&&!g.half)lines.push(['half',g.half,done]);if(m.say)lines.push([m.id,m.say,done])});if(g.alone)lines.push(['half',g.half,[]]);if(g.done)lines.push(['done',g.done,g.missions.map(m=>m.id)])}
+  if(g.letter){const m=g.missions[0];lines.push([m.id,g.hello,[]],[m.id+'letter',readOut(g),[]]);if(m.dot)lines.push([m.id,m.dot,[],'polkadot'])}else{if(g.hello)lines.push(['hello',g.hello,[]]);g.missions.forEach((m,j)=>{const done=g.missions.slice(0,j).map(q=>q.id);if(j===1||j&&!g.half)lines.push(['half',g.half,done]);if(m.say)lines.push([m.id,m.say,done])});if(g.alone)lines.push(['half',g.half,[]]);if(g.done)lines.push(['done',g.done,g.missions.map(m=>m.id)])}
   tour={g,before,lines,i:0,shy:0};stop()}
 function stop(){const{g,before,lines,i}=tour,[k,s,done,who]=lines[i];S={...S,done:[...before,...done]};at=g.alone?'carrier':'fork';came=-9;giver=g;bye=k==='done'?{t:clock,d:1e9}:null;walk=g.alone&&k==='hello'?{m:g.missions[0],t:clock,d:1e9,gone:true}:null;show();giver=g;say(g.alone||who?'Polkadot':giverName(g),s);look=g.missions.some(m=>m.id===k)&&!g.letter?MISSIONS.find(m=>m.id===k)?.side||0:0;
   $('choices').innerHTML=btn('next',i+1<lines.length?`Next <small>${i+1} of ${lines.length}</small>`:'Done','big')+btn('mute','','corner right sound')+'<a class="btn corner" href="dev.html?tab=scenes">Dev</a>';speakers();speak(k,who)}

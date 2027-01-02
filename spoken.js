@@ -38,7 +38,7 @@ for(const[who,s,i]of INTRO_SCRIPT)if(i!==undefined)add(SPEAKER_OF[who],s,'The op
 add('millie',QUEST_GIVERS[0].done,'The signpost',MILLIE_SAYS.done);for(const k in DOT_SAYS)add('polkadot',QUEST_GIVERS.at(-1)[k]||QUEST_GIVERS.flatMap(g=>g.missions).find(m=>m.id===k).dot,'The signpost',DOT_SAYS[k]);
 for(const k in ELLIE_SAYS)add('ellie',QUEST_GIVERS[2][k]||QUEST_GIVERS[2].missions.find(m=>m.id===k)?.say||giverSays(QUEST_GIVERS[2],['royal']),'The signpost',ELLIE_SAYS[k]);
 for(const k in GRANDMA_SAYS)add('grandma',QUEST_GIVERS[3][k]||QUEST_GIVERS[3].missions.find(m=>m.id===k)?.say||QUEST_GIVERS[3].done,'The signpost',GRANDMA_SAYS[k]);
-for(const k in LUNA_SAYS)add('luna',QUEST_GIVERS.find(g=>g.letter&&g.missions[0].id===k).hello,'Bringing a letter',LUNA_SAYS[k]);
+for(const k in LUNA_SAYS){const g=QUEST_GIVERS.find(g=>g.letter&&k.startsWith(g.missions[0].id)),reads=k.endsWith('letter');add('luna',reads?readOut(g):g.hello,reads?'Reading a letter':'Bringing a letter',LUNA_SAYS[k])}
 for(const k in GRANDPA)add('grandpa',QUEST_GIVERS[1][k]||QUEST_GIVERS[1].missions.find(m=>m.id===k)?.say||giverSays(QUEST_GIVERS[1],['crawl','shop']),'The signpost',GRANDPA[k]);
 for(const k in STAGES){const name=SCENES[k]?.n||'The chicken coop',talks=SCENES[k]?.talks||THOUGHTS.map(a=>a.map(s=>({s})));talks.forEach((talk,n)=>talk.forEach((p,i)=>add(p.who?SPEAKER_OF[p.who]:'polkadot',p.s,name,p.v?BOSS_SAYS[p.v]:DOT_THINKS[k+n+i])))}
 for(const k in SHOUTS)add(...SHOUTS[k],'In the fight',BOSS_SAYS[k]);
