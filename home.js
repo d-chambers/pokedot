@@ -14,11 +14,12 @@ let S=kept(),at=location.search==='?home'?'coop':'title',look=0,ink=1;
 let walk=null,bye=null,came=-9;
 if(location.search)try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
 // These voices are only here once they have been recorded
-for(const f of['grandma','luna'])document.head.append(Object.assign(document.createElement('script'),{src:`voice-${f}.js`}));
-const VOICES={grandpa:()=>GRANDPA,ellie:()=>ELLIE_SAYS,grandma:()=>typeof GRANDMA_SAYS==='undefined'?null:GRANDMA_SAYS,luna:()=>typeof LUNA_SAYS==='undefined'?null:LUNA_SAYS};
+for(const f of['grandma','luna'])document.head.append(Object.assign(document.createElement('script'),{src:`voice-${f}.js`,onload(){if(owed&&giver.who===f){const d=speak(owed);if(walk)walk.d=Math.max(walk.d,clock-walk.t+d+.4)}}}));
+const VOICES={millie:()=>MILLIE_SAYS,polkadot:()=>DOT_SAYS,grandpa:()=>GRANDPA,ellie:()=>ELLIE_SAYS,grandma:()=>typeof GRANDMA_SAYS==='undefined'?null:GRANDMA_SAYS,luna:()=>typeof LUNA_SAYS==='undefined'?null:LUNA_SAYS};
 // They talk out loud. Without sound, the words are on the screen anyway. Returns how long it takes
-let voice=null;const hush=()=>{voice?.a.pause();voice=null};
-function speak(k){hush();const v=VOICES[giver.who]?.()?.[k];if(mute||!v)return 0;const a=new Audio('data:audio/mpeg;base64,'+v.mp3),me=voice={a,v};a.onended=()=>{if(voice===me)voice=null};a.play().catch(()=>{if(voice===me)voice=null});return v.d}
+// owed: a line whose recording was not there yet
+let voice=null,owed='';const hush=()=>{voice?.a.pause();voice=null;owed=''};
+function speak(k){hush();const v=VOICES[giver.alone?'polkadot':giver.who]?.()?.[k];if(!v&&!mute)owed=k;if(mute||!v)return 0;const me=voice={v},a=me.a=utter(v,()=>{if(voice===me)voice=null});a.onended=()=>{if(voice===me)voice=null};return v.d}
 // Luna has one line for each letter, called after its mission
 const speakLine=()=>speak(giver.letter?giver.missions[0].id:giverLine(giver,S.done));
 const reading=s=>1.4+s.length*.05;
@@ -53,7 +54,7 @@ function toFork(){at='fork';giver=giverNow(S.done);const i=QUEST_GIVERS.indexOf(
   if(old?.done&&giverLine(giver,S.done)==='hello'&&!wasMet(i)){nowMet(i);giver=old;bye={t:clock};show(true);bye.d=Math.max(reading(old.done),speak('done')+.5)}else arrive()}
 function arrive(){bye=null;came=clock;show(true);speakLine()}
 // The last mission: Dot walks into the carrier by himself, one snack at a time
-function toCarrier(){at='carrier';giver=giverNow(S.done);show();say('Polkadot',giver.hello);walk={m:giver.missions[0],t:clock,d:8.2,carrier:true};onlySkip()}
+function toCarrier(){at='carrier';giver=giverNow(S.done);show();say('Polkadot',giver.hello);speak('hello');walk={m:giver.missions[0],t:clock,d:8.2,carrier:true};onlySkip()}
 const onlySkip=()=>{$('choices').innerHTML=btn('skip','Go!','sr');$('choices').firstElementChild.focus({preventScroll:true})};
 const hurry=()=>{if(bye)bye.t=-1e9;else if(walk)walk.t=-1e9};
 function walkTo(m){look=m.side;walk={m,t:clock,d:Math.max(m.say?reading(m.say):0,2.1,speak(m.id)+.4)};if(m.say)say(giverName(giver),m.say);else $('line').hidden=true;onlySkip()}
@@ -105,7 +106,7 @@ function carrierScene(c,t){const go=at==='carrier',s=go?walk?Math.max(0,t-walk.t
   if(!go||in_===0){c.save();c.translate(212,456);el(c,8,0,96,14,'#2b1d3333',null);c.scale(1.12,1.12);sitCat(c,polkadot({eye:{iris:'#b5e0a4',w:13.5,h:15.5,pupil:.8,pupilH:.86,up:-.5,look:.9,lid:(t%4.1)<.13?.98:0}}),t);c.restore()}
   else if(in_<1){c.save();c.beginPath();c.rect(-400,0,400+X-54,540);c.clip();c.translate(x,Y);shadowAt(c,0,0,54);c.scale(1.42-in_*.3,1.42-in_*.3);drawCat(c,{t,walk:true,crouch:in_>.5,happy:true});c.restore()}
   if(shut===1&&s<7.2){c.save();c.translate(X-70,Y-176);c.rotate(-.08);c.font='800 46px Grandstander,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=11;c.strokeText('CLICK!',0,0);c.fillStyle='#ffc933';c.fillText('CLICK!',0,0);c.restore()}
-  if(go&&walk&&!walk.gone){if(shut===1&&$('words').textContent!==giver.half)say('Polkadot',giver.half);if(s>=walk.d){walk.gone=true;location.href=passOn(walk.m.page)}}}
+  if(go&&walk&&!walk.gone){if(shut===1&&$('words').textContent!==giver.half){say('Polkadot',giver.half);speak('half')}if(s>=walk.d){walk.gone=true;location.href=passOn(walk.m.page)}}}
 const smooth01=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
 // Inside the coop, before there is a city: nesting boxes, straw, and whoever lives here
 function utopiaScreen(c,t){coopRoom(c);

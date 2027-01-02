@@ -8,7 +8,8 @@ const inReach=(o,c,m)=>{const dx=(o.x-c.x)*c.face;return dx>=(m.both?-m.reach:-3
 
 // ---------- Playdough ----------
 // His shadow cannot be hurt, and its paw comes down where Dot stands. That shakes the flashlight out of its hiding place. Swipe the flashlight three times and he runs out of places to hide
-const PAW=58,pawAt=G=>PAW-G.love*6,LAMPS=[190,480,770];
+// In an easy game the paw takes a third longer to come down
+const PAW=58,pawAt=G=>Math.round((PAW-G.love*6)*(G.mode==='easy'?1.35:1)),LAMPS=[190,480,770];
 const PLAYDOUGH={
 make:G=>{const x=G.L.waves[G.wave].x-480;return{k:'playdough',st:'lurk',f:0,x0:x,lamp:{x:x+770,z:70,st:'off',f:0},paw:null,next:60}},
 strike(G,c,m){const b=G.boss,l=b.lamp;if(b.st!=='lurk'||l.st!=='on'||!inReach(l,c,m))return;l.st='spin';l.f=0;b.st='shown';b.f=0;b.paw=null;G.love++;G.stop=6;say(G,'lamp',{x:l.x,z:l.z,y:40,n:G.love})},

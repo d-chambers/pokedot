@@ -155,7 +155,7 @@ items(G,t,add){const c=cx,rz=27*DEPTH/130,d=RULES.doors[0],X=d.x-G.cam,o=G.owl;
 over(c,G,t){if(G.ride){rideShow(c,G,t);return}if(G.room!==1)return;const b=G.boss,o=G.owl;
   darkness(c,G,t,b?(G.love>=2?.38:b.st==='hide'?.84:.7):.64);
   // Only eyes, for whoever is far from the light
-  const k=G.cat;for(const f of G.foes){if(under(f)||out(f)||f.st==='dizzy'||Math.abs(f.x-k.x)<200||RULES.lit(G,f.x,f.z))continue;const[a,e]=at(f.x,f.z,f.y),s=FOES[f.k].size,[ex,ey]=f.k==='centi'&&f.st==='wind'?[35,40]:EYES[f.k]||[28,32];for(const d of[-5,5])el(c,a+f.face*(ex+d)*s,e-ey*s,3.4,(t+f.off)%3<.12?.6:4,'#ffe79a',null)}
+  const EYES={ant:[17,19],spider:[14,22],centi:[76,20],big:[25,44],snake:[65,60]},k=G.cat;for(const f of G.foes){if(under(f)||out(f)||f.st==='dizzy'||Math.abs(f.x-k.x)<200||RULES.lit(G,f.x,f.z))continue;const[a,e]=at(f.x,f.z,f.y),s=FOES[f.k].size,[ex,ey]=f.k==='centi'&&f.st==='wind'?[35,40]:EYES[f.k]||[28,32];for(const d of[-5,5])el(c,a+f.face*(ex+d)*s,e-ey*s,3.4,(t+f.off)%3<.12?.6:4,'#ffe79a',null)}
   // She watches from high up while her shadow grows
   const high=(x,f,n)=>{if(f<n){c.globalAlpha=Math.min(1,f/20);stare(c,x+wave(t,1.7,24),TOP+118+wave(t,2.3,6)-f*.1,t+.5,.95);c.globalAlpha=1}};if(o.st==='hunt')high(o.x-G.cam,o.f,1e3);if(b?.sh)high(b.sh.x-G.cam,b.sh.f,GROW);
   if(o.st==='swoop'&&!o.held)swooping(c,o,t);if(G.prey){const L=[];preyShow(c,G.prey,t,(z,f)=>L.push([z,f]));L.forEach(q=>q[1]())}

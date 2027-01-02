@@ -95,7 +95,7 @@ let ac=null,speaker=null;const beep=(f,to,d,type='square',v=.05,wait=0)=>{if(mut
 const hissOut=d=>{for(let i=0;i<7;i++)beep(1800+Math.random()*2600,900,.12,'sawtooth',.012,i*d/7)};
 const wake=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();speaker=ac.createGain();speaker.connect(ac.destination);spooky.end=master(ac,speaker)}speaker.gain.value=mute?0:1;if(ac.state==='suspended')ac.resume()}catch{}};
 // What the bosses say out loud, and what Dot thinks. A new line cuts off the old one
-let spoken=null;const hush=()=>{spoken?.pause();spoken=null},aloud=clip=>{hush();if(mute||!clip)return;spoken=new Audio('data:audio/mpeg;base64,'+clip.mp3);spoken.play().catch(()=>{})},bossSay=k=>{remark=null;aloud(BOSS_SAYS[k])};
+let clangs=0,spoken=null;const hush=()=>{spoken?.pause();spoken=null},aloud=clip=>{hush();if(mute||!clip)return;spoken=utter(clip)},bossSay=k=>{remark=null;aloud(BOSS_SAYS[k])};
 // Dot's small remarks: said out loud, and shown over his head. He never talks over anybody else
 let barks=newBarks(),remark=null;
 function chat(){const b=remark,busy=spoken&&!spoken.ended&&!spoken.paused;if(b&&(--b.left<=0||G.think||G.over))remark=null;const r=barkStep(barks,G,LV,G.ev,busy||!!remark,Math.random);if(r)remarkNow(r.s,DOT_BARKS[r.id])}
@@ -129,7 +129,7 @@ snack:e=>{pop(e,'LUNCH! +'+e.n,'#b5e0a4',1);beep(440,880,.25,'sine',.07)},
 // Not in easy games
 parry:e=>{pop(e,'NOPE!','#a6e08c',1);beep(1300,500,.12,'square',.05)},
 again:e=>{pop(e,'NINE LIVES!','#ffc933',1);shakeT=12;[330,440,550,660,880].forEach((f,i)=>beep(f,f,.12,'square',.05,i*.08));tell('Dot has nine lives! That was one of them.',240)},
-meet:e=>{const s={beetle:'A beetle! Armor in front, so get behind it. Or wait until it rests.',stink:'A stinkbug! Don’t stay close to it for long.',queen:'The ant queen! She calls more ants until you stop her.',mantis:'A mantis! When its arms are up, it hits back. Wait, then strike!'}[e.s];setTimeout(()=>tell(s,420),msgT>300?1600:0)},
+soft:e=>{pop(e,'NOW!','#ffe07a');beep(880,1320,.12,'triangle',.05)},
 stinks:e=>{pop(e,'PFFFT!','#c9d94a',1);shakeT=5;beep(160,60,.4,'sawtooth',.07)},
 summon:e=>{pop(e,'MORE ANTS!','#ff9fb8');[500,620,760].forEach((f,i)=>beep(f,f,.07,'square',.04,i*.07))},
 perfect:e=>{pop(e,'JUST IN TIME!','#ffc933',1);[1200,1600,2000].forEach((f,i)=>beep(f,f,.12,'sine',.06,i*.05))},
@@ -153,7 +153,7 @@ peck:()=>{tell('Peck, peck, peck...',150);hen('peck')},
 love:e=>{pop(e,'BUK-BAWK!','#ff9fb8',1);hen('love');tell(['','Bessie likes that! Two more.','Nearly friends! One more.','Bessie likes you now! Clear out anybody who is left.'][e.n],360)},
 cluck:()=>{tell('Bessie is coming! Get out of the red lane.',200);hen('coming')},
 stomp:()=>{shakeT=Math.max(shakeT,7);beep(75,35,.14,'triangle',.16)},
-tink:e=>{pop(e,'TINK!','#dfe7ee');beep(1500,1100,.09,'triangle',.06)},steam:()=>hissOut(.5),popup:e=>{burst(e,10,'#8a6a4c');beep(120,300,.14,'triangle',.1)},
+tink:e=>{if(e.armor&&++clangs%2===0)tell('Armor! Pounce on it, or get behind it.',200);pop(e,'TINK!','#dfe7ee');beep(1500,1100,.09,'triangle',.06)},steam:()=>hissOut(.5),popup:e=>{burst(e,10,'#8a6a4c');beep(120,300,.14,'triangle',.1)},
 crate:e=>{burst(e,12,scene.crate);shakeT=6;beep(240,70,.13,'square',.07)},tool:e=>{keepTool(e.item);pop(e,`${e.item[0].toUpperCase()+e.item.slice(1)}!`,'#ffc933',1);[660,880,1320].forEach((f,i)=>beep(f,f,.1,'square',.045,i*.08));tell(`Dot found a ${e.item}! ${G.tools.length} of 3.`,300)},...scene.hear,
 won:()=>{[523,659,784,1047].forEach((f,i)=>beep(f,f,.18,'square',.05,i*.14))},lost:()=>{[400,330,260,190].forEach((f,i)=>beep(f,f*.9,.22,'triangle',.08,i*.18))}};
 

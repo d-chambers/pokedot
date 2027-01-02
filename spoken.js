@@ -35,6 +35,7 @@ const BARK_WHEN={again:'After a nap',caught:'Catching somebody',flee:'A bug runs
 // who = the character, s = the words, at = where in the game, v = the recording, or nothing if there is none yet
 const ALL_LINES=(()=>{const L=[],add=(who,s,at,v)=>L.push({who,s,at,v});
 for(const[who,s,i]of INTRO_SCRIPT)if(i!==undefined)add(SPEAKER_OF[who],s,'The opening',SPOKEN[i]);
+add('millie',QUEST_GIVERS[0].done,'The signpost',MILLIE_SAYS.done);for(const k in DOT_SAYS)add('polkadot',QUEST_GIVERS.at(-1)[k],'The signpost',DOT_SAYS[k]);
 for(const k in ELLIE_SAYS)add('ellie',QUEST_GIVERS[2][k]||QUEST_GIVERS[2].missions.find(m=>m.id===k)?.say||giverSays(QUEST_GIVERS[2],['royal']),'The signpost',ELLIE_SAYS[k]);
 for(const k in GRANDMA_SAYS)add('grandma',QUEST_GIVERS[3][k]||QUEST_GIVERS[3].missions.find(m=>m.id===k)?.say||QUEST_GIVERS[3].done,'The signpost',GRANDMA_SAYS[k]);
 for(const k in LUNA_SAYS)add('luna',QUEST_GIVERS.find(g=>g.letter&&g.missions[0].id===k).hello,'Bringing a letter',LUNA_SAYS[k]);

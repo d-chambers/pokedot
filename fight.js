@@ -24,7 +24,7 @@ ant:{hp:12,speed:2.7,dmg:8,windup:24,lunge:5.4,rest:32,size:1.15,h:40,bug:1},
 spider:{hp:26,speed:2.1,dmg:14,windup:32,lunge:8.4,rest:48,size:1.4,h:42,bug:1},
 centi:{hp:40,speed:2.2,dmg:16,windup:44,lunge:7.4,rest:80,size:1.05,h:48,roll:46,gap:240,bug:1},
 big:{hp:58,speed:1.5,dmg:22,windup:48,lunge:7,rest:76,size:1.49,h:86,bug:1,wide:26},
-snake:{hp:70,speed:1.6,dmg:22,windup:50,lunge:9.6,rest:84,size:1.15,h:84,bug:1}};
+snake:{hp:76,speed:1.6,dmg:24,windup:48,lunge:9.6,rest:80,size:1.15,h:84,bug:1}};
 // From the basement on (giant:1 in a level) the giant spiders are the scary ones: tougher, faster, and they hit harder
 const GIANT={...FOES.big,hp:96,speed:2.1,dmg:28,windup:40,lunge:8.8,rest:52},traits=(G,k)=>{const M=G.M;return G.kinds[k]||=(F=>M===PLAIN?F:{...F,hp:Math.round(F.hp*M.hp),speed:F.speed*M.speed,windup:Math.round(F.windup*M.wind),rest:Math.round(F.rest*M.rest)})(k==='big'&&G.L.giant?GIANT:FOES[k])};
 // ---------- Easy, medium and hard ----------
@@ -34,12 +34,12 @@ const PLAIN={hurt:1,hp:1,speed:1,wind:1,rest:1,more:0,help:2,milk:40},MODES={eas
 // The first two levels are for learning, so medium and hard are only partly as strong there. Later Dot has better gear, so medium goes part of the way to hard
 const LEARN={medium:{coop:.2,crawl:.6},hard:{coop:.4,crawl:.65}},LATER={sheshed:.15,pantry:.2,basement:.3,park:.3,pond:.35,garden:.4};
 const modeIn=(mode,id)=>{const M=MODES[mode]||PLAIN,part=LEARN[mode]?.[id],on=mode==='medium'&&LATER[id];if(!part&&!on)return M;const from=part?PLAIN:M,to=part?M:MODES.hard,at={...M,more:id==='coop'?0:M.more};for(const k of['hurt','hp','speed','wind','rest'])at[k]=from[k]+(to[k]-from[k])*(part||on);return at};
-// The beetle and the stinkbug come with medium, and the queen and the mantis only with hard. Each needs something else. The beetle's shell stops everything from the front: get behind it, land on it, or wait until it rests.
+// The beetle and the stinkbug come with medium, and the queen and the mantis only with hard. Each needs something else. The beetle's shell stops everything from the front: get behind it, pounce on it, or wait until it rests (NOW! shows when).
 // The stinkbug bursts into a cloud when somebody stays close. The queen keeps away and calls ants until she is beaten.
 // The mantis puts up its arms (f.guard), and whoever hits it then is hit back at once. Wait until the arms are down, or until it has struck
 const shelled=(G,f,push)=>f.k==='beetle'&&!['rest','fall','hurt'].includes(f.st)&&Math.sign(push)!==f.face&&!['leap','shadow'].includes(G.cat.st);
 Object.assign(FOES,{
-beetle:{hp:60,speed:1.7,dmg:17,windup:44,lunge:9,rest:96,size:1.35,h:60,bug:1,tiger:1,block(G,f,dmg,push){if(!shelled(G,f,push))return false;f.shake=8;say(G,'tink',{x:f.x,z:f.z,y:60});return true}},
+beetle:{hp:46,speed:1.7,dmg:17,windup:44,lunge:9,rest:140,size:1.35,h:60,bug:1,tiger:1,step(G,f){const now=f.st==='rest';if(now&&!f.open)say(G,'soft',{x:f.x,z:f.z,y:70});f.open=now;return false},block(G,f,dmg,push){if(!shelled(G,f,push))return false;f.shake=8;say(G,'tink',{x:f.x,z:f.z,y:60,armor:1});return true}},
 stink:{hp:34,speed:1.9,dmg:16,windup:44,lunge:0,rest:80,size:1.25,h:50,bug:1,tiger:1,step(G,f,walk){const c=G.cat,near=Math.abs(c.x-f.x)<96&&Math.abs(c.z-f.z)<34;if(f.st==='come'){f.face=Math.sign(c.x-f.x)||1;if(f.cool<=0&&near){f.st='wind';f.f=0;f.vx=0;say(G,'warn',{x:f.x,z:f.z,y:50});return true}walk(c.x-f.face*70,c.z,this.speed);return true}
   if(f.st!=='wind')return false;f.vx=0;if(f.f>=this.windup){f.st='rest';f.f=0;f.cloud=40;say(G,'stinks',{x:f.x,z:f.z,y:30});if(Math.abs(c.x-f.x)<112&&Math.abs(c.z-f.z)<42&&c.y<80)wound(G,this.dmg,f.x);for(const o of G.foes)if(o!==f&&!out(o)&&!under(o)&&!['dizzy','fall','nap'].includes(o.st)&&Math.abs(o.x-f.x)<112&&Math.abs(o.z-f.z)<42)harm(G,o,10,Math.sign(o.x-f.x||1)*5,1)}return true}},
 mantis:{hp:56,speed:2.3,dmg:15,windup:30,lunge:9.4,rest:64,size:1.4,h:84,bug:1,tiger:1,
@@ -82,7 +82,7 @@ const WAVES=[
 {x:1850,foes:[['mouse',1],['rat',1]],more:[[['ant',-1],['ant',1]],[['spider',-1]]]},
 {x:2600,foes:[['spider',1],['ant',-1],['mouse',1]],more:[[['rat',1],['ant',-1]]],hen:1,think:0},
 {x:3350,foes:[['rat',1],['spider',-1],['ant',1]],more:[[['ant',1],['mouse',-1],['spider',1]],[['centi',-1],['ant',1]]]},
-{x:4100,foes:[['ant',1],['centi',-1],['mouse',1]],more:[[['rat',1],['ant',-1],['spider',1]],[['mouse',1],['spider',-1],['snake',1]]],hen:1},
+{x:4100,foes:[['ant',1],['centi',-1],['mouse',1]],more:[[['rat',1],['ant',-1],['spider',1]],[['mouse',1],['spider',-1],['centi',1]]],hen:1},
 {x:4900,foes:[['mouse',1],['ant',-1]],boss:1,think:1}];
 const THINK_TIME=400,LOVE=3;
 // Hooks, so that a level can have rules of its own in its own file: make(G) at the start, step(G,I) every step, strike(G,c,m) when Dot hits, resize(G,k) when the floor gets k times as deep, and hint(G) for the test player (see test/bot.mjs).

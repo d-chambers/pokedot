@@ -20,10 +20,12 @@ crate:['Sorry, Grandpa!','I meant to do that.'],
 tool:['Grandpa’s been looking for this!','This will come in handy.'],
 glue:['Eww. Sticky paws.','Who left glue on the floor?'],
 idle:['I’m not napping. I’m thinking.','I could nap right here.','Any time now.','Is it dinner yet?'],
-hamster:['Look at those cheeks!'],gerbil:['That one is mostly legs.'],guinea:['Hello, potato.'],spider:['Eight legs, and not one shoe.'],centi:['Imagine buying socks for that.'],big:['That’s not a spider. That’s a dog!'],snake:['That is one very long worm.']
+hamster:['Look at those cheeks!'],gerbil:['That one is mostly legs.'],guinea:['Hello, potato.'],spider:['Eight legs, and not one shoe.'],centi:['Imagine buying socks for that.'],big:['That’s not a spider. That’s a dog!'],snake:['That is one very long worm.'],
+// These four need something else than the rest, so he says what
+beetle:['A beetle! Armor in front. Pounce on it, or sneak behind it!'],stink:['A stinkbug. Don’t stay close to that one for long.'],queen:['The ant queen! She keeps calling more ants. Stop her first!'],mantis:['A mantis! Wait until its arms are down. Then strike!']
 };
 // How often a list is used when its moment comes. The rest are always used. Lists in FIRST matter more, so they wait less
-const OFTEN={caught:.65,flee:.4,ouch:.6,rush:.6,go:.7,crate:.4},FIRST=['coop','crawl','shop','royal','again','low','tool','hamster','gerbil','guinea','spider','centi','big','snake'],GAP=460,SOON=170,WORN=30;
+const OFTEN={caught:.65,flee:.4,ouch:.6,rush:.6,go:.7,crate:.4},FIRST=['coop','crawl','shop','royal','again','low','tool','hamster','gerbil','guinea','spider','centi','big','snake','beetle','stink','queen','mantis'],GAP=460,SOON=170,WORN=30;
 const newBarks=()=>({t:0,at:-999,still:0,hello:0,low:0,seen:{},last:{}});
 // ev = what just happened, busy = somebody else is talking. Gives {id,s} or null
 function barkStep(B,G,level,ev,busy,rand){B.t++;const c=G.cat;B.still=c.st==='idle'&&Math.abs(c.vx)<.2&&!G.think?B.still+1:0;if(c.hp>50)B.low=0;if(B.t<=60||G.think||G.over||c.hp<=0||busy)return null;

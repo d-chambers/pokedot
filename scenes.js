@@ -43,8 +43,6 @@ function crawlWall(c,cam){const a=cam*.92;c.fillStyle='#4c4460';c.fillRect(0,0,V
   // Dirt
   c.fillStyle='#6f5542';c.fillRect(0,FLOOR-6,VIEW,EDGE-FLOOR+6);c.fillStyle='#00000030';c.fillRect(0,FLOOR-6,VIEW,14);
   for(let i=Math.floor(cam/54)-1;i<=(cam+VIEW)/54+1;i++){const z=hash(i+70)*(EDGE-380),x=scatter(cam,i*54+hash(i)*40,z),y=FLOOR+8+z;hash(i+5)>.4?el(c,x,y,5+hash(i)*7,3+hash(i)*3,hash(i+8)>.5?'#8c705a':'#574132',null):curve(c,`M${x} ${y}q12-7 24 0`,null,'#5d4636',3)}}
-// Where the eyes of a bug are, for when only they can be seen
-const EYES={ant:[17,19],spider:[14,22],centi:[76,20],big:[25,44],snake:[65,60]};
 SCENES.crawl={after:'playdough',n:'The crawl space',blurb:'It is dark under the apartment. Find out who is squeaking.',alt:'Polkadot in the dark crawl space under the apartment',wall:crawlWall,crate:'#c9a274',
 tips:t=>['Watch out for hissing pipes. The steam hurts everybody!','','','A centipede! When it curls up, it is about to charge.',`A big spider! Both sides? Swipe, Swipe, Pounce spins and hits everyone.`,'A snake! Keep moving. And something enormous is up ahead...',''],
 goal:G=>G.love>=LOVE?'Catch any that are left!':G.boss?'Swipe the flashlight!':'',
@@ -60,13 +58,12 @@ items(G,t,add){for(const s of G.steam){const k=steamAt(G,s),[x,y]=at(s.x,s.z);if
   if(p){const[x,y]=at(p.x,p.z),q=Math.min(1,p.f/pawAt(G));add(p.down?p.z+.3:-1,()=>{el(cx,x,y,74,26,p.down?'#1d1218aa':'#e0435e55',p.down?null:'#e0435e',3);if(!p.down)el(cx,x,y,74*q,26*q,'#1d121888',null)});
     add(p.z+.4,()=>{const h=p.down?0:(1-q)*210+60;cx.save();cx.globalAlpha=p.down?Math.max(0,1-(p.f-pawAt(G))/26):.72;cx.translate(x,y-h);curve(cx,'M-34-800V-330C-40-200-46-120-56-66C-76-20-52 6-30 2Q-16 14 0 6Q16 14 30 2C52 6 76-20 56-66C46-120 40-200 34-330V-800Z','#1d1218',null);for(const k of[-34,0,34])poly(cx,[[k-9,0],[k+9,0],[k,22]],'#1d1218',null);cx.restore()})}},
 // It is dark, except around Dot
-over(c,G,t){const k=G.cat,[x,y]=at(k.x,k.z,k.y),lit=!!G.boss,g=c.createRadialGradient(x,y-50,120,x,y-50,lit?620:480);g.addColorStop(0,'#150f2400');g.addColorStop(1,lit?'#150f2478':'#150f2496');c.fillStyle=g;c.fillRect(-20,TOP-20,VIEW+40,EDGE-TOP+40);
-  for(const f of G.foes){if(under(f)||out(f)||f.st==='dizzy')continue;const[a,b]=at(f.x,f.z,f.y);if(Math.abs(a-x)<250)continue;const s=FOES[f.k].size,[ex,ey]=f.k==='centi'&&f.st==='wind'?[35,40]:EYES[f.k]||[28,32];for(const d of[-5,5])el(c,a+f.face*(ex+d)*s,b-ey*s,3.4,(t+f.off)%3<.12?.6:4,'#ffe79a',null)}},
+over(c,G,t){const k=G.cat,[x,y]=at(k.x,k.z,k.y),lit=!!G.boss,g=c.createRadialGradient(x,y-50,120,x,y-50,lit?620:480);g.addColorStop(0,'#150f2400');g.addColorStop(1,lit?'#150f2478':'#150f2496');c.fillStyle=g;c.fillRect(-20,TOP-20,VIEW+40,EDGE-TOP+40);},
 talks:[
 [{s:'The ground is moving... That’s a mole rat, tunneling!',art:(c,t)=>{pageDot(c,t,-130,92,.72,{lean:-.12});mound(c,80,92,1.5,wave(t,30,2))}},
  {s:'I can’t touch it down there. When the hill shakes, step away. Then bop it when it pops up!',art:(c,t)=>{mound(c,40,94,1.6);pageAt(c,40,70,1.5,c=>drawRodent(c,'molerat',{t}));pageDot(c,t,-150,92,.72,{lean:.2,aF:[-.1,44]});star(c,-52,34,18,'#ffe07a')}}],
 [{who:'???',v:'enormous',s:'WHO DARES ENTER MY CAVE? I AM ENORMOUS!',art:(c,t)=>{el(c,0,-6,220,108,'#ffe9a3',null);pageAt(c,0,104,.94,c=>bigShadow(c,t))}},
- {s:'Plato wrote about a cave like this. Everyone in it was scared of shadows on the wall.',art:(c,t)=>{el(c,60,0,120,84,'#ffe9a3',null);pageAt(c,60,78,.6,c=>bigShadow(c,t));pageAt(c,-140,84,1,c=>{rr(c,-42,-108,84,108,5,'#6fa0c8',INK,5);rr(c,-34,-100,68,92,3,null,'#fff8ea',3);c.fillStyle='#fff8ea';c.font='800 21px Grandstander,sans-serif';c.textAlign='center';c.fillText('PLATO',0,-48)})}},
+ {s:'Plato wrote about a cave like this. Everyone in it thought the shadows were real.',art:(c,t)=>{el(c,60,0,120,84,'#ffe9a3',null);pageAt(c,60,78,.6,c=>bigShadow(c,t));pageAt(c,-140,84,1,c=>{rr(c,-42,-108,84,108,5,'#6fa0c8',INK,5);rr(c,-34,-100,68,92,3,null,'#fff8ea',3);c.fillStyle='#fff8ea';c.font='800 21px Grandstander,sans-serif';c.textAlign='center';c.fillText('PLATO',0,-48)})}},
  {s:'But a shadow can’t be there without a light. So where’s it coming from?',art:(c,t)=>{flashlight(c,150,84,-1);pageAt(c,30,86,.5,c=>{c.globalAlpha=.9;c.font='800 150px Grandstander,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=20;c.strokeText('?',-270,0);c.fillStyle='#ffc933';c.fillText('?',-270,0)})}},
  {s:'Swipe the flashlight! And if a big shadow lands on me, move!',art:(c,t)=>{pageDot(c,t,-110,92,.76,{lean:.22,aF:[-.1,44]});flashlight(c,70,88,1);star(c,-8,44,20,'#ffe07a')}}],
 [{who:'???',v:'tiny',s:'...Oh. Hello. Please don’t eat me.',art:(c,t)=>pageAt(c,0,96,2.6,c=>tinyMouse(c,'idle',t))},
