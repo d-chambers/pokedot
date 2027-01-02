@@ -70,7 +70,7 @@ for(const l of STAGE_LIST){if(STAGES[l.id])l.page=1;const s=SCENES[l.id]?.after;
 // Every scene: the opening, then one after each level. lines = its script as it is now
 const SCENE_LIST=[{id:'opening',n:'The opening',d:'Millie gives Dot a job.',pic:'millie',page:'intro.html?dev',lines:INTRO_SCRIPT.map(([who,s],i)=>({k:'o'+i,who,s,v:SPOKEN[INTRO_SCRIPT[i][2]]}))},
 ...STAGE_LIST.map(l=>l.scene?{id:l.scene,n:STORY[l.scene].n,d:`After ${inside(l.n)}.`,pic:STORY[l.scene].pic||(l.boss==='the-leader'?'buck':l.boss),page:`scene.html?${l.scene}&dev`,lines:STORY[l.scene].lines.map(({k,who,s})=>({k,who,s,v:TOLD[k]}))}:{id:'after-'+l.id,n:`After ${inside(l.n)}`,d:l.after,pic:l.boss,lines:(l.draft||[]).map(([who,s],i)=>({k:'w'+i,who,s}))}),
-{id:'credits',n:'Credits',d:'After the last scene, and from the title.',pic:'polkadot',page:'scene.html?credits&dev',lines:STORY.credits.lines.map(({k,who,s})=>({k,who,s,v:TOLD[k]}))},
+{id:'credits',n:'Credits',d:'After the last scene.',pic:'polkadot',page:'scene.html?credits&dev',lines:STORY.credits.lines.map(({k,who,s})=>({k,who,s,v:TOLD[k]}))},
 // The big questions in Rodent Town
 ...Object.entries(TOWN_ASKS).map(([k,[n,a,b]])=>({id:'ask-'+k,ask:1,n,d:`“${a}” or “${b}”?`,pic:'playdough',page:`town.html?dev&night=7&ask=${k}`,lines:['','2','A','B'].filter(p=>askLine(k,p)).map(p=>({k:'q'+p,who:askLine(k,p)[0],s:askLine(k,p)[1],v:VOICE_TOWN['town'+k[0].toUpperCase()+k.slice(1)+p]}))}))];
 const soon='<small>Not made yet</small>';
