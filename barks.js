@@ -26,7 +26,8 @@ beetle:['A beetle! Armor in front. Pounce on it, or sneak behind it!'],stink:['A
 };
 // How often a list is used when its moment comes. The rest are always used. Lists in FIRST matter more, so they wait less
 const OFTEN={caught:.65,flee:.4,ouch:.6,rush:.6,go:.7,crate:.4},FIRST=['coop','crawl','shop','royal','again','low','tool','hamster','gerbil','guinea','spider','centi','big','snake','beetle','stink','queen','mantis'],GAP=460,SOON=170,WORN=30;
-const newBarks=()=>({t:0,at:-999,still:0,hello:0,low:0,seen:{},last:{}});
+// known = the animals he has already met, in any level: he introduces each kind only once in a game
+const newBarks=(known=[])=>({t:0,at:-999,still:0,hello:0,low:0,seen:Object.fromEntries(known.map(k=>[k,1])),last:{}});
 // ev = what just happened, busy = somebody else is talking. Gives {id,s} or null
 function barkStep(B,G,level,ev,busy,rand){B.t++;const c=G.cat;B.still=c.st==='idle'&&Math.abs(c.vx)<.2&&!G.think?B.still+1:0;if(c.hp>50)B.low=0;if(B.t<=60||G.think||G.over||c.hp<=0||busy)return null;
   const want=[];if(!B.hello)want.push(B.again?'again':level);if(c.hp<=WORN&&!B.low)want.push('low');
@@ -36,4 +37,4 @@ function barkStep(B,G,level,ev,busy,rand){B.t++;const c=G.cat;B.still=c.st==='id
   if(B.still>600)want.push('idle');
   const k=want.find(k=>FIRST.includes(k))||want[0];if(!k||B.t-B.at<(k===level||FIRST.includes(k)||!OFTEN[k]&&G.foes.some(f=>f.k===k)?SOON:GAP))return null;
   if(k===level||k==='again')B.hello=1;if(k==='low')B.low=1;if(k==='idle')B.still=-600;B.seen[k]=1;B.at=B.t;
-  const L=BARKS[k];let i=Math.floor(rand()*L.length);if(L.length>1&&i===B.last[k])i=(i+1)%L.length;B.last[k]=i;return{id:k+i,s:L[i]}}
+  const L=BARKS[k];let i=Math.floor(rand()*L.length);if(L.length>1&&i===B.last[k])i=(i+1)%L.length;B.last[k]=i;return{id:k+i,s:L[i],k}}

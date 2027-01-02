@@ -82,16 +82,21 @@ function drawRodent(c,s,o={}){
 function star(c,x,y,r,col,line=INK,w=2){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;p.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}poly(c,p,col,line,w)}
 
 // ---------- Polkadot's head and scarf, for every side view ----------
-// o: happy, hurt, crouch. He is a good-tempered cat, so he never scowls
+// o: happy, hurt, crouch, and what he wears: mask, gold (whiskers), collar (1 or 2), bell. fly: how hard the wind pulls at the mask's ribbons. He is a good-tempered cat, so he never scowls
 function catHead(c,hx,hy,o={},sw=0){const fur='#3a3145',dot='#fff8ea';
+  // The ends of the mask's ribbon flutter behind his head
+  if(o.mask){const k=Math.min(1,o.fly||0);for(const[a,y,w]of[[20,12,.5],[27,2,-.35]]){const X=hx-24-a-6*k,Y=hy+y-10*k+sw*w;curve(c,`M${hx-20} ${hy-6}Q${hx-32} ${hy-10+sw*w} ${X} ${Y}L${X+1} ${Y+8}Q${hx-32} ${hy+2+sw*w} ${hx-20} ${hy+1}Z`,'#e0435e',INK,2.4)}}
   // Head, turned a little towards us
   for(const[a,b,d]of[[-20,-13,-4],[20,13,5]]){poly(c,[[hx+a,hy-8],[hx+b,hy-34],[hx+d,hy-17]],fur);poly(c,[[hx+a*.86,hy-14],[hx+b,hy-27],[hx+d*1.5,hy-18]],'#6d5a70',null)}
   for(const[x,y]of[[-25,4],[-22,12],[25,5]])poly(c,[[hx+x,hy+y-5],[hx+x*1.36,hy+y+3],[hx+x*.9,hy+y+6]],fur);
   el(c,hx,hy,25,21.5,fur);
-  c.save();c.beginPath();c.ellipse(hx,hy,23.5,20,0,0,TAU);c.clip();el(c,hx+4,hy+19,7,4,dot,null);c.restore();
+  c.save();c.beginPath();c.ellipse(hx,hy,23.5,20,0,0,TAU);c.clip();el(c,hx+4,hy+19,7,4,dot,null);if(o.mask)curve(c,`M${hx-30} ${hy-9}Q${hx+2} ${hy-17} ${hx+30} ${hy-8}V${hy+6}Q${hx+14} ${hy+11} ${hx+4} ${hy+3}Q${hx-8} ${hy+11} ${hx-30} ${hy+5}Z`,'#e0435e',INK,2.4);c.restore();if(o.mask)el(c,hx,hy,25,21.5,null);
   const eye=x=>{if(o.happy||o.hurt||o.shut){curve(c,o.shut&&!o.hurt&&!o.happy?`M${x-5} ${hy}q5 4 10 0`:o.happy?`M${x-5} ${hy}q5-8 10 0`:`M${x-4} ${hy-5}l8 5l-8 5`,null,INK,3);return}el(c,x,hy-1,6,o.crouch?4.5:7,'#b5e0a4',INK,2.4);el(c,x+.8,hy-1,3.9,o.crouch?3.6:5.4,INK,null);el(c,x+2.3,hy-3.3,1.7,1.7,'#fff',null)};eye(hx-7);eye(hx+12);
   poly(c,[[hx+1,hy+7],[hx+7,hy+7],[hx+4,hy+10.5]],'#75647f',INK,1.5);curve(c,`M${hx+4} ${hy+11}q-4 5-8 2m8-2q4 5 8 2`,null,dot,2);
-  for(const[a,m,b]of[[-11,-26,-39],[18,31,45]])for(const k of[-4,0,4])curve(c,`M${hx+a} ${hy+8+k*.5}Q${hx+m} ${hy+5+k} ${hx+b} ${hy+7+k*2.2-Math.abs(sw)*.1}`,null,'#fff',1.7);for(const k of[-1,1])curve(c,`M${hx+3+k*9} ${hy-9}Q${hx+3+k*12} ${hy-22} ${hx+3+k*19} ${hy-27}`,null,'#ffffffcc',1.4);
+  for(const[a,m,b]of[[-11,-26,-39],[18,31,45]])for(const k of[-4,0,4])curve(c,`M${hx+a} ${hy+8+k*.5}Q${hx+m} ${hy+5+k} ${hx+b} ${hy+7+k*2.2-Math.abs(sw)*.1}`,null,o.gold?INK:'#fff',o.gold?4.4:1.7);if(o.gold)for(const[a,m,b]of[[-11,-26,-39],[18,31,45]])for(const k of[-4,0,4])curve(c,`M${hx+a} ${hy+8+k*.5}Q${hx+m} ${hy+5+k} ${hx+b} ${hy+7+k*2.2-Math.abs(sw)*.1}`,null,'#ffc933',2.4);for(const k of[-1,1])curve(c,`M${hx+3+k*9} ${hy-9}Q${hx+3+k*12} ${hy-22} ${hx+3+k*19} ${hy-27}`,null,'#ffffffcc',1.4);
+  // The collar goes around his neck, just below the scarf
+  if(o.collar){const d=`M${hx-18} ${hy+24}Q${hx-1} ${hy+41} ${hx+15} ${hy+23}`;curve(c,d,null,INK,11);curve(c,d,null,o.collar>1?'#ffc933':'#7fb2e5',6.5);for(const[x,y]of[[-9,30.2],[-1,32.2],[7,29.6]])el(c,hx+x,hy+y,2,2,o.collar>1?'#e0435e':'#ffc933',null)}
+  if(o.bell){const x=hx-1+sw*.3,y=hy+(o.collar?41:36);el(c,x,y,7.5,7.5,'#ffc933',INK,2.6);curve(c,`M${x-6} ${y}h12M${x} ${y+1}v5`,null,INK,2)}
   curve(c,`M${hx-20} ${hy+15}Q${hx} ${hy+30} ${hx+17} ${hy+15}L${hx+15} ${hy+22}Q${hx-2} ${hy+34} ${hx-19} ${hy+23}Z`,'#d9415d');curve(c,`M${hx-17} ${hy+21}l-13 ${11+sw*.4}l13 1l5-9Z`,'#d9415d');}
 
 // ---------- Polkadot: a black long-haired cat with a white bib, white paws and a red scarf ----------

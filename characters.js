@@ -182,7 +182,9 @@ const dotPaw=(p,which='front')=>{const[x,y]=armsOf(p)[which],q=Math.abs(p.lean)>
 // What Dot wears in a fight: see KIT in fight.js
 let worn={};
 function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',big=Math.abs(p.lean)>.6,limb=(x0,y0,x1,y1,w,bend)=>{const mx=(x0+x1)/2+(y1-y0)*bend,my=(y0+y1)/2-(x1-x0)*bend;rope(c,`M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}`,fur,w)};
-  const leg=(x,a,up=0)=>{const fx=x+Math.sin(a)*32,fy=-31+Math.cos(a)*27-up;limb(x,-33,fx,fy,12,(a>0?-.18:.12)-Math.min(.5,up*.03));if(worn.boots){const red=worn.boots>1?'#ffc933':'#e0435e';for(let i=0;i<2;i++)curve(c,`M${fx-3} ${fy+5-i*3}h14`,null,INK,2.6);rr(c,fx-6,fy-13,13,12,4,red,INK,2.6);el(c,fx+5,fy-2,12,6.5,red,INK,2.6)}else el(c,fx+4,fy,10,6,dot)};
+  const leg=(x,a,up=0)=>{const fx=x+Math.sin(a)*32,fy=-31+Math.cos(a)*27-up;limb(x,-33,fx,fy,12,(a>0?-.18:.12)-Math.min(.5,up*.03));if(worn.boots){const red=worn.boots>1?'#ffc933':'#e0435e',lie=Math.max(0,Math.min(1,(Math.abs(p.lean)-.3)/.4));c.save();c.translate(fx,fy);c.rotate(-Math.sign(a)*Math.max(0,Math.abs(a)-.5*(1-lie)));
+      // Springs under the sole, and the shaft goes up around his leg
+      for(let i=0;i<2;i++)curve(c,`M${-6} ${7-i*3}h17`,null,INK,2.4);curve(c,'M-9-15H8V-6Q18-6 17 3Q17 4 15 4H-9Z',red,INK,3);curve(c,'M-9-11.500H8',null,'#fff8ea',3);c.restore()}else el(c,fx+4,fy,10,6,dot)};
   c.save();
   // The wind of a pounce or a slide lies flat, whichever way he leans
   if(p.arc===4){c.save();c.globalAlpha*=p.fade??1;for(const[x,y]of p.lean<0?[[-52,-62],[-66,-42],[-56,-22]]:[[-62,-84],[-74,-60],[-60,-36]])curve(c,`M${x} ${y}h-32`,null,'#fffffff0',5);c.restore()}
@@ -191,14 +193,20 @@ function drawFighter(c,p){const fur='#3a3145',dot='#fff8ea',big=Math.abs(p.lean)
   const small=big?0:p.lean;c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
   // A long-haired tail: thick, with a shaggy end
   c.save();c.translate(-14,-34);c.rotate(p.tw||0);const ty=-44+p.tail;tufts(c,[[-31,ty+13,-11,-9],[-34,ty+27,-13,-3],[-24,ty+3,-3,-14],[-20,-8,-9,8]],fur);rope(c,`M0 0C-32 14 -42 -18 -32 ${ty}`,fur,17);curve(c,`M-41 ${ty+2}Q-41 ${ty-9} -28 ${ty-19}Q-22 ${ty-8} -23 ${ty+2}`,fur);el(c,-32,ty+3,7.5,8,fur,null);c.restore();
-  const A=armsOf(p),hold=(x,[px,py])=>{limb(x,-72,px,py,10,-.22*Math.max(-1,Math.min(1,(px-x+6)/16)));el(c,px,py,8,7.5,dot);if(worn.wraps){const col=worn.wraps>1?'#e0435e':'#7fb2e5';el(c,px,py,9.5,9,col,INK,2.6);curve(c,`M${px-7} ${py-3}l13 5M${px-6} ${py+3}l11 3`,null,'#fff8ea',2.2)}if(worn.tiger==='claws')for(const q of[-6,0,6])poly(c,[[px+4,py+q-2.4],[px+17,py+q],[px+4,py+q+2.4]],'#ffc933',INK,1.8)};
+  const A=armsOf(p),hold=(x,[px,py])=>{limb(x,-72,px,py,10,-.22*Math.max(-1,Math.min(1,(px-x+6)/16)));el(c,px,py,8,7.5,dot);if(!worn.wraps&&worn.tiger!=='claws')return;
+    // Both point the way his arm does
+    const b=-.22*Math.max(-1,Math.min(1,(px-x+6)/16));c.save();c.translate(px,py);c.rotate(Math.atan2(py-((py-72)/2-(px-x)*b),px-((x+px)/2+(py+72)*b)));
+    // The claws come out when he strikes
+    if(worn.tiger==='claws'){const n=p.arc?16:7;for(const q of[-5,0,5])curve(c,`M4 ${q-2.4}Q${4+n*.7} ${q-2} ${5+n} ${q+2}Q${4+n*.5} ${q+2.600} 4 ${q+2.4}Z`,'#ffc933',INK,1.8);el(c,0,0,7.2,6.8,dot,null)}
+    if(worn.wraps){curve(c,'M2-8.500Q6 0 2 8.500L-15 7.500Q-17 0-15-7.500Z',worn.wraps>1?'#e0435e':'#7fb2e5',INK,2.6);curve(c,'M-12-5L-9 6M-6-6L-2 6.500',null,'#fff8ea',2.4)}c.restore()};
   hold(A.sB,A.back);
-  if(worn.lunch){rr(c,-37,-72,20,18,4,worn.lunch>1?'#ffc933':'#8fd14f',INK,3);curve(c,'M-32-72q5-8 10 0M-37-64h20',null,INK,2.6)}
+  // The lunch box hangs on his back, and slips behind him when he lies on it. Its strap goes over the chest
+  if(worn.lunch){const k=Math.max(0,Math.min(1,(-p.lean-.45)/.5));c.save();c.translate(-27+20*k,-58-(p.bob||0)*.22);c.rotate(-.12+(p.tw||0)*.15);curve(c,'M-6-10q6-9 12 0',null,INK,3.4);rr(c,-14,-10,27,21,5,worn.lunch>1?'#ffc933':'#8fd14f',INK,3);curve(c,'M-14-2H13',null,INK,2.4);rr(c,-4,-5,7,6,1.5,'#c9d3dc',INK,1.8);c.restore()}
   // Shaggy fur down his back
   tufts(c,[[-20,-58,-9,8],[-22,-42,-9,8]],fur);
-  curve(c,'M-13-88C-28-66-30-34-14-26Q0-19 16-26C30-36 26-68 14-88Z',fur);poly(c,[[1,-86],[20,-82],[23,-66],[17,-69],[14,-54],[8,-62],[2,-58]],dot,INK,2.4);
+  curve(c,'M-13-88C-28-66-30-34-14-26Q0-19 16-26C30-36 26-68 14-88Z',fur);poly(c,[[1,-86],[20,-82],[23,-66],[17,-69],[14,-54],[8,-62],[2,-58]],dot,INK,2.4);if(worn.lunch)for(const[l,w]of[[INK,8],['#a06d40',4]])curve(c,'M-13-82Q8-72 18-44',null,l,w);
   c.restore();leg(9,p.lF,p.uF);c.save();c.translate(0,-36);c.rotate(small);c.translate(0,36);
-  if(A.up)hold(A.sF,A.front);c.save();c.translate(8,-92);c.rotate((big?-p.lean*.75:0)+(p.head||0));c.translate(-8,92);catHead(c,9,-106,{hurt:p.hurt,happy:p.happy,shut:p.shut},p.tail);if(worn.tiger==='mask'){curve(c,'M-15-112Q9-122 34-112L33-101Q9-108-14-101Z','#e0435e',INK,2.4);for(const x of[2,20])el(c,x,-107,5.6,4.4,'#fff8ea',INK,1.6),el(c,x+1,-107,2.2,3,INK,null);curve(c,'M-14-108l-14-5M-14-105l-13 4',null,'#e0435e',4)}if(worn.tiger==='lives'){for(const s of[-1,1])curve(c,`M${8+s*20}-120q${s*6} 4 ${s*4} 10M${8+s*24}-108h${s*-9}`,null,'#ffc933',4);star(c,9,-132,7,'#ffc933',INK,2.4)}if(worn.tiger==='bell'){el(c,8,-76,7.5,7.5,'#ffc933',INK,2.6);curve(c,'M2-75h12M8-75v6',null,INK,2)}if(worn.collar){rr(c,-11,-90,36,12,6,worn.collar>1?'#ffc933':'#7fb2e5',INK,3);for(const x of[-3,7,17])el(c,x,-84,2.6,2.6,worn.collar>1?'#e0435e':'#ffc933',null)}c.restore();
+  if(A.up)hold(A.sF,A.front);c.save();c.translate(8,-92);c.rotate((big?-p.lean*.75:0)+(p.head||0));c.translate(-8,92);catHead(c,9,-106,{hurt:p.hurt,happy:p.happy,shut:p.shut,mask:worn.tiger==='mask',gold:worn.tiger==='lives',bell:worn.tiger==='bell',collar:worn.collar,fly:Math.abs(p.lean)*1.6},p.tail);if(worn.tiger==='lives')star(c,9,-135-Math.abs(p.tail)*.25,7,'#ffc933',INK,2.4);c.restore();
   if(p.net!==undefined){const[px,py]=A.front;c.save();c.translate(px,py);c.rotate(p.net);if(worn.net)c.scale(1+worn.net*.16,1+worn.net*.16);
     // Like a real butterfly net: the hoop lies in line with the pole and opens towards the swing, so it comes down over a mouse. The bag trails behind
     curve(c,'M55-3C50-34 66-54 84-52C102-50 112-26 107-3Q81-14 55-3Z','#ffffff66',INK,2);for(const q of['M60-8L93-49','M76-10L105-36','M59-32L78-10','M68-48L97-9','M88-51L107-20'])curve(c,q,null,'#ffffffcc',1.6);
