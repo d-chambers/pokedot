@@ -1,0 +1,50 @@
+// The credits: at night the rodents carry everybody's name past the coop, while Dot naps through most of it. From the title, and after the last scene
+// card = the words are on the signs, so the box below stays away (a screen reader still gets them). top = the big words, signs = who carries what
+"use strict";
+(()=>{
+// ---------- The march. One note is an eighth, a phrase is 16 of them ----------
+const E8=.22,BAR=16*E8,TUNE={
+a:[[[0,67],[1,64],[2,60],[3,64],[4,67],[6,72],[8,71],[9,69],[10,67],[11,65],[12,64],[14,67]],[48,55,48,55,53,57,48,55]],
+b:[[[0,69],[1,69],[2,72],[3,69],[4,67],[6,64],[8,65],[9,64],[10,62],[11,64],[12,67],[14,71]],[53,57,48,55,50,53,55,43]],
+z:[[[0,67],[1,69],[2,71],[3,72],[4,74],[6,71],[8,72],[10,67],[12,72],[12,76],[12,79]],[48,55,43,50,48,55,48,48]]};
+const march=s=>(g,t)=>[...s].forEach((k,p)=>{const[high,low]=TUNE[k],at=t+p*BAR;for(const[w,n]of high)pluck(ac,g,at+w*E8,n,.075);low.forEach((n,i)=>{bass(ac,g,at+i*2*E8,n,.11,.3);shaker(ac,g,at+(i*2+1)*E8,.03)})});
+// Two voices from the kitchen drawer
+const noises={a:march('a'),b:march('b'),ab:march('ab'),za:march('za'),robots:(g,t)=>{march('b')(g,t);[0,.14,.28,1.9,2.04].forEach((w,i)=>tone(ac,g,t+.9+w,[880,1175,990,740,1320][i],.1,{type:'square',v:.018}))}};
+
+// ---------- The parade ----------
+const text=(c,s,x,y,z,col,line=z*.24)=>{c.font=`800 ${z}px Grandstander,sans-serif`;c.textAlign='center';c.lineJoin='round';if(line){c.strokeStyle=INK;c.lineWidth=line;c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)};
+function robot(c,t,col){const b=Math.abs(wave(t,6,3));for(const x of[-15,15])el(c,x,-7,9,8,'#4b4460',INK,4);c.save();c.translate(0,-b);rr(c,-27,-52,54,42,8,col,INK,4.5);curve(c,'M0-90V-104',null,INK,5);el(c,0,-107,6,6,t%1<.5?'#ffc933':'#ff7f6a',INK,3.5);rr(c,-24,-90,48,37,10,'#e9eef5',INK,4.5);for(const x of[-10,10])el(c,x,-73,4.5,t%3.7<.13?1:6.5,INK,null);curve(c,'M-8-62Q0-56 8-62',null,INK,3);c.restore()}
+// [who, hat, words, x, how big the words are, its color]
+function carrier(c,[who,hat,s,x,z,col],t,walk,party){const y=party?402:438,hop=party&&!still.matches?Math.abs(wave(t+x,5.2,12)):0;el(c,x,y+2,38,7,'#15102488',null);c.save();c.translate(x,y-hop);
+  if(s){c.save();c.rotate(wave(t+x,walk?9:2.2,walk?.05:.025));curve(c,'M0-30V-120',null,INK,12);curve(c,'M0-30V-120',null,'#b9793f',5);c.font=`800 ${z}px Grandstander,sans-serif`;const w=Math.max(84,c.measureText(s).width+34),h=z*1.55;rr(c,-w/2,-118-h,w,h,8,col,INK,5);text(c,s,0,-118-h/2+z*.33,z,'#3a2440',0);c.restore()}
+  if(who==='robot'||who==='robot2')robot(c,t,who==='robot'?'#e08a5f':'#7fb2e5');else{c.scale(1.25,1.25);drawRodent(c,who,{t:t+x,walk,hat})}c.restore()}
+const A='#ffd98a',B='#a9dcb0',C='#a9d6ea',P='#ffb9c9',V='#d9c2f2',row=(names,who)=>names.map((n,i)=>[who[i][0],who[i][1],n,88+i*146,32,[A,B,C,P,V][i]]);
+const LINES=[
+{k:'cr0',s:'Polkadot’s Rodent Utopia. The credits.',sound:'a',d:BAR,hold:.001,title:1,signs:[['mouse','cap','Credits',480,40,A]]},
+{k:'cr1',s:'Executive producer: Ada.',sound:'b',d:BAR,hold:.001,top:'Executive producer',signs:[['hamster','crown','Ada',480,72,P]]},
+{k:'cr2',s:'Creative consultant: Ellie.',sound:'a',d:BAR,hold:.001,top:'Creative consultant',signs:[['mouse','grad','Ellie',480,72,B]]},
+{k:'cr3',s:'AI whisperer: Derrick.',sound:'robots',d:BAR,hold:.001,top:'AI whisperer',signs:[['gerbil','lamp','Derrick',480,66,C],['robot','','',326,0,'']],hush:1},
+{k:'cr4',s:'Voice actors: Derrick, Ellie, Amy, Cindy, Allen.',sound:'ab',d:BAR*2,hold:.001,top:'Voice actors',signs:row(['Derrick','Ellie','Amy','Cindy','Allen'],[['rat','cap'],['mouse','bow'],['hamster','straw'],['gerbil','bow'],['chipmunk','lamp']])},
+{k:'cr5',s:'Voice actors: Millie, Erin, Macey, Eleanor, Evan.',sound:'ab',d:BAR*2,hold:.001,top:'Voice actors',signs:row(['Millie','Erin','Macey','Eleanor','Evan'],[['hamster','bow'],['rat','straw'],['mouse','chef'],['chipmunk','bow'],['gerbil','cap']])},
+{k:'cr6',who:'Polkadot',s:'I did all my own naps.',under:'a',hold:3.59,top:'Starring Polkadot, as himself',signs:[],star:1},
+{k:'cr7',s:'Made with the help of Claude Code and Codex.',sound:'robots',d:BAR,hold:.001,top:'Made with the help of',signs:[['robot','','Claude Code',300,46,A],['robot2','','Codex',640,46,C]]},
+{k:'cr8',who:'Polkadot',s:'No rodents were harmed in the making of this game. They all got jobs.',under:'za',hold:2.62,top:'Thank you for playing!',signs:[['hamster','chef','',150,0,''],['mouse','cap','',270,0,''],['robot','','',380,0,''],['rat','straw','',490,0,''],['gerbil','lamp','',600,0,''],['chipmunk','crown','',700,0,'']],party:1,star:1}
+].map(l=>({who:'Credits',cam:[480,270,1],card:!!l.sound,...l}));
+const PAST=1500,WALK=1.5;
+function night(c,t){const g=c.createLinearGradient(0,0,0,400);g.addColorStop(0,'#231a47');g.addColorStop(1,'#5a4a86');c.fillStyle=g;flood(c);for(let i=0;i<46;i++){const x=(i*211)%1600-FAR,y=(i*73)%300;c.globalAlpha=.45+.4*wave(t+i*1.7,1.4);el(c,x,y,i%5?1.8:3,i%5?1.8:3,'#fff8ea',null)}c.globalAlpha=1;el(c,76,84,38,38,'#fff3c4',null);el(c,92,74,31,31,'#332858',null);
+  drawYard(c,{hill:'#3c5b52',grass:'#4a7355'});drawCoop(c,150,400,{t,lit:1});
+  // Fireflies
+  for(let i=0;i<12;i++){const x=(i*149)%1300-170+wave(t+i*3,.5,26),y=330+(i*47)%150+wave(t+i,.8,12);c.globalAlpha=Math.max(0,.5+.5*wave(t+i*2.1,1.9));el(c,x,y,9,9,'#ffe07a44',null);el(c,x,y,3,3,'#ffe98f',null)}c.globalAlpha=1}
+function draw(c,b,i,k,t,talk){const was=LINES[i-1],go=still.matches?1:smooth(part(k,0,WALK)),walking=go<1;night(c,t);
+  if(walking&&was)for(const s of was.signs){c.save();c.translate(PAST*go,0);carrier(c,s,t,true);c.restore()}
+  c.save();c.translate(-PAST*(1-go),0);for(const s of b.signs)carrier(c,s,t,walking,b.party);c.restore();
+  // Dot only wakes up for his own part
+  const solo=b.star&&!b.party,X=solo?500:b.party?850:862,Y=solo?446:b.party?424:510,z=solo?1.5:b.party?.95:1,up=b.star||b.title;el(c,X,Y+4,88*z,12,'#15102488',null);if(solo){c.fillStyle='#fff3c42e';c.beginPath();c.moveTo(X-50,-40);c.lineTo(X+50,-40);c.lineTo(X+190,520);c.lineTo(X-190,520);c.fill()}
+  c.save();c.translate(X,Y-talk*3);c.scale(z,z);sitCat(c,polkadot(up?b.star?{happy:1}:{}:{eye:{iris:'#b5e0a4',w:13.5,h:15.5,pupil:.6,pupilH:.76,lid:.98}}),t);c.restore();
+  if(!up)for(let n=0;n<3;n++){const q=still.matches?(n+1)/4:(t*.4+n/3)%1;c.globalAlpha=Math.sin(q*Math.PI);text(c,'z',X+62+q*34,350-q*84,18+q*20,'#fff8ea')}c.globalAlpha=1;
+  if(b.hush&&go===1)heart(c,326,292+wave(t,2.4,5),1);
+  if(b.party&&!still.matches)for(let n=0;n<34;n++){const q=(t*.16+n*.137)%1;at0(c,(n*173)%1400-220+wave(t+n,1.3,16),q*560-10,t*2+n,1,c=>rr(c,-5,-3,10,6,1,[A,B,C,P,V][n%5],null))}
+  const show=b.title?1:still.matches?1:part(k,.35,.8);c.globalAlpha=show;if(b.title){text(c,'Polkadot’s',480,92,66,'#fff8ea');text(c,'Rodent Utopia',480,160,66,'#ffc933')}else text(c,b.top,480,104,b.top.length>24?44:56,b.party?'#ffc933':'#fff8ea');c.globalAlpha=1}
+// After the last scene it goes on to the coop, and from the title back to the title
+STORY.credits={n:'Credits',next:/[?&]home\b/.test(globalThis.location?.search||'')?'index.html?home':'index.html',pic:'polkadot',noises,lines:LINES,draw};
+})();

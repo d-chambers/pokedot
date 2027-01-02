@@ -44,7 +44,7 @@ function show(focus){const c=$('choices'),home=S.done.includes('coop');n=stageOf
   document.body.dataset.at=at;const letter=at==='fork'&&!bye&&giver.letter;document.body.toggleAttribute('data-letter',!!letter);$('letter').hidden=!letter;if(letter)$('letter').firstElementChild.textContent=letter;
   $('note').hidden=true;$('opening').hidden=at!=='coop';$('dev').hidden=!SHOW_DEV||at!=='title';$('map').hidden=at!=='map';
   if(at==='fork')say(giverName(giver),giverSays(giver,S.done));else say('','');
-  if(at==='title'){c.innerHTML=btn('new','New Game','big')+btn('load','Load'+(started(S)?`<small>${HOW_HARD[S.level][0]}</small>`:''),'big');c.lastElementChild.disabled=!started(S)}
+  if(at==='title'){c.innerHTML=btn('new','New Game','big')+btn('load','Load'+(started(S)?`<small>${HOW_HARD[S.level][0]}</small>`:''),'big')+btn('credits','Credits','corner');c.querySelector('[data-a=load]').disabled=!started(S)}
   // Only with a new game, and then it stays that way. Everybody gets the same story
   else if(at==='level'){c.innerHTML=Object.keys(HOW_HARD).map(k=>btn('is-'+k,`${HOW_HARD[k][0]}<small>${HOW_HARD[k][1]}</small>`,'big path')).join('')+btn('title','Back','corner');$('note').textContent='How hard should it be? It stays that way for the whole game.';$('note').hidden=false}
   else if(at==='sure'){c.innerHTML=btn('title','Keep my game','big')+btn('over','Start over');$('note').textContent='A new game erases the one you have saved. Start over?';$('note').hidden=false}
@@ -75,6 +75,7 @@ function go(a){if(tour){if(a==='mute'){flipSound();again()}else if(a==='next')ne
   if(a==='over'||a==='new'&&!started(kept())){at='level';show(true);return}
   if(a.startsWith('is-')){// Somebody played on in another tab in the meantime: ask again before that is erased
     const now=kept();if(now.g!==S.g||now.n!==S.n){S=now;at=started(S)?'sure':'level';show(true);return}const k=a.slice(3);newGame(k);location.href=passOn('intro.html');return}
+  if(a==='credits'){location.href=passOn('scene.html?credits');return}
   if(a.startsWith('to-')){location.href=passOn(STORY_ORDER.find(m=>m.id===a.slice(3)).page);return}
   if(a.startsWith('go'))return walkTo(MISSIONS[+a.slice(2)]);
   if(quest&&!home){location.href=passOn('coop.html');return}

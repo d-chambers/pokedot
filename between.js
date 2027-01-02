@@ -131,7 +131,7 @@ const lost=()=>!mute&&window.voicesLost===true;
 async function autostart(){if(document.hidden||lost())return show();if(mute)return startNow();const v=visit;starting=true;show();wake();const may=await mayPlay(ac);if(v!==visit)return;starting=false;may?startNow():show()}
 function halt(){on=false;quiet();ac?.suspend();show()}
 function onward(){const b=BEATS.find(b=>b.t>T+.05);T=b?b.t:END}
-function said(i){if(i===now)return;now=i;const b=BEATS[i],L=$('line');L.hidden=!b;quiet();if(!b)return;$('who').textContent=b.who;$('words').textContent=b.s;L.dataset.who=b.who;speak();chimeIn(b)}
+function said(i){if(i===now)return;now=i;const b=BEATS[i],L=$('line');L.hidden=!b;L.classList.toggle('sr',!!b?.card);quiet();if(!b)return;$('who').textContent=b.who;$('words').textContent=b.s;L.dataset.who=b.who;speak();chimeIn(b)}
 $('start').onclick=startNow;for(const i of['skip','coop'])$(i).addEventListener('click',e=>{e.preventDefault();leave()});
 $('mute').onclick=()=>{if(!mute&&(!running()||performance.now()-woke<500))return;flipSound();if(bus)bus.gain.value=mute?0:LOUD;if(voice)voice.gain.value=mute?0:1};
 // A browser may refuse sound until the first tap. That tap only turns the sound on

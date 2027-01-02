@@ -155,7 +155,7 @@ const DOOR=[
 {k:'fe41',who:'Millie',s:'I guess it’s kind of good.',cam:[740,262,1.3],do:'glad',buck:1,hold:1.3},
 {k:'fe37',who:'Polkadot',s:'Mrow.',sound:'mrow',d:1,cam:[480,270,1],do:'end',buck:1,happy:1,hold:6.5}].map(l=>({...l,at:'door'}));
 
-STORY.ending={n:'The end',next:'index.html?home',pic:'ivy',noises,lines:[...DAWN,...(GROOMED?GROOMER:[]),...PARTY.filter(l=>GROOMED||l.do!=='sniff'),...DOOR],
+STORY.ending={n:'The end',next:'scene.html?credits&home',pic:'ivy',noises,lines:[...DAWN,...(GROOMED?GROOMER:[]),...PARTY.filter(l=>GROOMED||l.do!=='sniff'),...DOOR],
 draw(c,b,i,k,t,talk){const L=STORY.ending.lines,was=L[Math.max(0,i-1)],next=L[i+1],place=l=>l&&l.at+(l.out||'');
   if(b.at==='room')apartment(c,b,i,k,t,talk);else if(b.out)outside(c,b,k,t,talk);else{coop(c,b,i,k,t,talk);if(b.at==='door')lookIn(c,b,k,t,talk)}
   // Dark for a moment, between two places
