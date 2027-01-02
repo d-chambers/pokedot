@@ -46,7 +46,7 @@ lines:[
 {k:'gardend4',who:'Polkadot',s:'No, thank you. Fear only works while you’re watching. Love still works while you’re asleep.',cam:[470,310,1.2],pop:'away',bug:'lost',dot:{aF:[-1,36]}},
 {k:'gardend5',who:'Polkadot',s:'And I’m asleep a lot.',cam:[330,305,1.7],pop:'away',bug:'lost',dot:{happy:1,aF:[-.5,34]}},
 {k:'gardens1',who:'A small spider',s:'...Eep?',sound:'eep',d:1.7,cam:[480,360,1.5],pop:'away',bug:'near',dot:{aF:[.7,28]}},
-{k:'gardend6',who:'Polkadot',s:'Nobody’s going to shout at you now. Come along, if you like.',cam:[400,335,1.55],pop:'away',bug:'near',dot:{lean:.16,happy:1,aF:[.45,42]}},
+{k:'gardend6',who:'Polkadot',s:'Oh. I guess you spiders aren’t so bad. You can come back to the city with me, if you like.',cam:[400,335,1.55],pop:'away',bug:'near',dot:{lean:.16,happy:1,aF:[.45,42]}},
 {k:'gardenp2',who:'Poppy',s:'I found the shoes! And now it’s bath time!',cam:[690,310,1.15],pop:'back',bug:'near'},
 {k:'gardenf5',who:'Prince',s:'I never should have listened to that other cat... You aren’t weak and gullible, like she said.',cam:[700,310,1.35],pop:'hold',bug:'near'},
 {k:'gardend8',who:'Polkadot',s:'What other cat?',cam:[560,310,1.05],pop:'carry',bug:'near',hold:1.2,dot:{lean:.16,aF:[-.2,40]}},
