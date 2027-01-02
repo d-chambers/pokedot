@@ -16,6 +16,7 @@
 #map button{padding:4px 4px 8px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:#e6f6ee}#map img{width:100%;height:auto;display:block}
 @media (max-width:900px),(max-height:480px){#map{grid-template-columns:repeat(auto-fit,108px)}#map button{font-size:12px}}
 [data-at=map] #choices{position:static}[data-at=map] .corner{position:fixed;z-index:1}
+@media (orientation:landscape),(min-width:901px){#choices [data-a=next]{position:fixed;top:12px;left:50%;transform:translateX(-50%)}}
 #choices .corner.second{left:calc(max(12px,env(safe-area-inset-left)) + 88px)}
 @media (orientation:portrait) and (max-width:900px){
 [data-at=map] .corner{left:max(12px,env(safe-area-inset-left))}[data-at=map] #game{margin:0}

@@ -9,17 +9,19 @@ const TOWN=true;
 // giver: who is at the fork. MISSIONS: what is on the signs. n: how many missions are finished
 let giver,MISSIONS,n=0;const isDone=m=>S.done.includes(m.id);
 // index.html is the front page, and index.html?home goes straight to the coop. A refresh leads to the front page again
-let S=kept(),at=location.search==='?home'?'coop':'title',look=0,ink=1;
+const TOUR=/[?&]signpost=(\d+)/.exec(location.search)?.[1];let S=kept(),at=location.search==='?home'?'coop':'title',look=0,ink=1;
 // walk: Dot is on his way. bye: somebody has nothing left to do, says so and makes room. came: when the one at the fork arrived
 let walk=null,bye=null,came=-9;
-if(location.search)try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+if(location.search&&TOUR===undefined)try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+// The town's voices are big, so they are on their way while somebody is still on this screen
+const early=f=>{if(!document.querySelector('[rel=prefetch]'))document.head.append(Object.assign(document.createElement('link'),{rel:'prefetch',as:'script',href:f}))};
 // These voices are only here once they have been recorded
 for(const f of['grandma','luna'])document.head.append(Object.assign(document.createElement('script'),{src:`voice-${f}.js`,onload(){if(owed&&giver.who===f){const d=speak(owed);if(walk)walk.d=Math.max(walk.d,clock-walk.t+d+.4)}}}));
 const VOICES={millie:()=>MILLIE_SAYS,polkadot:()=>DOT_SAYS,grandpa:()=>GRANDPA,ellie:()=>ELLIE_SAYS,grandma:()=>typeof GRANDMA_SAYS==='undefined'?null:GRANDMA_SAYS,luna:()=>typeof LUNA_SAYS==='undefined'?null:LUNA_SAYS};
 // They talk out loud. Without sound, the words are on the screen anyway. Returns how long it takes
 // owed: a line whose recording was not there yet
 let voice=null,owed='';const hush=()=>{voice?.a.pause();voice=null;owed=''};
-function speak(k){hush();const v=VOICES[giver.alone?'polkadot':giver.who]?.()?.[k];if(!v&&!mute)owed=k;if(mute||!v)return 0;const me=voice={v},a=me.a=utter(v,()=>{if(voice===me)voice=null});a.onended=()=>{if(voice===me)voice=null};return v.d}
+function speak(k){hush();if(tour)tour.shy=0;const v=VOICES[giver.alone?'polkadot':giver.who]?.()?.[k];if(!v&&!mute)owed=k;if(mute||!v)return 0;const me=voice={v},a=me.a=utter(v,()=>{if(voice===me)voice=null;if(tour)tour.shy=1});a.onended=()=>{if(voice===me)voice=null};return v.d}
 // Luna has one line for each letter, called after its mission
 const speakLine=()=>speak(giver.letter?giver.missions[0].id:giverLine(giver,S.done));
 const reading=s=>1.4+s.length*.05;
@@ -49,6 +51,14 @@ function show(focus){const c=$('choices'),home=S.done.includes('coop');n=stageOf
   else if(at==='map'){c.innerHTML=btn('back','Home','corner');$('map').innerHTML=mapButtons()}
   else c.innerHTML=bye?btn('skip','Go on','sr'):forkButtons();
   speakers();cv.setAttribute('aria-label',VIEWS[at]||VIEWS.title);if(focus)(at==='map'?$('map'):c).firstElementChild?.focus({preventScroll:true})}
+// For the Dev page: index.html?signpost=2&dev plays everything that person says at the signpost. Each tap goes on to the next line, and the last one leads back to the Dev page.
+// shy: the browser wanted a touch before the first line, so the first tap says that one
+let tour=null;function startTour(i){const g=QUEST_GIVERS[i];if(!g)return;const before=QUEST_GIVERS.slice(0,i).flatMap(q=>q.missions.map(m=>m.id)),lines=[];
+  if(g.letter)lines.push([g.missions[0].id,g.hello,[]]);else{if(g.hello)lines.push(['hello',g.hello,[]]);g.missions.forEach((m,j)=>{const done=g.missions.slice(0,j).map(q=>q.id);if(j===1||j&&!g.half)lines.push(['half',g.half,done]);if(m.say)lines.push([m.id,m.say,done])});if(g.alone)lines.push(['half',g.half,[]]);if(g.done)lines.push(['done',g.done,g.missions.map(m=>m.id)])}
+  tour={g,before,lines,i:0,shy:0};stop()}
+function stop(){const{g,before,lines,i}=tour,[k,s,done]=lines[i];S={...S,done:[...before,...done]};at=g.alone?'carrier':'fork';came=-9;giver=g;bye=k==='done'?{t:clock,d:1e9}:null;walk=g.alone&&k==='hello'?{m:g.missions[0],t:clock,d:1e9,gone:true}:null;show();giver=g;say(g.alone?'Polkadot':giverName(g),s);look=g.missions.some(m=>m.id===k)&&!g.letter?MISSIONS.find(m=>m.id===k)?.side||0:0;
+  $('choices').innerHTML=btn('next',i+1<lines.length?`Next <small>${i+1} of ${lines.length}</small>`:'Done','big')+btn('mute','','corner right sound')+'<a class="btn corner" href="dev.html?tab=scenes">Dev</a>';speakers();speak(k)}
+function nextStop(){if(tour.shy){tour.shy=0;speak(tour.lines[tour.i][0]);return}if(++tour.i<tour.lines.length)stop();else{hush();location.href='dev.html?tab=scenes'}}
 // To the signpost. Whoever sent Dot out last is still there the first time, to thank him
 function toFork(){at='fork';giver=giverNow(S.done);const i=QUEST_GIVERS.indexOf(giver),old=QUEST_GIVERS[i-1];
   if(old?.done&&giverLine(giver,S.done)==='hello'&&!wasMet(i)){nowMet(i);giver=old;bye={t:clock};show(true);bye.d=Math.max(reading(old.done),speak('done')+.5)}else arrive()}
@@ -58,7 +68,7 @@ function toCarrier(){at='carrier';giver=giverNow(S.done);show();say('Polkadot',g
 const onlySkip=()=>{$('choices').innerHTML=btn('skip','Go!','sr');$('choices').firstElementChild.focus({preventScroll:true})};
 const hurry=()=>{if(bye)bye.t=-1e9;else if(walk)walk.t=-1e9};
 function walkTo(m){look=m.side;walk={m,t:clock,d:Math.max(m.say?reading(m.say):0,2.1,speak(m.id)+.4)};if(m.say)say(giverName(giver),m.say);else $('line').hidden=true;onlySkip()}
-function go(a){if(walk||bye){if(a==='skip')hurry();return}if(a==='mute'){flipSound();hush();return}hush();look=0;const home=S.done.includes('coop'),quest=a==='quest'||a==='utopia'&&!home;
+function go(a){if(tour){if(a==='mute'){flipSound();speak(tour.lines[tour.i][0])}else if(a==='next')nextStop();return}if(walk||bye){if(a==='skip')hurry();return}if(a==='mute'){flipSound();hush();return}hush();look=0;const home=S.done.includes('coop'),quest=a==='quest'||a==='utopia'&&!home;
   if(a==='over'||a==='new'&&!started(kept())){at='level';show(true);return}
   if(a.startsWith('is-')){// Somebody played on in another tab in the meantime: ask again before that is erased
     const now=kept();if(now.g!==S.g||now.n!==S.n){S=now;at=started(S)?'sure':'level';show(true);return}const k=a.slice(3);newGame(k);location.href=passOn('intro.html');return}
@@ -72,10 +82,10 @@ for(const k of['choices','map'])$(k).addEventListener('click',e=>{const b=e.targ
 // The signs and the places are the buttons here: left, top, right and bottom of each, and which mission it is. Whoever stands in front of a place is not a door
 const DOORS=[[0,100,478,350,0],[478,136,960,250,1],[772,250,960,350,1]];
 function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*(W+SIDE*2)-SIDE,y=(e.clientY-r.top)/r.height*H;return{x,door:DOORS.find(([a,b,c,d,i])=>MISSIONS[i]&&x>a&&x<c&&y>b&&y<d)}}
-cv.addEventListener('click',e=>{if(walk||bye)return hurry();const{x,door}=doorAt(e);if(at==='fork'){if(door)go('go'+door[4])}else if(at==='coop'&&x>580)go('utopia')});
+cv.addEventListener('click',e=>{if(tour)return nextStop();if(walk||bye)return hurry();const{x,door}=doorAt(e);if(at==='fork'){if(door)go('go'+door[4])}else if(at==='coop'&&x>580)go('utopia')});
 // The way under the mouse lights up, and so does the one a keyboard has reached: its button is there, but out of sight
 const light=m=>{if(!walk)look=m?m.side:0};
-for(const k of['pointermove','pointerleave'])cv.addEventListener(k,e=>{if(e.pointerType==='touch')return;const{x,door}=doorAt(e),on=k==='pointermove',busy=walk||bye;if(at==='fork'&&!busy&&on)document.activeElement.closest('[data-a^=go]')?.blur();if(at==='fork'&&!bye)light(on&&door&&MISSIONS[door[4]]);cv.style.cursor=on&&(busy||(at==='fork'?door:at==='coop'&&x>580))?'pointer':''});
+for(const k of['pointermove','pointerleave'])cv.addEventListener(k,e=>{if(e.pointerType==='touch'||tour)return;const{x,door}=doorAt(e),on=k==='pointermove',busy=walk||bye;if(at==='fork'&&!busy&&on)document.activeElement.closest('[data-a^=go]')?.blur();if(at==='fork'&&!bye)light(on&&door&&MISSIONS[door[4]]);cv.style.cursor=on&&(busy||(at==='fork'?door:at==='coop'&&x>580))?'pointer':''});
 $('choices').addEventListener('focusin',e=>{const b=e.target.closest('[data-a^=go]');if(b?.matches(':focus-visible'))light(MISSIONS[+b.dataset.a.slice(2)])});$('choices').addEventListener('focusout',()=>light());
 
 const cloud=(c,x,y,s,col='#fff')=>{for(const[a,b,r]of[[-34,6,20],[0,-6,28],[32,5,21]])el(c,x+a*s,y+b*s,r*s,r*.75*s,col,null)};
@@ -131,6 +141,6 @@ function forkScreen(c,t){const P=seasonOf(n);skyOf(c,P);clouds(c,t,P,[[180,70,.9
   if(bye&&t-bye.t>=bye.d)arrive();if(walk&&k===1&&!walk.gone){walk.gone=true;hush();location.href=passOn(walk.m.page)}}
 let clock=0;function size(){ink=fitStage(cv)}new ResizeObserver(size).observe(cv);
 // Also when a browser brings this page back with its Back button
-addEventListener('pageshow',()=>{S=kept();walk=bye=null;look=0;if(at==='carrier'||at==='fork')at='coop';if(at==='sure'||at==='level'||!S.done.includes('coop')&&at!=='coop')at='title';show()});
+addEventListener('pageshow',()=>{S=kept();walk=bye=null;look=0;if(at==='carrier'||at==='fork')at='coop';if(at==='sure'||at==='level'||!S.done.includes('coop')&&at!=='coop')at='title';if(TOUR!==undefined&&QUEST_GIVERS[+TOUR])startTour(+TOUR);else{show();if(S.done.includes('coop'))early('voice-town.js')}});
 function frame(ms){clock=ms/1000;wholeStage(cx,ink);if(at!=='map')(at==='utopia'?utopiaScreen:at==='fork'?forkScreen:coopScreen)(cx,clock);requestAnimationFrame(frame)}
 size();show();requestAnimationFrame(frame);
