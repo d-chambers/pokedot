@@ -171,7 +171,7 @@ talks:[
  {s:'I’m a philosopher. I only came for the rodents.',art:(c,t)=>{dotAt(c,t,-30,{aF:[.3,34],aB:[-.4,30],net:-1.35},1);at0(c,120,94,0,1.3,c=>{c.scale(-1,1);drawRodent(c,'mouse',{t})})}},
  {who:'Luna',v:'lunaso',s:'What a coincidence. So did I.',art:(c,t)=>at0(c,0,220,0,2.1,c=>owl(c,t%4<2.4?'idle':'wind',t))},
  {s:'Her eyes are made for the dark. First her shadow, then the lamp. Surprise!',art:(c,t)=>{at0(c,-20,94,0,1.05,c=>lamp(c,t%1.6<1?.9:0,t));at0(c,110,90,0,.9,c=>owl(c,t%1.6<1?'hurt':'wind',t));dotAt(c,t,-130,{aF:[-.1,44],lean:.2},.74)}}],
-[{who:'Luna',v:'lunanest',s:'I’m not stuck. I’m nesting.',art:(c,t)=>at0(c,0,116,0,1.2,c=>{owl(c,'end',t);loops(c,3)})},
+[{who:'Luna',v:'lunanest',s:'Oh my stars! I’m not stuck. I’m nesting.',art:(c,t)=>at0(c,0,116,0,1.2,c=>{owl(c,'end',t);loops(c,3)})},
  {s:'In yarn?',art:(c,t)=>{dotAt(c,t,-60,{happy:1,aF:[-.2,40]},1);ball(c,70,66,30,0,wave(t,2,.3));ball(c,120,78,18,1);ball(c,104,40,16,2)}},
  {who:'Luna',v:'lunawing',s:'...Could you get my left wing?',art:(c,t)=>at0(c,-10,200,0,2,c=>{owl(c,'idle',t);loops(c,3)})}]],
 barks:['Yarn. So much yarn. Stay calm, Dot.','It smells like roses and string in here.'],

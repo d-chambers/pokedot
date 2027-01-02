@@ -3,7 +3,7 @@ const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8').replace('"us
 // Every level that has a file of its own. LEVEL=ted loads only that one
 export const RULES=readdirSync(new URL('..',import.meta.url)).filter(f=>/^rules-.*\.js$/.test(f)&&(!process.env.LEVEL||f===`rules-${process.env.LEVEL}.js`)).sort();
 const src=read('fight.js')+read('levels.js')+RULES.map(read).join('\n');
-export const G=vm.runInNewContext(src+';({newFight,stepFight,under,steamAt,WAVES,STAGES,FOES,DIZZY,HP,THINK_TIME,DEPTH,VIEW,LEVEL,setView,resizeFight,doorsIn,doorsOpen,roomOf,camIn,FLY,KIT,scrapOf,MISS})',{Math});
+export const G=vm.runInNewContext(src+';({newFight,afterLoss,stepFight,under,steamAt,WAVES,STAGES,FOES,DIZZY,HP,THINK_TIME,DEPTH,VIEW,LEVEL,setView,resizeFight,doorsIn,doorsOpen,roomOf,camIn,FLY,KIT,scrapOf,MISS})',{Math});
 export const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // A bot that plays like a person: walks up, swipes, nets the dizzy ones, and dodges as well as `skill` allows
 export function play(seed,{skill=.6,net=true,max=60*480,level='coop',mode,view=960,deep=130}={}){G.setView(view,deep);const g=G.newFight(seeded(seed),mode?{mode}:null,level),r=seeded(seed+999);let hits=0;

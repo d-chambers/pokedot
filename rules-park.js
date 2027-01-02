@@ -160,7 +160,7 @@ waves:[
 {x:4100,foes:[['bingerbil',1],['moth',-1],['spider',1]],more:[[['binrat',-1],['big',1]],[['guinea',1],['moth',-1]]]},
 {x:4900,foes:[['mouse',1]],boss:'epicurus',think:1,helpers:3}],
 rushes:[[['moth',1],['rat',-1]],[['mouse',-1],['ant',1]]],
-make(G){const L=STAGES.park;G.park={bins:L.bins.map(([x,item])=>({x,item:G.got.includes(x)||FOES[item]&&x<=G.cat.x?'':item,open:0,lift:0,shake:0,sag:0,who:null})),balloons:L.balloons.map(([x])=>({x})),junk:[],rolls:[],next:150}},
+make(G){const L=STAGES.park;G.park={bins:L.bins.map(([x,item])=>({x,item:G.got.includes(x)||G.from.includes(x)||FOES[item]&&x<=G.cat.x?'':item,open:0,lift:0,shake:0,sag:0,who:null})),balloons:L.balloons.map(([x])=>({x})),junk:[],rolls:[],next:150}},
 step(G,I){lidStep(G,I);junkStep(G);rollers(G)},
 // Knocking on a dumpster nobody is in
 strike(G,c,m){now(G).bins.forEach((b,i)=>{if(b.who||c.hit.includes('lid'+i)||c.y>50||!inReach({x:mid(c.x,b.x-60,b.x+60),z:BIN.d},c,m)||G.boss&&(b===G.boss.bin||b===G.boss.fake))return;c.hit.push('lid'+i);b.shake=8;say(G,b.item?'clang':'knock',{x:b.x,z:BIN.d,y:60});shakeOut(G,b)})},

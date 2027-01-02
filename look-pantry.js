@@ -117,7 +117,7 @@ talks:[
 // Grandma hides her snacks where nobody would ever look
 box(c,b,x,y){const f=HIDE[b.item];if(f)at0(c,x,y,0,1,f);return!!f},
 barks:['I smell pie. Stay focused, Dot.','So much flour. I’m going to be a gray cat.'],
-foeBarks:{stash:['Huh. I found some of Grandma’s stash. Oreos!','M&Ms, in a soup pot? Grandma, you are sneaky.','Pumpkin chocolate chip cookies in the flour! So that’s why nobody else may bake.','Dove chocolates, behind the prunes. Nobody ever looks behind the prunes.'],cook_pin:['So many tiny hats!'],cook_pan:['Hiding behind a pan? That’s cheating.'],cook_knife:['Careful with that. Mind your whiskers!'],cook_pot:['I think that pot is for soup.'],cook_roll:['You should never play with your food.'],sugar_ant:['They’re only here for the sugar.']},
+foeBarks:{stash:['Oh, gluten-free Oreos. Yuck. These must be Grandpa’s.','M&Ms, in a soup pot? Grandma, you are sneaky.','Pumpkin chocolate chip cookies in the flour! So that’s why nobody else may bake.','Dove chocolates, behind the prunes. Nobody ever looks behind the prunes.'],cook_pin:['So many tiny hats!'],cook_pan:['Hiding behind a pan? That’s cheating.'],cook_knife:['Careful with that. Mind your whiskers!'],cook_pot:['I think that pot is for soup.'],cook_roll:['You should never play with your food.'],sugar_ant:['They’re only here for the sugar.']},
 shouts:Object.fromEntries(GRUMBLES.map((s,i)=>['bread'+i,['the-mouse-chef',s]])),
 hear:{
 grumble:e=>{if(spoken&&!spoken.ended&&!spoken.paused)return;remarkNow(GRUMBLES[e.n],BOSS_SAYS['bread'+e.n],()=>G.boss?at(G.boss.x,G.boss.z,RULE.TOP_Y+70):null)},

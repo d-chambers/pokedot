@@ -103,7 +103,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0},friends=
   else if(b.st==='rest'){if(b.f>(b.got?80:125))set('back')}
   else if(b.st==='back'){if(home()){b.wait=44;set('guard')}}
   // The battle of wits
-  else if(b.st==='stroll'){b.y=0;if(home()&&b.f>400&&!G.talking){set('ask');b.face=-1;say(G,'ask',{q:b.q})}}
+  else if(b.st==='stroll'){b.y=0;if(home()&&b.f>620&&!G.talking){set('ask');b.face=-1;say(G,'ask',{q:b.q})}}
   else if(b.st==='ask'){b.on=heard(G,b)&&c.y<=0?atThought(G,b):-1;/* After a right answer he may still stand there, so that spot has to wait until he moves (or swipes) */if(b.stay>=0){if(b.on===b.stay)b.on=-1;else if(heard(G,b))b.stay=-1}b.hold=b.on>=0&&Math.abs(c.vx)<.5&&!MOVES[c.st]?b.hold+1:Math.max(0,b.hold-3);if(b.hold>=HOLD)pick(G,b,b.on)}
   else if(b.st==='told'&&G.talking&&(b.f===130||b.f===250||b.f===370))b.f--;
   else if(b.st==='told'){if(b.f===130)say(G,'reply',{q:b.q,i:b.at});
@@ -115,7 +115,7 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0},friends=
   else if(b.st==='open'&&b.f>110&&!G.talking){G.love=LOVE;set('end');giveUp(G)}
   b.z=mid(b.z,2,DEPTH-8)}};
 
-STAGES.finale={giant:1,bold:2,length:6600,rushes:[[],[]],pages:[3,4,4],outro:2,boss:IVY,friends:FRIENDS,FALL,PAW_IN,VAC_WARN,CALL,CALL_WAIT,CLIP,HOLD,CALM,FLEW,pawOut,pawReach,latchOf,ropeZ,gapOf,thoughtX,power,named,away,beside,
+STAGES.finale={giant:1,bold:2,length:6600,rushes:[[],[]],pages:[5,4,4],outro:2,boss:IVY,friends:FRIENDS,FALL,PAW_IN,VAC_WARN,CALL,CALL_WAIT,CLIP,HOLD,CALM,FLEW,pawOut,pawReach,latchOf,ropeZ,gapOf,thoughtX,power,named,away,beside,
 bowls:[[2420,90],[3300,40],[4150,96],[5080,50],[5260,84]],
 crates:[[900,96,'milk'],[1700,30,''],[2560,30,''],[3400,100,'milk'],[4260,30,'milk'],[5100,96,''],[840,30,''],[3340,30,'']],
 waves:[
