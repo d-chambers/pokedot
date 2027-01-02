@@ -24,6 +24,7 @@ const LINES=[
 {k:'cr1',s:'Executive producer: Ada.',sound:'b',d:BAR,hold:.001,top:'Executive producer',signs:[['hamster','crown','Ada',480,72,P]]},
 {k:'cr2',s:'Creative consultant: Ellie.',sound:'a',d:BAR,hold:.001,top:'Creative consultant',signs:[['mouse','grad','Ellie',480,72,B]]},
 {k:'cr3',s:'AI whisperer: Derrick.',sound:'robots',d:BAR,hold:.001,top:'AI whisperer',signs:[['gerbil','lamp','Derrick',480,66,C],['robot','','',326,0,'']],hush:1},
+{k:'cr3b',s:'Patient patron: Amy.',sound:'a',d:BAR,hold:.001,top:'Patient patron',signs:[['hamster','chef','Amy',480,72,V]]},
 {k:'cr4',s:'Voice actors: Derrick, Ellie, Amy, Cindy, Allen.',sound:'ab',d:BAR*2,hold:.001,top:'Voice actors',signs:row(['Derrick','Ellie','Amy','Cindy','Allen'],[['rat','cap'],['mouse','bow'],['hamster','straw'],['gerbil','bow'],['chipmunk','lamp']])},
 {k:'cr5',s:'Voice actors: Millie, Erin, Macey, Eleanor, Evan.',sound:'ab',d:BAR*2,hold:.001,top:'Voice actors',signs:row(['Millie','Erin','Macey','Eleanor','Evan'],[['hamster','bow'],['rat','straw'],['mouse','chef'],['chipmunk','bow'],['gerbil','cap']])},
 {k:'cr6',who:'Polkadot',s:'I did all my own naps.',under:'a',hold:3.59,top:'Starring Polkadot, as himself',signs:[],star:1},
