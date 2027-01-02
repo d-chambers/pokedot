@@ -10,7 +10,7 @@ const QUEST_GIVERS=[
 {who:'grandpa',hello:'I hear you catch rodents now. Well, I got two jobs for you, if you’re up for them.',half:'Nice work, Dot! One down, one to go.',next:'',
  missions:[{id:'crawl',n:'The crawl space',d:'Something is squeaking under the apartment',page:lv('crawl'),say:'Something’s squeaking under the apartment. Take a look, would you? And mind your head.'},
  {id:'shop',n:'Grandpa’s Shop',d:'Sawdust, tools and tougher rodents',page:lv('shop'),say:'My shop is full of critters. And that darn chisel got my thumb again!'}]},
-{who:'ellie',with:'ada',hello:'Polkadot! Mice keep running in and out of Royal’s pen. I think it’s magic!',half:'It worked! You really are magic! But we still need you, Polkadot.',next:'You did it, Polkadot! I knew you were a magical cat.',
+{who:'ellie',with:'ada',hello:'Polkadot! Mice keep running in and out of Royal’s pen. I think it’s magic!',half:'It worked! You really are magic! But we still need you, Polkadot.',next:'That’s all we have for you, Dot! Go and see Grandma. She might have some jobs. She’s always trying to give Grandpa jobs!',
  missions:[{id:'royal',n:'Royal’s pen',d:'A rabbit, a hole, and a lot of tunnels',page:lv('royal'),say:'Take your wand! Oh. You have a net. That works too.'},
  {id:'ted',n:'Ted’s trailer',d:'Bumps in the night, and a lot of junk',page:lv('ted'),say:'Something goes bump in Ted’s trailer. I think it’s a ghost! A nice one, maybe.'},
  {id:'feeders',n:'The bird feeders',d:'The seeds keep disappearing',page:lv('feeders'),say:'The bird seeds keep disappearing. That’s a vanishing spell! Or somebody is hungry.'}]},

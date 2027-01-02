@@ -29,6 +29,8 @@ const reading=s=>1.4+s.length*.05;
 const MET=SAVE+'-met';let met='';const goodbye=i=>`${S.g}:${i}`;
 const wasMet=i=>{try{met=localStorage.getItem(MET)||met}catch{}return met===goodbye(i)},nowMet=i=>{met=goodbye(i);try{localStorage.setItem(MET,met)}catch{}};
 const btn=(a,label,cls='')=>`<button class="${cls}" data-a="${a}">${label}</button>`;
+// One quest, then one night: the next quest waits while the bugs of the last one are still to come
+const nightDue=()=>TOWN&&n>0&&n<STORY_ORDER.length?Math.max(0,stageOf(S.done.filter(k=>k!=='finale'))-(S.town?.nights||0)):0;
 const questHint=()=>n===0?'Clear out the chicken coop':n===STORY_ORDER.length?'Visit every place again':giver.letter?'Luna has a letter for you':giver.alone?giver.missions[0].d:giverName(giver)+(giver.with?' need':' needs')+' your help';
 const say=(who,s)=>{$('line').hidden=!s;$('who').textContent=who;$('words').textContent=s};
 function forkButtons(){return MISSIONS.map((m,i)=>btn('go'+i,`${m.n}. ${isDone(m)?'Done! Play it again':m.d}`,'sr')).join('')+btn('back','Home','corner')+btn('mute','','corner right sound')}
@@ -46,7 +48,7 @@ function show(focus){const c=$('choices'),home=S.done.includes('coop');n=stageOf
   // Only with a new game, and then it stays that way. Everybody gets the same story
   else if(at==='level'){c.innerHTML=Object.keys(HOW_HARD).map(k=>btn('is-'+k,`${HOW_HARD[k][0]}<small>${HOW_HARD[k][1]}</small>`,'big path')).join('')+btn('title','Back','corner');$('note').textContent='How hard should it be? It stays that way for the whole game.';$('note').hidden=false}
   else if(at==='sure'){c.innerHTML=btn('title','Keep my game','big')+btn('over','Start over');$('note').textContent='A new game erases the one you have saved. Start over?';$('note').hidden=false}
-  else if(at==='coop')c.innerHTML=(home?btn('utopia','Rodent Utopia<small>Visit your rodents</small>','big path'):'')+btn('quest',`${n===STORY_ORDER.length?'Map':'Quest'}<small>${questHint()}</small>`,'big path');
+  else if(at==='coop'){c.innerHTML=(home?btn('utopia',`Rodent Utopia<small>${nightDue()?'Bugs are coming tonight!':'Visit your rodents'}</small>`,'big path'):'')+btn('quest',`${n===STORY_ORDER.length?'Map':'Quest'}<small>${nightDue()?nightDue()>1?`First, ${nightDue()} nights in town`:'First, guard the town tonight':questHint()}</small>`,'big path');c.lastElementChild.disabled=nightDue()>0}
   else if(at==='utopia'){c.innerHTML=btn('back','Home','corner');const k=S.rodents.length;$('note').textContent=`${k===1?'1 rodent lives':k+' rodents live'} here so far. Next we build them a city!`;$('note').hidden=false}
   else if(at==='map'){c.innerHTML=btn('back','Home','corner');$('map').innerHTML=mapButtons()}
   else c.innerHTML=bye?btn('skip','Go on','sr'):forkButtons();
@@ -76,6 +78,7 @@ function go(a){if(tour){if(a==='mute'){flipSound();again()}else if(a==='next')ne
   if(a.startsWith('to-')){location.href=passOn(STORY_ORDER.find(m=>m.id===a.slice(3)).page);return}
   if(a.startsWith('go'))return walkTo(MISSIONS[+a.slice(2)]);
   if(quest&&!home){location.href=passOn('coop.html');return}
+  if(a==='quest'&&nightDue())return;
   if(quest&&n<STORY_ORDER.length)return giver.alone?toCarrier():toFork();
   if(a==='utopia'&&TOWN){location.href=passOn('town.html');return}
   at=a==='new'?'sure':quest?'map':a==='load'||a==='back'?'coop':a;show(true)}
