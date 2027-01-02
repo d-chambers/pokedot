@@ -91,6 +91,8 @@ const pile=(c,x,y,n)=>{const z=V.z;n=Math.min(n,45);let row=0,i=0,wide=9;while(i
 // A straw beehive on a stool, a cheese cellar with a hill on top, a bell between two posts, and two things that are only nice
 const bee=(c,x,y,s,t)=>put(c,x,y,s,c=>{const w=still.matches?0:wave(t,40,.5);el(c,-2,-9,5,3.4,'#eaf7ff',INK,1.6,-.7+w);el(c,4,-9,5,3.4,'#eaf7ff',INK,1.6,.7-w);el(c,0,-3,8,5.6,'#ffc933',INK,2);curve(c,'M-2-8V2M3-8V2',null,INK,2.2)});
 const hive=(c,t=0)=>{for(const x of[-15,15])curve(c,`M${x} 2V-12`,null,INK,7);rr(c,-25,-16,50,8,3,'#a9683f',INK,3);for(const[y,w]of[[-21,23],[-32,24],[-43,20],[-53,13]]){rr(c,-w,y-7,w*2,13,6.5,'#f0b93a',INK,3);curve(c,`M${-w+7} ${y-2}H${w-10}`,null,'#ffe28a',2.4)}el(c,0,-27,6.5,6.5,'#4d2d22',INK,2.4);for(let i=0;i<3;i++){const a=(still.matches?0:t*1.3)+i*2.1;bee(c,Math.cos(a)*34,-36+Math.sin(a*1.7)*17,.72,t+i)}};
+// The scrappers' den: a tin roof over a hole in the ground, and what they found last night
+const scrapDen=c=>{curve(c,'M-40 8C-40-22-22-36 0-36S40-22 40 8Z','#a9683f',INK,3.4);curve(c,'M-20 8V-8C-20-26 20-26 20-8V8Z','#3a2433',INK,3);poly(c,[[-46,-20],[-4,-46],[46,-26],[42,-16],[-2,-34],[-42,-10]],'#a9bccf',INK,3.4);for(const x of[-24,-8,12,28])curve(c,`M${x} ${x<0?-29:-35}l3 9`,null,'#6f8398',2.2);for(const[x,y,z]of[[32,8,.8],[46,9,.62],[39,-3,.6]])thing(c,'scrap',x,y,z);curve(c,'M-36 8V-6',null,INK,6);curve(c,'M-36 8V-6',null,'#c98d4c',3);rr(c,-50,-18,28,14,2,'#e8c98a',INK,2.6);curve(c,'M-45-11h18m-5-4l5 4l-5 4',null,INK,2.2)};
 const cellar=c=>{curve(c,'M-46 6C-44-34-20-50 2-50S44-34 46 6Z','#7fb547',INK,3.4);for(const[x,y]of[[-26,-26],[22,-34],[33,-14]])curve(c,`M${x} ${y}q-1-5-4-7m4 7q1-5 4-6`,null,'#4f8a2f',2.2);curve(c,'M-19 6V-17C-19-36 21-36 21-17V6Z','#8a5232',INK,3.4);curve(c,'M-9-28V5M1-30V5M11-28V5',null,'#6a3c24',2.4);el(c,14,-10,2.6,2.6,'#ffc933',INK,1.8);poly(c,[[-44,8],[-22,8],[-22,-6]],'#ffd75e',INK,2.8);el(c,-28,3,2.6,2.2,'#e0a020',null);el(c,-34,5.4,1.8,1.4,'#e0a020',null)};
 const belfry=(c,sway=0)=>{for(const x of[-18,18]){curve(c,`M${x} 4V-60`,null,INK,10);curve(c,`M${x} 4V-60`,null,'#a06d40',5)}curve(c,'M-20-12H20',null,INK,7);curve(c,'M-20-12H20',null,'#c98d4c',3);c.save();c.translate(0,-58);c.rotate(sway);el(c,0,29,4.4,4.4,'#8a5232',INK,2.2);curve(c,'M-14 25C-9 20-11 3 0 3S9 20 14 25Z','#ffc933',INK,3);curve(c,'M-5 19C-4 12-4 9-2 8',null,'#fff1b8',2.6);c.restore();poly(c,[[-31,-56],[0,-82],[31,-56]],'#d9415d',INK,3.4)};
 // The Gear Shop: a striped roof, and a net and a boot over the counter
@@ -122,6 +124,7 @@ function building(c,S,b,x,y,t,o){const z=V.z,night=o.dark,broke=b.hp<=0;if(T[b.k
   else if(b.k==='statue')sc(1,statue);
   else if(b.k==='hive')sc(.95,c=>hive(c,night>.5&&S.quiet?0:t+b.id));
   else if(b.k==='cellar')sc(.95,cellar);
+  else if(b.k==='scrappers')sc(.95,scrapDen);
   else if(b.k==='bell')sc(1,c=>belfry(c,b.ring>0?wave(t,13,.5)*Math.min(1,b.ring):0));
   else if(b.k==='market'){glow(c,x,y,80*z,night);bart(c,'market',.62,x,y+4*z)}
   else if(b.k==='gear'){glow(c,x,y,80*z,night);pic(c,'gear',x,y,64,104,128,130,gearShop);if(night<.5)for(const[u,d]of[[-25,1],[25,-1]])sc(.44,c=>{c.beginPath();c.rect(-60,-70,120,54);c.clip();drawRodent(c,'rat',{t:t+u})},u,-10,d);pic(c,'counter',x,y,50,30,100,44,c=>{rr(c,-42,-21,84,24,4,'#b9793f',INK,3.4);curve(c,'M-42-9H42',null,'#8a5232',2.6)})}
@@ -154,11 +157,11 @@ const KSIZE={mouse:.95,muskrat:1.05,beaver:1.05};
 function mate(c,p,o){const k=p.k,Q=SPECIES[k].look,r=Q.h*.76,by=-Q.h-4,hx=Q.w*.66,hy=by-Q.h*.42;c.save();const q=KSIZE[k]||1;c.scale(q,q);const hat=o.hat;drawRodent(c,k,{t:o.t,walk:o.walk,sleep:o.sleep,dizzy:o.dizzy});
   if(hat&&!(hat==='night'&&o.dizzy))put(c,hx-r*.05,hy-r*.82,r/18*1.28,HATS[hat]);
   c.restore()}
-const HAT={heap:'straw',school:'grad',gym:'band',shop:'cap',kitchen:'chef',den:'bow',tower:'cap',garden:'straw'};
+const HAT={heap:'straw',scrappers:'cap',school:'grad',gym:'band',shop:'cap',kitchen:'chef',den:'bow',tower:'cap',garden:'straw'};
 // Which way somebody faces is worked out from how they move on the screen, so it is right however the phone is held
 function facing(id,x,y,was){const o=old[id]||(old[id]={x,y,d:was}),dx=x-o.x;if(Math.abs(dx)>.35)o.d=dx>0?1:-1;o.walk=Math.abs(dx)+Math.abs(y-o.y)>.12;o.x=x;o.y=y;return o}
 // At night they sleep inside their house
-function rodent(c,S,p,t){const night=S.phase==='night';if(night&&p.st==='stand'&&!p.duty)return;const [x,y]=at(p.x,p.y),z=V.z*.68,f=facing('p'+p.n,x,y,1),walking=p.st==='walk'||p.st==='back'||f.walk;let up=0;if(p.held)up=26;if(p.cheer>0)up+=Math.abs(Math.sin(p.cheer*9))*16*Math.min(1,p.cheer*2);
+function rodent(c,S,p,t){const night=S.phase==='night';if(night&&(p.st==='stand'&&!p.duty||p.duty?.k==='scrappers'&&p.x>TOWN.L+8))return;const [x,y]=at(p.x,p.y),z=V.z*.68,f=facing('p'+p.n,x,y,1),walking=p.st==='walk'||p.st==='back'||f.walk;let up=0;if(p.held)up=26;if(p.cheer>0)up+=Math.abs(Math.sin(p.cheer*9))*16*Math.min(1,p.cheer*2);
   shadow(c,x,y,30*z);c.save();c.translate(x,y-up*z);if(p.held)c.rotate(wave(t,7,.12));c.scale(z*f.d*(p.held?1.18:1),z*(p.held?1.18:1));
   mate(c,p,{t:t+p.n,walk:walking||p.held,hat:night?p.duty?'cat':'night':p.st==='work'&&p.go&&HAT[p.go.at]||''});
   // A book or a hoe, held in a front paw
@@ -217,7 +220,7 @@ function draw(c,S,t,o){const{w,h,dpr,z}=V,night=S.phase==='night';c.setTransform
   // How far it reaches, while it is being put down, or after a tap
   const ring=(b,X,Y)=>{const r=b.k==='spring'?50:T[b.k].reach;if(r){const[x,y]=at(X,Y),[a,q]=span(r);el(c,x,y,a,q,'#fff1b830','#fff1b8',3)}};if(o.held?.b){const h=o.held;ring(h.b,h.x,h.y);if(h.b.k==='hose')wetStrip(c,{...h.b,x:h.x,y:h.y})}else if(o.ring)ring(o.ring,o.ring.x,o.ring.y);
   // The place where it will stand
-  if(o.held?.b){const b=o.held.b,[x,y]=at(o.held.x,o.held.y),r=T[b.k].r*1.16,[a,q]=!T[b.k].wall?[r*z,r*.62*z]:V.tall?[T.caps.wall*V.ky,20*z]:[20*z,T.caps.wall*V.ky];el(c,x,y,a+4,q+4,o.held.bad?'#e0435e66':'#a8ef7488',INK,3)}
+  if(o.held?.b){const b=o.held.b,[x,y]=at(o.held.x,o.held.y),r=T[b.k].r*1.16,[a,q]=!T[b.k].wall?[r*z,r*.62*z]:V.tall?[T.caps.wall*V.ky,20*z]:[20*z,T.caps.wall*V.ky];for(const[u,v]of[[o.held.x,o.held.y],...o.held.more||[]]){const[x,y]=at(u,v);el(c,x,y,a+4,q+4,o.held.bad?'#e0435e66':'#a8ef7488',INK,3)}}
   const a=[];const add=(y,f)=>a.push([y,f]);
   for(const b of S.things){if(o.held?.b===b)continue;const[x,y]=at(b.x,b.y);add(y+(T[b.k].flat?-60:T[b.k].wall&&!V.tall?30:8)*z,()=>building(c,S,b,x,y,t,o));}
   // Who helps where, by day. At night, how much is left of whatever was chewed on
@@ -229,7 +232,7 @@ function draw(c,S,t,o){const{w,h,dpr,z}=V,night=S.phase==='night';c.setTransform
   for(const f of S.foes||[]){if(f.st==='gone')continue;const[x,y]=at(f.x,f.y);add(y+4,()=>{bug(c,S,f,t);if(f.has==='pal'&&f.pal){put(c,x-4*z,y-24*z*(f.k==='big'?1.7:1),z*.62,c=>{c.rotate(wave(t,14,.14));mate(c,f.pal,{t,walk:1,hat:'night'})})}})}
   for(const b of S.balls||[]){const[x,y]=at(b.x,b.y);add(y,()=>{if(b.k==='bee'){for(const[u,v]of[[0,0],[-15,-9],[-13,9]])bee(c,x+u*z,y+(v-20+wave(t+u,14,4))*z,1.5*z,t+u);return}if(b.k==='acorn'){put(c,x,y-(14+(b.high-14)*Math.max(0,1-b.t*2.6))*z,.9*z,c=>{c.rotate(t*18);c.translate(0,6);THINGS.acorn(c)});return}shadow(c,x,y,22*z);put(c,x,y,1.05*z,c=>{c.translate(0,-15);c.rotate(b.t*11);c.translate(0,15);THINGS.egg(c)})})}
   a.sort((p,q)=>p[0]-q[0]);for(const q of a)q[1]();
-  if(o.held){const h1=o.held;if(h1.b){const[x,y]=at(h1.x,h1.y);building(c,S,h1.b,x,y-10*z,t,{...o,dark:0})}else{const p=h1.p,[x,y]=[h1.X,h1.Y-30];shadow(c,x,y+30,24*z);put(c,x,y+8,z*1.1,c=>{c.rotate(wave(t,7,.12));mate(c,p,{t:t*3,walk:1})})}}
+  if(o.held){const h1=o.held;if(h1.b)for(const[u,v]of[[h1.x,h1.y],...h1.more||[]]){const[x,y]=at(u,v);building(c,S,h1.b,x,y-10*z,t,{...o,dark:0})}else{const p=h1.p,[x,y]=[h1.X,h1.Y-30];shadow(c,x,y+30,24*z);put(c,x,y+8,z*1.1,c=>{c.rotate(wave(t,7,.12));mate(c,p,{t:t*3,walk:1})})}}
   for(const f of o.fx||[]){const k=(t-f.t)/f.d;if(k<0||k>1)continue;const[x,y]=at(f.x,f.y);c.save();FX[f.k](c,f,k,x,y,z);c.restore()}
   // A wish in a thought bubble. The place it is about shines while somebody is carried
   if(calm&&!night&&!o.held?.b)for(const p of TOWN.wishes(S)){const to=o.held?.p===p&&TOWN.all(S,p.want)||[];for(const b of to){const[x,y]=at(b.x,b.y),r=(T[b.k].r+18+wave(t,5,4))*z;el(c,x,y,r,r*.62,null,'#ffe07a',5*z)}if(o.held?.p===p)continue;const[x,y,s]=wishAt(p);el(c,x,y+25*s,4*s,3.4*s,'#fffdf6',INK,2*s);rr(c,x-20*s,y-19*s,40*s,38*s,15*s,'#fffdf6',INK,2.8*s);wishPic(c,p.want,x,y,s)}
@@ -240,8 +243,8 @@ function draw(c,S,t,o){const{w,h,dpr,z}=V,night=S.phase==='night';c.setTransform
 // One more floor of a house: a dome with two round windows and a window box
 const loft=(c,lit)=>{curve(c,'M-52 14C-50-34-20-46 2-45C34-43 52-22 52 14Z','#8fc95a');curve(c,'M-38-6C-32-28-12-34 2-34',null,'#b7e283',5);for(const x of[-21,19]){el(c,x,-10,10,11,lit?'#ffe79a':'#cfeefc',INK,3);curve(c,`M${x}-21V1M${x-10}-10H${x+10}`,null,INK,2)}for(const x of[-28,-21,-14,12,19,26])el(c,x,4,3.4,3.4,x%2?'#ff9fb8':'#ffc933',null)};
 // Small pictures for the cards and the top bar
-const NICE={hive,cellar,bell:belfry,bloom},// One of everything that can be built, in a box of 68 by 54
-stand=(c,k,o={t:0,wait:0})=>{if(k==='floor'){put(c,34,20,.42,c=>loft(c));put(c,34,42,.4,c=>BART.burrow(c,{t:0,lv:1}))}else if(k==='bread')put(c,34,30,1,c=>{poly(c,[[-27,8],[-25,-6],[-12,-14],[12,-14],[25,-6],[27,8],[20,15],[-20,15]],'#d9924a',INK,3.5);for(const x of[-13,0,13])poly(c,[[x-4,-8],[x+1,-9],[x+4,2],[x-1,3]],'#ffe0a8')});else if(k==='house')put(c,34,40,.44,c=>BART.burrow(c,{t:0,lv:1}));else if(k==='garden')put(c,34,32,.8,c=>garden(c,o.t));else if(k==='statue')put(c,34,51,.47,statue);else if(k==='market')put(c,33,42,.36,c=>BART.market(c,{t:0,lv:1}));else if(k==='fountain')put(c,34,40,.78,c=>BART.fountain(c,{t:0}));else if(NICE[k])put(c,34,{hive:51,cellar:46,bell:52,bloom:38}[k],{hive:.72,cellar:.72,bell:.58,bloom:.98}[k],c=>NICE[k](c,k==='bell'?o.ring?Math.sin(o.t*12)*.35:0:o.t||0));else put(c,k==='hose'?30:33,46,{spring:.76,hose:.86,horn:.62,caps:.68,sling:.86,cata:.78,fence:.78}[k],c=>JUNK[k](c,o))},
+const NICE={scrappers:scrapDen,hive,cellar,bell:belfry,bloom},// One of everything that can be built, in a box of 68 by 54
+stand=(c,k,o={t:0,wait:0})=>{if(k==='floor'){put(c,34,20,.42,c=>loft(c));put(c,34,42,.4,c=>BART.burrow(c,{t:0,lv:1}))}else if(k==='bread')put(c,34,30,1,c=>{poly(c,[[-27,8],[-25,-6],[-12,-14],[12,-14],[25,-6],[27,8],[20,15],[-20,15]],'#d9924a',INK,3.5);for(const x of[-13,0,13])poly(c,[[x-4,-8],[x+1,-9],[x+4,2],[x-1,3]],'#ffe0a8')});else if(k==='house')put(c,34,40,.44,c=>BART.burrow(c,{t:0,lv:1}));else if(k==='garden')put(c,34,32,.8,c=>garden(c,o.t));else if(k==='statue')put(c,34,51,.47,statue);else if(k==='market')put(c,33,42,.36,c=>BART.market(c,{t:0,lv:1}));else if(k==='fountain')put(c,34,40,.78,c=>BART.fountain(c,{t:0}));else if(NICE[k])put(c,34,{scrappers:43,hive:51,cellar:46,bell:52,bloom:38}[k],{scrappers:.68,hive:.72,cellar:.72,bell:.58,bloom:.98}[k],c=>NICE[k](c,k==='bell'?o.ring?Math.sin(o.t*12)*.35:0:o.t||0));else put(c,k==='hose'?30:33,46,{spring:.76,hose:.86,horn:.62,caps:.68,sling:.86,cata:.78,fence:.78}[k],c=>JUNK[k](c,o))},
 card=k=>shot('town-'+k,68,54,c=>stand(c,k)),
 mug=k=>shot('town-m-'+k,76,60,c=>put(c,30,55,.95,c=>mate(c,{k},{t:1}))),
 badge=k=>shot('town-b-'+k,48,40,c=>{if(k==='ant'){put(c,24,30,.5,c=>BUGS.ant(c,0,0));return}if(k==='mouse')put(c,20,35,.62,c=>drawRodent(c,'mouse',{t:0}));else if(k==='heart')heart(c,24,20,1.35);else if(k==='dot')put(c,24,52,.34,c=>catHead(c,0,-60,{}));else if(k==='cat')put(c,20,35,.62,c=>mate(c,{k:'mouse'},{t:0,hat:'cat'}));else thing(c,k,k==='scrap'?25:24,{food:36,book:39,scrap:36}[k],1.35)}),
