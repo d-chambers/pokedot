@@ -127,7 +127,7 @@ const GROOMER=[
 {k:'fe14',who:'Polkadot',s:'It’s all right, Ivy. I’ll go.',cam:[500,330,1.5],do:'why',soft:1},
 {k:'fe15',who:'Ivy',s:'Why would you do that?',cam:[450,330,1.6],do:'why',soft:1},
 {k:'fe16',who:'Polkadot',s:'Jesus said there is no greater love than to lay down your life for your friends.',cam:[510,330,1.6],do:'why',soft:1},
-{k:'fe16b',who:'Polkadot',s:'I have nine lives, Ivy. I can spare one for a bath.',cam:[510,330,1.6],do:'why',soft:1,hold:.8},
+{k:'fe16b',who:'Polkadot',s:'I have nine lives, Ivy. I can spare one life for my friends, and a bath.',cam:[510,330,1.6],do:'why',soft:1,hold:.8},
 {k:'fe17',who:'Millie',s:'Aw, Polkadot! You got in all by yourself? Let’s go. We can get a treat after. I’ll buy you a can of that cottage cheese you like.',cam:[760,310,1.3],do:'in',soft:1,hold:.7}].map(l=>({...l,at:'room'}));
 const PARTY=[
 {k:'fe18',who:'Everybody',s:'(The whole coop is dancing.)',sound:'party',d:3.6,cam:[480,270,1],do:'party',happy:1},
