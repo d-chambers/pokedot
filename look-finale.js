@@ -131,9 +131,13 @@ finQ2:['ivy','In the end, everybody is alone, little mouse.'],finA20:['playdough
 finR20:['ivy','...'],finR21:['ivy','And one of you is a raccoon.'],finR22:['ivy','A can.'],finC2:['polkadot','That was me! I’m the cat!'],
 finNo:['ivy','No! It stays shut. He goes, and I stay!'],finPull:['playdough','Everybody pull!'],finShaking:['polkadot','Stop, Playdough. Look at her. She’s shaking.'],finDont:['ivy','Please don’t.'],finFine:['ivy','...All right. Open it.']};
 const WHO={carpenter:1,royal:1,epicurus:1,luna:1,'the-mouse-chef':'chef','the-stuck-squirrel':'chestnut'};
-let line=null,later=[];
+let line=null,later=[],until=0;
+// Is somebody talking? It never counts for longer than the recording, in case a phone stops it
+const talking=()=>!!spoken&&!spoken.ended&&!spoken.paused&&(!!remark||G.t<until),lasts=k=>{until=G.t+(BOSS_SAYS[k]?.d||0)*60+90};
 // secs: how long the words stay. at = steps from now
-const speak=k=>{bossSay(k);const[who,s]=SAYS[k],d=BOSS_SAYS[k]?.d;line={who,s,at:G.t,left:Math.max(110,(d||s.length*.065)*60+45)}},soon=(k,at)=>later.push([G.t+at,k]);
+const speak=k=>{bossSay(k);lasts(k);const[who,s]=SAYS[k],d=BOSS_SAYS[k]?.d;line={who,s,at:G.t,left:Math.max(110,(d||s.length*.065)*60+45)}},soon=(k,at)=>later.push([G.t+at,k]),
+// next = after whoever is talking now. aside = only if nobody is talking
+next=k=>talking()?later.push([G.t,k]):speak(k),aside=(k,n,once)=>{if(!talking()&&(!once||every(n,once)))speak(k)};
 const perPix=()=>Math.max(18,Math.round(14.5/scale()));
 function wrap(c,s,w){const rows=[''];for(const q of s.split(' ')){const r=rows.at(-1),n=r?r+' '+q:q;if(c.measureText(n).width>w&&r)rows.push(q);else rows[rows.length-1]=n}return rows}
 // A card with words, x is its middle and y its bottom. to = where its tail points, col = its colour
@@ -178,20 +182,20 @@ function thoughts(G,b,t,add){const w=Math.min(250,L.gapOf()-10),y=FLOOR-108;for(
 const FIRST={mug:'finOops',pencil:'finOops2'},every=(n,k)=>{const d=G.told||={};if(d[k]!==undefined&&G.t-d[k]<n)return false;d[k]=G.t;return true};
 const hear={
 ouch:e=>{pop(e,'EEP!','#ff9fb8');shakeT=9;squeal()},flee:e=>{pop(e,'SHOO!','#d9e36b');beep(500,1300,.16,'triangle',.05)},
-friend:e=>{burst(e,16,'#ffe07a',{star:1});speak({carpenter:'finCarpenter',chef:'finChef',chestnut:'finChestnut',royal:'finRoyal',epicurus:'finEpicurus',luna:'finLuna'}[e.s]);[523,659,784].forEach((f,i)=>beep(f,f,.13,'square',.05,i*.09));if(e.s==='carpenter')tell(`${touchy?'Tap the megaphone':'Press L'}, and everybody charges!`,520)},
-call:e=>{pop(e,['EVERYBODY!','ALL TOGETHER!','CHARGE! PLEASE!'][e.n%3],'#ffc933',1);bossSay('finCall'+(e.n%3+1));shakeT=8;[392,523,659].forEach((f,i)=>beep(f,f*1.05,.16,'square',.06,i*.07))},
-nobody:()=>{if(every(400,'nobody'))speak('finNobody');beep(300,200,.2,'triangle',.05)},notyet:e=>{pop(e,'Catching breath...','#c4ecf2');beep(220,170,.1,'square',.03)},ready:()=>beep(880,1180,.12,'sine',.06),
+friend:e=>{burst(e,16,'#ffe07a',{star:1});next({carpenter:'finCarpenter',chef:'finChef',chestnut:'finChestnut',royal:'finRoyal',epicurus:'finEpicurus',luna:'finLuna'}[e.s]);[523,659,784].forEach((f,i)=>beep(f,f,.13,'square',.05,i*.09));if(e.s==='carpenter')tell(`${touchy?'Tap the megaphone':'Press L'}, and everybody charges!`,520)},
+call:e=>{pop(e,['EVERYBODY!','ALL TOGETHER!','CHARGE! PLEASE!'][e.n%3],'#ffc933',1);if(!talking()){const k='finCall'+(e.n%3+1);bossSay(k);lasts(k)}shakeT=8;[392,523,659].forEach((f,i)=>beep(f,f*1.05,.16,'square',.06,i*.07))},
+nobody:()=>{aside('finNobody',400,'nobody');beep(300,200,.2,'triangle',.05)},notyet:e=>{pop(e,'Catching breath...','#c4ecf2');beep(220,170,.1,'square',.03)},ready:()=>beep(880,1180,.12,'sine',.06),
 cookie:e=>{pop(e,'Cookie! +'+e.n,'#b5e0a4');beep(440,880,.25,'sine',.07)},acorn:e=>{burst(e,5,'#c98d4c');beep(700,260,.08,'square',.05)},swoop:e=>{burst(e,10,'#ecd2a4');beep(900,200,.25,'triangle',.08)},
 fluff:e=>{burst(e,18,'#b7b2c6');pop(e,'POOF!','#dcd8e8',1);hissOut(.16)},
-shove:()=>{const k=FIRST[G.falls.at(-1)?.k];if(k&&!G.boss&&!G.shoved?.[k]){(G.shoved||={})[k]=1;speak(k)}beep(700,500,.1,'sine',.05)},
+shove:()=>{const k=FIRST[G.falls.at(-1)?.k];if(k&&!G.boss&&!G.shoved?.[k]&&!talking()){(G.shoved||={})[k]=1;speak(k)}beep(700,500,.1,'sine',.05)},
 crash:e=>{shakeT=11;burst(e,12,{mug:'#7fb2e5',pencil:'#ffc933',clock:'#e0435e',pot:'#c8683f',spoon:'#dfe7ee',globe:'#6fb0d6'}[e.s]);beep(1200,300,.12,'square',.06);beep(110,40,.2,'triangle',.16)},
-eyes:()=>{if(every(1500,'under'))speak('finUnder');beep(80,110,.6,'sawtooth',.05)},reach:()=>{shakeT=6;beep(300,90,.2,'sawtooth',.07)},
-button:()=>{if(every(1e9,'button'))speak('finButton');[1200,900].forEach((f,i)=>beep(f,f,.08,'square',.05,i*.12));tell('Out of the red lane! Or jump over it.',130)},vroom:()=>{beep(90,140,1.6,'sawtooth',.06);beep(180,220,1.6,'sawtooth',.03)},
-spring:()=>beep(200,700,.2,'sawtooth',.05),pounced:e=>{shakeT=13;burst(e,14,'#d6b98a');beep(100,35,.24,'triangle',.18)},missed:e=>{if(e.near){tell('She is still in the way! Make her jump further.',200);return}if(every(700,'missed'))speak(e.got?'finBoo':'finMeant');tell('Quick! To the clips, everybody!',200)},
-pry:e=>{burst(e,2,'#ffe07a',{star:1});beep(500+Math.random()*200,300,.06,'square',.035)},nothing:e=>{pop(e,'...','#c9b594');if(every(600,'nothing'))speak('finThat');beep(260,220,.08,'square',.04)},
-clip:e=>{pop(e,'CLICK!','#b5e0a4',1);burst(e,14,'#ffe07a',{star:1});[700,1000,1400].forEach((f,i)=>beep(f,f,.09,'square',.05,i*.07));later=[];speak(['','finClip1','finClip2','finSit'][e.n]);if(e.n===3){tell('',0);soon('finStand',230)}},
+eyes:()=>{aside('finUnder',1500,'under');beep(80,110,.6,'sawtooth',.05)},reach:()=>{shakeT=6;beep(300,90,.2,'sawtooth',.07)},
+button:()=>{aside('finButton',1e9,'button');[1200,900].forEach((f,i)=>beep(f,f,.08,'square',.05,i*.12));tell('Out of the red lane! Or jump over it.',130)},vroom:()=>{beep(90,140,1.6,'sawtooth',.06);beep(180,220,1.6,'sawtooth',.03)},
+spring:()=>beep(200,700,.2,'sawtooth',.05),pounced:e=>{shakeT=13;burst(e,14,'#d6b98a');beep(100,35,.24,'triangle',.18)},missed:e=>{if(e.near){tell('She is still in the way! Make her jump further.',200);return}aside(e.got?'finBoo':'finMeant',700,'missed');tell('Quick! To the clips, everybody!',200)},
+pry:e=>{burst(e,2,'#ffe07a',{star:1});beep(500+Math.random()*200,300,.06,'square',.035)},nothing:e=>{pop(e,'...','#c9b594');aside('finThat',600,'nothing');beep(260,220,.08,'square',.04)},
+clip:e=>{pop(e,'CLICK!','#b5e0a4',1);burst(e,14,'#ffe07a',{star:1});[700,1000,1400].forEach((f,i)=>beep(f,f,.09,'square',.05,i*.07));later=[];next(['','finClip1','finClip2','finSit'][e.n]);if(e.n===3){tell('',0);soon('finStand',230)}},
 ask:e=>{later=[];tell('',0);speak('finQ'+e.q);line.left=1e9},answer:e=>{speak(`finA${e.q}${e.i}`);beep(500,760,.12,'triangle',.07)},reply:e=>{speak(`finR${e.q}${e.i}`);if(!e.i){[523,659,784].forEach((f,i)=>beep(f,f,.18,'sine',.06,i*.1))}else beep(260,190,.25,'triangle',.06)},cheer:e=>speak('finC'+e.q),
-pull:()=>{speak('finNo');soon('finPull',250);later.push([G.t+250,()=>tell(`Pull! Swipe, or ${touchy?'tap the megaphone':'press L'}.`,420)])},shaky:()=>{speak('finShaking');later=[[G.t+230,()=>tell('Go and stand beside her. No swiping.',1e9)]];tell('',0);beep(400,200,.5,'sine',.05)},dont:e=>{speak('finDont');beep(300,200,.3,'sine',.06)},
+pull:()=>{speak('finNo');soon('finPull',250);later.push([G.t+250,()=>tell(`Pull! Swipe, or ${touchy?'tap the megaphone':'press L'}.`,420)])},shaky:()=>{speak('finShaking');later=[[G.t+230,()=>tell('Go and stand beside her. No swiping.',1e9)]];tell('',0);beep(400,200,.5,'sine',.05)},dont:e=>{aside('finDont');beep(300,200,.3,'sine',.06)},
 opens:()=>{tell('',0);speak('finFine');[392,494,587,784].forEach((f,i)=>beep(f,f,.3,'sine',.06,.6+i*.16))}};
 
 SCENES.finale={after:'ending',n:'The last battle',blurb:'Dot is shut in the cat carrier. This time you are Playdough, and somebody has to get him out.',alt:'Playdough, a tiny mouse, in a huge apartment at night',wall,crate:'#d9a874',
@@ -216,9 +220,11 @@ items(G,t,add){G.pals.forEach((p,i)=>{const q=palLook(G,p,i,t),[x,y]=at(p.x,p.z,
   const v=G.vac;if(!['dock','off','warn'].includes(v.st)&&(v.st!=='friend'||G.pals.some(p=>p.k==='epicurus')))add(v.z-.2,()=>{const[x,y]=at(v.x,v.z);shadow(v.x,v.z,74);cx.save();cx.translate(x,y);cx.scale((v.st==='friend'?.8:1.05)*(v.dir||1),v.st==='friend'?.8:1.05);vacuum(cx,t,v.st);cx.restore()});
   if(G.boss)bossItems(G,t,add)},
 over(c,G,t){const k=G.cat,[x,y]=at(k.x,k.z,k.y),s=G.boss?.18:.3+sofaAt(G.cam)*.28,g=c.createRadialGradient(x,y-50,210,x,y-50,VIEW*.72);g.addColorStop(0,'#10133a00');g.addColorStop(1,`rgba(16,19,58,${s})`);c.fillStyle=g;c.fillRect(-20,TOP-20,VIEW+40,EDGE-TOP+40);
-  if(later.length&&later[0][0]<=G.t){const next=later.shift()[1];typeof next==='string'?speak(next):next()}if(!line||G.think||G.over)return;const old=G.t-line.at;if(old>line.left||old<0){line=null;return}
+  // Dot calls out of the carrier when the fight with Ivy starts
+  if(G.boss&&!G.love&&!G.think&&!G.hallo){G.hallo=1;later=[[G.t+20,'finRoomy'],[G.t+190,'finLure']]}
+  if(mode==='play'&&later.length&&later[0][0]<=G.t&&!(typeof later[0][1]==='string'&&talking())){const q=later.shift()[1];typeof q==='string'?speak(q):q()}if(!line||G.think||G.over)return;const old=G.t-line.at;if(old>line.left||old<0){line=null;return}
   const m=mouthOf(G,line.who),ask=G.boss?.st==='ask',a=mid(Math.min(old/6,(line.left-old)/12),0,1);card(c,line.s,ask?m[0]+200:m[0],m[1]-(ask?20:0),Math.max(230,(ask?270:250)/scale()),{fit:1,to:m,alpha:a})},
-shouts:SAYS,hear,barkWho:'playdough',
+talking:()=>talking()||later.some(q=>typeof q[1]==='string'),shouts:SAYS,hear,barkWho:'playdough',
 barks:['Everything is so big.','Be brave. Be brave. Be brave.'],
 // Playdough's own small remarks. In this level they are used in place of Dot's, see dress()
 foeBarks:{pagain:['All right. Once more.'],plow:['I’m running out of brave.'],pidle:['Dot would say he’s thinking.','What would Dot do? Nap. No.'],pouch:['Ow! My good ear!','I’m small, not invisible!'],pgo:['That worked? That worked!','This way, everybody!'],pmilk:['Milk! It’s a whole pond.'],prush:['More of them?'],pspider:['Eight legs, and I came up to its knee.'],psnake:['Please be a shoelace. Please be a shoelace.'],pbig:['That is a very big spider.'],pfluff:['A bunny! No. Dust.']},

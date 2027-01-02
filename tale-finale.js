@@ -63,7 +63,7 @@ function mural(c,t){// A sky, hills, a cheese moon, vegetables and little paw pr
   for(const[x,y,q]of[[224,120,'#ff9fb8'],[790,140,'#ffc933'],[856,196,'#ff9fb8'],[40,220,'#ffc933'],[-50,130,'#ff9fb8'],[1010,150,'#ffc933']]){for(let n=0;n<5;n++)el(c,x+Math.cos(n*1.257)*13,y+Math.sin(n*1.257)*13,9,9,q,INK,3);el(c,x,y,7,7,'#fff8ea',INK,3)}
   for(let n=0;n<26;n++){const x=-FAR+n*63,y=334+n%3*8;for(const[a,b]of[[0,0],[-6,-7],[0,-10],[6,-7]])el(c,x+a,y+b,a||b?2.4:4,a||b?2.4:3.4,['#e0435e','#4b86b4','#7d55c7'][n%3],null)}}
 const TALL=462;
-// do: party, honk, ask, crooked, soup, and then freeze (Millie looks in), scream, look and end
+// do: party, honk, ask, crooked, soup, and then freeze (Millie looks in), scream, look, glad (she likes her portrait) and end
 function coop(c,b,i,k,t,talk){const L=STORY.ending.lines,was=L[Math.max(0,i-1)],says=n=>b.who===n?talk:0,late=b.at==='door',din=b.do==='honk'&&k<b.d*.8&&!still.matches,still2=late&&b.do!=='end',T0=still2?2.2:t;
   coopRoom(c);mural(c,t);c.save();c.translate(din?wave(t,47,2.4):0,-UP+(din?wave(t,39,2):0));
   // The portrait has a cloth over it during the party, because it isn't dry
@@ -93,8 +93,8 @@ function coop(c,b,i,k,t,talk){const L=STORY.ending.lines,was=L[Math.max(0,i-1)],
 // Millie stands in the doorway, in front of everything
 function lookIn(c,b,k,t,talk){const s=b.do==='scream'&&k<b.d*.85&&!still.matches,x=890+(s?wave(t,60,3):0);put(c,x,488,1.42,70,c=>{c.translate(0,s?-Math.abs(wave(t,20,7)):0);CAST.millie.draw(c,t,{talk:b.do==='scream'?(k<b.d*.85?1:.35):b.do==='freeze'?.3:b.who==='Millie'?talk:0,arms:b.do==='look'?'point':b.do==='scream'?'up':'hips'});
   // She frowns by nature, so a smile has to be painted over it
-  if(b.do==='end'){const y=-125+wave(t,2.2,1.2);el(c,1,y-1,14,7,'#ffd9bd',null);curve(c,`M-14 ${y-4}Q1 ${y+15} 16 ${y-4}Z`,'#7a2b3c',INK,2.8)}},-1);
-  if(b.do==='end')heart(c,x-92,250+wave(t,2.4,5),1.3);
+  const glad=b.do==='end'?1:b.do==='glad'?smooth(part(k,.15,.7)):0;if(glad){const y=-125+wave(t,2.2,1.2);el(c,1,y-1,14,7,'#ffd9bd',null);curve(c,`M-14 ${y-4}Q1 ${y-4+19*glad+(b.who==='Millie'?talk*7:0)} 16 ${y-4}Z`,'#7a2b3c',INK,2.8)}},-1);
+  if(b.do==='end'||b.do==='glad'&&k>b.d*.7)heart(c,x-92,250+wave(t,2.4,5),1.3);
   if(b.do==='scream')for(let n=0;n<9;n++){const a=n/9*TAU,q=132+(s?wave(t+n,30,8):0);curve(c,`M${x+Math.cos(a)*q} ${262+Math.sin(a)*q*.86}l${Math.cos(a)*30} ${Math.sin(a)*26}`,null,'#fff8ea',8)}}
 // The morning after, from the outside
 function outside(c,b,k,t,talk){const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,'#9fd6ee');g.addColorStop(1,'#fff0c4');c.fillStyle=g;flood(c);el(c,170,120,44,44,'#fff3c4',null);drawYard(c);c.save();c.translate(0,-UP);el(c,600,480,250,22,'#2b1d3344',null);drawCoop2(c,t);
@@ -152,6 +152,7 @@ const DOOR=[
 {k:'fe34',who:'Millie',s:'AAAAAAAAAAAAAH!',sound:'scream',d:2.3,cam:[640,280,1.2],do:'scream',buck:1},
 {k:'fe39',who:'Millie',s:'There’s mice everywhere! And rabbits, and squirrels, and... and... geese?!',cam:[600,290,1.05],do:'look',buck:1,hold:.7},
 {k:'fe36',who:'Millie',s:'...Wait. Is that me?',cam:[660,240,1.15],do:'look',buck:1,hold:.8},
+{k:'fe41',who:'Millie',s:'I guess it’s kind of good.',cam:[740,262,1.3],do:'glad',buck:1,hold:1.3},
 {k:'fe37',who:'Polkadot',s:'Mrow.',sound:'mrow',d:1,cam:[480,270,1],do:'end',buck:1,happy:1,hold:6.5}].map(l=>({...l,at:'door'}));
 
 STORY.ending={n:'The end',next:'index.html?home',pic:'ivy',noises,lines:[...DAWN,...(GROOMED?GROOMER:[]),...PARTY.filter(l=>GROOMED||l.do!=='sniff'),...DOOR],

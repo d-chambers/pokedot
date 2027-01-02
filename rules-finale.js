@@ -77,6 +77,8 @@ const away=b=>['rest','back','leap'].includes(b.st)&&Math.abs(b.x-latchOf(b).x)>
 const atLatch=(G,b,r=70)=>{const l=latchOf(b),c=G.cat;return near(c,l.x,l.z,r,30*deep())&&c.y<30};
 // Where the thoughts hang, from left to right. The answer that hangs there is order[i], and answer 0 is the right one
 const gapOf=()=>Math.min(256,(VIEW/2+68)/3),thoughtX=(b,i)=>b.X+66-gapOf()*(2.5-i);
+// G.talking = somebody is still saying something (arena.js). The battle of wits waits for it, so nobody is cut off. A question that is asked again can be answered at once
+const heard=(G,b)=>b.f>70&&(!G.talking||b.out.length>0);
 const atThought=(G,b)=>{const c=G.cat;for(let i=0;i<3;i++)if(!b.out.includes(b.order[i])&&Math.abs(c.x-thoughtX(b,i))<gapOf()*.38)return i;return-1};
 const beside=(G,b)=>near(G.cat,b.X+44,DEPTH*.34,86,DEPTH*.4);
 const shuffled=G=>{const a=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(G.rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -86,7 +88,7 @@ const IVY={
 make:G=>{const X=G.L.waves[G.wave].x;return{k:'ivy',X,x:X+GUARD,z:DEPTH*.2,y:0,face:-1,st:'guard',f:0,wait:110,work:0,tx:X,tz:DEPTH/2,more:0,q:0,order:shuffled(G),out:[],on:-1,hold:0,at:0,spot:0,open:0,calm:0,ear:0}},
 strike(G,c,m){const b=G.boss;if(c.hit.includes('boss')||['open','end'].includes(b.st))return;
   if(!G.love&&atLatch(G,b,92)){c.hit.push('boss');if(away(b)){work(G,b,7);say(G,'pry',{x:latchOf(b).x,z:latchOf(b).z,y:90})}return}
-  if(b.st==='ask'&&b.f>70){const i=atThought(G,b);if(i>=0){c.hit.push('boss');pick(G,b,i)}return}
+  if(b.st==='ask'&&heard(G,b)){const i=atThought(G,b);if(i>=0){c.hit.push('boss');pick(G,b,i)}return}
   if(b.st==='pull'&&c.x>b.X-300){c.hit.push('boss');b.open+=2.6;say(G,'pry',{x:c.x,z:c.z,y:110});return}
   // Hitting her does nothing at all, and when she is scared it is the wrong thing to do
   const dx=(b.x-c.x)*c.face;if(dx<-60||dx>m.reach+70||Math.abs(b.z-c.z)>m.z+16||b.y>20)return;c.hit.push('boss');b.ear=20;if(b.st==='shaky')b.calm=0;say(G,b.st==='shaky'?'dont':'nothing',{x:b.x,z:b.z,y:210})},
@@ -101,15 +103,16 @@ step(G){if(G.over)return;const b=G.boss,c=G.cat,set=st=>{b.st=st;b.f=0},friends=
   else if(b.st==='rest'){if(b.f>(b.got?80:125))set('back')}
   else if(b.st==='back'){if(home()){b.wait=44;set('guard')}}
   // The battle of wits
-  else if(b.st==='stroll'){b.y=0;if(home()&&b.f>400){set('ask');b.face=-1;say(G,'ask',{q:b.q})}}
-  else if(b.st==='ask'){b.on=b.f>70&&c.y<=0?atThought(G,b):-1;/* After a right answer he may still stand there, so that spot has to wait until he moves (or swipes) */if(b.stay>=0){if(b.on===b.stay)b.on=-1;else if(b.f>70)b.stay=-1}b.hold=b.on>=0&&Math.abs(c.vx)<.5&&!MOVES[c.st]?b.hold+1:Math.max(0,b.hold-3);if(b.hold>=HOLD)pick(G,b,b.on)}
+  else if(b.st==='stroll'){b.y=0;if(home()&&b.f>400&&!G.talking){set('ask');b.face=-1;say(G,'ask',{q:b.q})}}
+  else if(b.st==='ask'){b.on=heard(G,b)&&c.y<=0?atThought(G,b):-1;/* After a right answer he may still stand there, so that spot has to wait until he moves (or swipes) */if(b.stay>=0){if(b.on===b.stay)b.on=-1;else if(heard(G,b))b.stay=-1}b.hold=b.on>=0&&Math.abs(c.vx)<.5&&!MOVES[c.st]?b.hold+1:Math.max(0,b.hold-3);if(b.hold>=HOLD)pick(G,b,b.on)}
+  else if(b.st==='told'&&G.talking&&(b.f===130||b.f===250||b.f===370))b.f--;
   else if(b.st==='told'){if(b.f===130)say(G,'reply',{q:b.q,i:b.at});
     if(b.at){if(b.f===150||b.f===174||b.f===198)drop(G);if(b.f>=250){b.out.push(b.at);set('ask');b.f=60;say(G,'ask',{q:b.q})}}
     else{if(b.f===250)say(G,'cheer',{q:b.q});if(b.f>=370){b.out=[];b.order=shuffled(G);b.stay=b.spot;if(++b.q<3){set('ask');say(G,'ask',{q:b.q})}else{G.love=2;b.wait=60;set('pull');say(G,'pull')}}}}
   // The door. Everybody pulls, and she holds it shut with one paw
-  else if(b.st==='pull'){b.x+=(b.X+118-b.x)*.1;b.face=1;if(c.x>b.X-320&&c.x<b.X+190)b.open+=.1+friends*.012;if(G.call?.f===20)b.open+=13;b.open=Math.max(0,b.open-.05);if(b.f%110===90)drop(G);if(b.open>=70){b.open=70;G.falls=[];set('shaky');say(G,'shaky')}}
-  else if(b.st==='shaky'){if(b.f>90&&beside(G,b)&&!MOVES[c.st])b.calm++;else b.calm=Math.max(0,b.calm-.5);if(b.calm>=CALM){set('open');say(G,'opens')}}
-  else if(b.st==='open'&&b.f>110){G.love=LOVE;set('end');giveUp(G)}
+  else if(b.st==='pull'){b.x+=(b.X+118-b.x)*.1;b.face=1;if(c.x>b.X-320&&c.x<b.X+190)b.open+=.1+friends*.012;if(G.call?.f===20)b.open+=13;b.open=Math.max(0,b.open-.05);if(b.f%110===90)drop(G);if(b.open>=70){b.open=70;if(!G.talking){G.falls=[];set('shaky');say(G,'shaky')}}}
+  else if(b.st==='shaky'){if(b.f>90&&beside(G,b)&&!MOVES[c.st])b.calm++;else b.calm=Math.max(0,b.calm-.5);if(b.calm>=CALM&&!G.talking){set('open');say(G,'opens')}}
+  else if(b.st==='open'&&b.f>110&&!G.talking){G.love=LOVE;set('end');giveUp(G)}
   b.z=mid(b.z,2,DEPTH-8)}};
 
 STAGES.finale={giant:1,bold:2,length:6600,rushes:[[],[]],pages:[3,4,4],outro:2,boss:IVY,friends:FRIENDS,FALL,PAW_IN,VAC_WARN,CALL,CALL_WAIT,CLIP,HOLD,CALM,FLEW,pawOut,pawReach,latchOf,ropeZ,gapOf,thoughtX,power,named,away,beside,
