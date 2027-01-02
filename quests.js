@@ -17,7 +17,7 @@ const QUEST_GIVERS=[
 {who:'grandma',hello:'Dot! Look at you, skin and bones. Eat something. Then I have three little jobs.',half:'Back already? Sit down, eat up, and then off you go again.',next:'All done! You’ve earned a second dinner. Oh, and there’s an owl with your mail.',
  missions:[{id:'sheshed',n:'The She Shed',d:'Somebody in there keeps asking who',page:lv('sheshed'),say:'Something in my She Shed keeps asking “who?” It’s MY shed. That’s who!'},
  {id:'pantry',n:'Grandma’s pantry',d:'The cookies do not add up',page:lv('pantry'),say:'Somebody is eating my cookies. And this time it isn’t Grandpa. I checked his pockets.'},
- {id:'basement',n:'The basement',d:'Nothing is down there, and it ate the lettuce',page:lv('basement'),say:'Grandpa says there’s nothing in the basement. Well, nothing just ate all my lettuce.'}]},
+ {id:'basement',n:'The basement',d:'Nothing is down there, and it ate the lettuce',page:lv('basement'),say:'Grandpa says there’s nothing in the basement. Well, nothing just ate all my lettuce and tomatoes.'}]},
 // Prince writes these, and nobody says so. They get a little more pleased with themselves each time
 {who:'luna',letter:'Most noble Polkadot! Word of your whiskers has crossed the street. Scoundrels have seized the park, and only YOU can save it. Please, take your time.',hello:'Mail for Dot! There’s no name on it. Now, whoooo could it be from?',
  missions:[{id:'park',n:'The park',d:'Scoundrels, says the letter',page:lv('park')}]},
@@ -29,7 +29,7 @@ const QUEST_GIVERS=[
 {alone:true,hello:'(The carrier is open, and somebody left a trail of snacks. How thoughtful.)',half:'(Ah.)',
  missions:[{id:'finale',n:'The cat carrier',d:'Why is the cat carrier open?',page:lv('finale')}]}
 ];
-for(const g of QUEST_GIVERS)if(g.next!==undefined)g.done=g.next||'That’s everything I’ve got, Dot. Somebody else is sure to need you soon.';
+for(const g of QUEST_GIVERS)if(g.next!==undefined)g.done=g.next||'That’s everything I’ve got, Dot. Somebody else is sure to need you soon. Go check with Ellie and Ada, but don’t let them put you up to mischief!';
 // Every mission, in story order, and how many of them are finished
 const STORY_ORDER=QUEST_GIVERS.flatMap(g=>g.missions),stageOf=done=>STORY_ORDER.filter(m=>done.includes(m.id)).length;
 // The first person with something left to do. If nobody has, the last one, with nothing left

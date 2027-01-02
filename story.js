@@ -58,7 +58,7 @@ royal:{n:'Nobody skips leg day',next:'index.html?home',where:'gym',lines:[
 {k:'g3',who:'Polkadot',s:'I nap.',cam:[340,305,1.85],roy:{st:'ask'},dot:{happy:1}},
 {k:'r4',who:'Royal',s:'Rest day. EVERY day. Bro, that’s genius!',cam:[630,280,1.22],roy:{st:'wow'}},
 {k:'g4',who:'Polkadot',s:'They say Plato was a wrestler, you know.',cam:[450,310,1.2],roy:{},dot:{aF:[-1.1,38]}},
-{k:'r5',who:'Royal',s:'Plato LIFTS?',cam:[665,280,1.45],roy:{st:'ask'}},
+{k:'r5',who:'Royal',s:'Plato was a beef-cake?',cam:[665,280,1.45],roy:{st:'ask'}},
 {k:'g5',who:'Polkadot',s:'I’m building a city for rodents. They could use somebody to train them.',cam:[520,280,1],roy:{dir:1},dot:{aF:[-.2,44]}},
 {k:'r7',who:'Royal',s:'A city for rodents? Well, I guess I’ve always been a bit of a gym rat.',cam:[630,282,1.25],roy:{st:'ask'}},
 {k:'r6',who:'Royal',s:'I’m in, bro. But nobody skips leg day.',cam:[600,280,1.2],roy:{st:'flex'},hold:2.2}]},

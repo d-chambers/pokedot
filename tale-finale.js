@@ -119,14 +119,14 @@ const DAWN=[
 {k:'fe6',who:'Playdough',s:'It was beautiful. But you say that cats have nine lives because they live more. And they live more because they have nine lives. Isn’t that just going in a circle?',cam:[240,250,2],do:'read'},
 {k:'fe7',who:'Ivy',s:'Hmmm... Perhaps.',cam:[550,316,1.9],do:'read',soft:1,hold:.7},
 {k:'fe8',who:'Playdough',s:'It also says that if you look into a dark hole, it looks back.',cam:[250,250,1.8],do:'read',soft:1},
-{k:'fe9',who:'Playdough',s:'I lived in one. It was only me... and a few spiders.',cam:[250,250,2.1],do:'read',soft:1,hold:1.2}].map(l=>({...l,at:'room'}));
+{k:'fe9',who:'Playdough',s:'I lived in one. And nothing looked at me... except a few spiders.',cam:[250,250,2.1],do:'read',soft:1,hold:1.2}].map(l=>({...l,at:'room'}));
 // Dot goes to the groomer by himself. To leave this out, make GROOMED false: then the lines, the bow and the smell are all gone
 const GROOMER=[
 {k:'fe13',who:'Millie',s:'Kitties! Time for the groomer. But the coupon is only good for one of you.',cam:[700,300,1.2],do:'coupon',soft:1},
 {k:'fe14',who:'Polkadot',s:'It’s all right, Ivy. I’ll go.',cam:[500,330,1.5],do:'why',soft:1},
 {k:'fe15',who:'Ivy',s:'Why would you do that?',cam:[450,330,1.6],do:'why',soft:1},
 {k:'fe16',who:'Polkadot',s:'Jesus said there is no greater love than to lay down your life for your friends. I have nine lives, Ivy. I can spare one for a bath.',cam:[510,330,1.6],do:'why',soft:1,hold:.8},
-{k:'fe17',who:'Millie',s:'Aw, Polkadot! You got in all by yourself? Let’s go. We can get a treat after. I will buy you a can of that cottage cheese you like.',cam:[760,310,1.3],do:'in',soft:1,hold:.7}].map(l=>({...l,at:'room'}));
+{k:'fe17',who:'Millie',s:'Aw, Polkadot! You got in all by yourself? Let’s go. We can get a treat after. I’ll buy you a can of that cottage cheese you like.',cam:[760,310,1.3],do:'in',soft:1,hold:.7}].map(l=>({...l,at:'room'}));
 const PARTY=[
 {k:'fe18',who:'Everybody',s:'(The whole coop is dancing.)',sound:'party',d:3.6,cam:[480,270,1],do:'party',happy:1},
 {k:'fe21',who:'The mouse chef',s:'Eat, eat! Nobody goes home hungry!',cam:[460,300,1.6]},
@@ -134,7 +134,7 @@ const PARTY=[
 {k:'fe20',who:'Polkadot',s:'I know. We will not discuss the bow.',cam:[320,320,1.7],do:'sniff'},
 {k:'fe22',who:'Cousin Buck',s:'Howdy, cousin! Is this here the party?',cam:[800,300,1.3],do:'buck',buck:1},
 {k:'fe23',who:'Polkadot',s:'Buck! You left your trailer! We are glad you came.',cam:[330,310,1.5],buck:1,happy:1},
-{k:'fe24',who:'Cousin Buck',s:'Well, shoot. Them possums got bored of my hose practice, but I knows yous guys appreciate beauty.',cam:[830,310,1.6],buck:1,do:'horn',hold:.7},
+{k:'fe24',who:'Cousin Buck',s:'Well, shoot... The possums got bored of my hose practice, but I knows yous guys appreciate beauty.',cam:[830,310,1.6],buck:1,do:'horn',hold:.7},
 {k:'fe25',who:'Cousin Buck',s:'HOOOOOOOONK!',sound:'hose',d:2.6,cam:[640,290,1.1],buck:1,do:'honk'},
 {k:'fe26',who:'Ivy',s:'So this is your utopia. It’s nice, but the sign is crooked.',cam:[700,262,1.17],buck:1},
 {k:'fe27',who:'Carpenter',s:'Thanks! I made it myself.',cam:[640,340,1.7],buck:1},
@@ -148,7 +148,7 @@ const DOOR=[
 {k:'fe32',who:'Millie',s:'What a beautiful morning! Today I finally get to see the art studio Dot has been working on.',cam:[480,290,1.1],out:1},
 {k:'fe33',who:'Millie',s:'...',sound:'creak',d:1.8,cam:[540,280,1.05],do:'freeze',buck:1},
 {k:'fe34',who:'Millie',s:'AAAAAAAAAAAAAH!',sound:'scream',d:2.3,cam:[640,280,1.2],do:'scream',buck:1},
-{k:'fe39',who:'Millie',s:'There’s mice everywhere! And rabbits, and squirrels, and gerbils, and... geese?!',cam:[600,290,1.05],do:'look',buck:1,hold:.7},
+{k:'fe39',who:'Millie',s:'There’s mice everywhere! And rabbits, and squirrels, and... and... geese?!',cam:[600,290,1.05],do:'look',buck:1,hold:.7},
 {k:'fe36',who:'Millie',s:'...Wait. Is that me?',cam:[660,240,1.15],do:'look',buck:1,hold:.8},
 {k:'fe37',who:'Polkadot',s:'Mrow.',sound:'mrow',d:1,cam:[480,270,1],do:'end',buck:1,happy:1,hold:6.5}].map(l=>({...l,at:'door'}));
 
