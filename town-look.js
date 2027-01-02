@@ -5,6 +5,15 @@ const LOOK=(()=>{
 const T=TOWN.T,{L,D}=TOWN,put=(c,x,y,s,f,dir=1)=>{c.save();c.translate(x,y);c.scale(s*dir,s);f(c);c.restore()},glide=k=>k*k*(3-2*k),part=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
 function txt(c,s,x,y,size=16,col=INK,halo,al='center'){c.font=`800 ${size}px Grandstander,Figtree,sans-serif`;c.textAlign=al;c.textBaseline='middle';if(halo){c.strokeStyle=halo;c.lineWidth=size*.28;c.lineJoin='round';c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)}
 const shadow=(c,x,y,r)=>el(c,x,y,r,r*.28,'#2b1d3338',null);
+// ---------- Moving pictures ----------
+// Drawing a rodent line by line takes a phone a while, and there are dozens of them. So every pose is only drawn once, and then stamped, as often as it is needed.
+// key: what it is. P: after how many seconds it starts again, and n: how many pictures that is. box: left, top, width and height around its feet. Only on the big canvas, and in the size it has there
+let reels={},reelSize=0;const DPR=c=>{const m=c.getTransform();return Math.hypot(m.a,m.b)},onStage=c=>c.canvas.id==='stage',sheet=(s,[x,y,w,h])=>{const v=document.createElement('canvas');v.width=Math.ceil(w*s);v.height=Math.ceil(h*s);const g=v.getContext('2d');g.setTransform(s,0,0,s,-x*s,-y*s);return[v,g]};
+function film(c,key,P,n,box,t,f,lit){if(!onStage(c)){f(c,t);return}const s=Math.max(.25,Math.ceil(DPR(c)*5)/5),i=still.matches?0:Math.floor((t%P+P)%P/P*n)%n,id=`${key}|${s}|${still.matches?'still':i}`;let v=reels[id];if(!v){const[q,g]=sheet(s,box);reelSize+=q.width*q.height*4;// Never more than 64 MB of them
+    if(reelSize>64e6){reels={};reelSize=q.width*q.height*4}f(g,i/n*P);v=reels[id]=q}
+  c.drawImage(v,box[0],box[1],v.width/s,v.height/s);if(lit){c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=lit;c.drawImage(v,box[0],box[1],v.width/s,v.height/s);c.restore()}}
+// Somebody who is only here once: drawn again twelve times a second, not sixty
+const lives={};function live(c,key,box,t,f){if(!onStage(c)){f(c);return}const s=Math.ceil(DPR(c)*5)/5,now=Math.floor(t*12+key.length*.37);let q=lives[key];if(!q||q.s!==s){const[v,g]=sheet(s,box);q=lives[key]={v,g,s}}if(q.at!==now){q.at=now;q.g.clearRect(...box);q.g.save();f(q.g);q.g.restore()}c.drawImage(q.v,box[0],box[1],q.v.width/s,q.v.height/s)}
 // ---------- Hats: a nightcap, and cat ears for whoever works a slingshot ----------
 HATS.night=c=>{curve(c,'M-14 3C-13-13 4-24 17-15C21-12 26-5 28 4C21 0 18-4 13-3Q14 0 14 4Z','#7fa7d8');for(const[a,b,x,y]of[[-6,-11,-3,3],[4,-16,6,2]])curve(c,`M${a} ${b}L${x} ${y}`,null,'#fff8ea',3);curve(c,'M-15 4Q0-2 15 4',null,INK,8);curve(c,'M-15 4Q0-2 15 4',null,'#fff8ea',4);el(c,28,6,4.4,4.4,'#fff8ea',INK,2.2)};
 HATS.cat=c=>{curve(c,'M-15 4C-13-9 13-9 15 4',null,INK,7);curve(c,'M-15 4C-13-9 13-9 15 4',null,'#3a3145',3.4);for(const k of[-1,1]){poly(c,[[k*4,-4],[k*13,-23],[k*17,0]],'#3a3145',INK,2.8);poly(c,[[k*8,-5],[k*12.5,-16],[k*14.5,-3]],'#8a7390',null)}};
@@ -37,10 +46,10 @@ const garden=(c,t=0)=>{rr(c,-36,-22,72,36,7,'#8a5b3a',INK,3.2);for(let r=0;r<3;r
 // ---------- Where the floor lies. All in real screen pixels ----------
 const V={w:0,h:0,dpr:1,tall:false,z:1,kx:1,ky:1,ox:0,oy:0,band:0,night:0};
 let old={};const keepPics={};
-function fit(w,h,dpr,safe={l:0,r:0,b:0,t:0}){const tall=h>w*1.05;Object.assign(V,{w,h,dpr,tall,safe});
+function fit(w,h,dpr,safe={l:0,r:0,b:0,t:0}){const tall=h>w*1.05,same=V.w===w&&V.h===h;Object.assign(V,{w,h,dpr,tall,safe});
   if(tall){V.band=Math.max(104,Math.min(170,h*.15))+safe.t;V.side=10;V.grass=Math.max(92,h*.12)+safe.b;V.kx=(h-V.band-V.grass-18)/L;V.ky=(w-V.side*2)/D;V.ox=V.side;V.oy=V.band+18}
   else{V.band=Math.max(64,Math.min(150,h*.2));V.side=Math.max(24,safe.l+16);V.grass=Math.max(58,w*.066)+safe.r;V.kx=(w-V.side-V.grass)/L;V.ky=(h-V.band-16-safe.b)/D;V.ox=V.side;V.oy=V.band+8}
-  V.z=Math.min(V.kx*(tall?1.2:1.04),V.ky*(tall?1:1.02))*(Math.min(w,h)<480?1.06:1);for(const k in keepPics)delete keepPics[k];old={}}
+  V.z=Math.min(V.kx*(tall?1.2:1.04),V.ky*(tall?1:1.02))*(Math.min(w,h)<480?1.06:1);for(const k in keepPics)delete keepPics[k];for(const k in lives)delete lives[k];reels={};reelSize=0;if(!same)old={}}
 const at=(x,y)=>V.tall?[V.ox+y*V.ky,V.oy+x*V.kx]:[V.ox+x*V.kx,V.oy+y*V.ky],from=(X,Y)=>V.tall?[(Y-V.oy)/V.kx,(X-V.ox)/V.ky]:[(X-V.ox)/V.kx,(Y-V.oy)/V.ky];
 // How far a distance on the floor reaches on the screen, sideways and up
 const span=r=>V.tall?[r*V.ky,r*V.kx]:[r*V.kx,r*V.ky];
@@ -114,11 +123,11 @@ const zzz=(c,x,y,t,z)=>{for(let i=0;i<3;i++){const k=still.matches?.3+i*.2:(t*.3
 function building(c,S,b,x,y,t,o){const z=V.z,night=o.dark,broke=b.hp<=0;if(T[b.k].wall){const n=5,w=T.caps.wall-10,tough=Math.max(T[b.k].hp,night>.5?TOWN.full(S,b):0),post=b.k==='fence'?stick:cap;for(let i=0;i<n;i++){const q=(i/(n-1)*2-1)*w*V.ky,[u,v]=V.tall?[x+q,y]:[x,y+q],k=Math.ceil(b.hp/tough*n-.001);if(i<n-1&&k>i+1)curve(c,V.tall?`M${u} ${v-12*z}h${w*2*V.ky/(n-1)}`:`M${u} ${v-12*z}v${w*2*V.ky/(n-1)}`,null,INK,(b.k==='fence'?8:4.6)*z);if(b.k==='fence'&&i<n-1&&k>i+1)curve(c,V.tall?`M${u} ${v-12*z}h${w*2*V.ky/(n-1)}`:`M${u} ${v-12*z}v${w*2*V.ky/(n-1)}`,null,'#dba866',3.6*z);const bong=b.bong>0?wave(t,40,.18)*b.bong:0;if(k>i)put(c,u,v,z,c=>{c.scale(1+bong,1-bong);if(b.k==='fence'&&!V.tall){c.translate((i-2)*5,0);c.scale(1,.62)}post(c,0,3,i)});else if(b.k==='fence'){curve(c,`M${u-8*z} ${v}l${15*z}${i%2?'-4':' 3'}`,null,INK,9*z);curve(c,`M${u-8*z} ${v}l${15*z}${i%2?'-4':' 3'}`,null,'#c98d4c',4.4*z)}else el(c,u,v,11*z,4*z,'#8a8f98',INK,2)}return}
   if(!T[b.k].flat&&b.k!=='hen')el(c,x,y+4*z,T[b.k].r*1.16*z,T[b.k].r*.54*z,'#2b1d3322',null);
   const pop=b.pop>0?1+Math.sin(b.pop*9)*b.pop*.16:1;c.save();c.translate(x,y);c.scale(pop,2-pop);c.translate(-x,-y);if(broke)c.globalAlpha=.55;
-  const sc=(s,f,dx=0,dy=0,dir=1)=>put(c,x+dx*z,y+dy*z,s*z,f,dir),who=(f,s,dx,dy,dir=1)=>{shadow(c,x+dx*z,y+dy*z,70*s*z);sc(s,c=>f(c,'idle',t),dx,dy,dir)},
+  const sc=(s,f,dx=0,dy=0,dir=1)=>put(c,x+dx*z,y+dy*z,s*z,f,dir),BOX=[-190,-330,380,360],who=(f,s,dx,dy,dir=1)=>{shadow(c,x+dx*z,y+dy*z,70*s*z);sc(s,c=>live(c,'who'+b.k+b.id,BOX,t,c=>f(c,'idle',t)),dx,dy,dir)},
     // Whoever has nothing to do at night goes inside
     sleeper=(f,s,dx,dy,dir,u,v)=>{if(night<.5)who(f,s,dx,dy,dir);else zzz(c,x+u*z,y+v*z,t+b.id,z)};
   if(b.k==='house'){glow(c,x,y,92*z,night);for(let f=b.floors||0;f>0;f--)put(c,x,y-(f*30-4)*z,(.78-f*.1)*z,c=>loft(c,night>.4));bart(c,'burrow',.72,x,y+8*z);if(night>.4){el(c,x+13*z,y-9*z,8*z,9*z,'#ffe79a',INK,2*z);curve(c,`M${x+13*z} ${y-17*z}v16`,null,INK,1.6*z);if(!broke&&TOWN.living(S,b).some(p=>p.st==='stand'&&!p.duty))zzz(c,x+26*z,y-40*z,t+b.id*.5,z)}}
-  else if(b.k==='garden')sc(1,c=>garden(c,t));
+  else if(b.k==='garden')sc(1,c=>live(c,'garden',[-60,-60,120,90],t,c=>garden(c,t)));
   else if(b.k==='sling'){shadow(c,x-6*z,y+3*z,32*z);const q=b.aim&&at(...b.aim);if(q&&Math.abs(q[0]-x)>6)b.face=q[0]>x?1:-1;sc(1.05,c=>JUNK.sling(c,{...b,t:t+b.id}),0,0,b.face||1)}
   else if(b.k==='cata'){shadow(c,x-6*z,y+3*z,36*z);const q=b.aim&&at(...b.aim);if(q&&Math.abs(q[0]-x)>6)b.face=q[0]>x?1:-1;sc(1.1,c=>JUNK.cata(c,{...b,t:t+b.id}),0,0,b.face||1)}
   else if(b.k==='statue')sc(1,statue);
@@ -128,33 +137,34 @@ function building(c,S,b,x,y,t,o){const z=V.z,night=o.dark,broke=b.hp<=0;if(T[b.k
   else if(b.k==='bell')sc(1,c=>belfry(c,b.ring>0?wave(t,13,.5)*Math.min(1,b.ring):0));
   else if(b.k==='market'){glow(c,x,y,80*z,night);bart(c,'market',.62,x,y+4*z)}
   else if(b.k==='gear'){glow(c,x,y,80*z,night);pic(c,'gear',x,y,64,104,128,130,gearShop);if(night<.5)for(const[u,d]of[[-25,1],[25,-1]])sc(.44,c=>{c.beginPath();c.rect(-60,-70,120,54);c.clip();drawRodent(c,'rat',{t:t+u})},u,-10,d);pic(c,'counter',x,y,50,30,100,44,c=>{rr(c,-42,-21,84,24,4,'#b9793f',INK,3.4);curve(c,'M-42-9H42',null,'#8a5232',2.6)})}
-  else if(b.k==='fountain')sc(1.05,c=>BART.fountain(c,{t}));
+  else if(b.k==='fountain')sc(1.05,c=>live(c,'fountain',[-90,-130,180,180],t,c=>BART.fountain(c,{t})));
   else if(b.k==='bloom')sc(1,c=>bloom(c,t));
   else if(b.k==='heap'){const n=o.food??S.food;pic(c,'crate',x,y,50,60,100,80,c=>{rr(c,-40,-26,80,38,4,'#b9793f',INK,3.4);curve(c,'M-40-13H40M-40 0H40',null,'#8a5232',2.6);poly(c,[[-46,-27],[46,-27],[40,-36],[-40,-36]],'#d9a563',INK,3)});pile(c,x,y-31*z,n);if(n>45)txt(c,n,x,y-7*z,17*z,'#fff8ea',INK)}
   else if(b.k==='school'){glow(c,x,y,120*z,night);bart(c,'school',.96,x,y+6*z);sc(.96,c=>{const p=P3(-.04,-.04,80);poly(c,[[p[0],p[1]-42],[p[0]+19,p[1]-36+wave(t,4,2)],[p[0],p[1]-29]],'#ffc933',INK,2)},0,6);const n=o.books??TOWN.unread(S).length;pic(c,'books',x-63*z,y+30*z,40,70,80,76,c=>{rr(c,-34,-62,68,62,4,'#8a5232',INK,3.4);for(const k of[-56,-29])rr(c,-28,k,56,22,1,'#4d2d22',null);rr(c,-38,-67,76,8,3,'#b9793f',INK,3)});
     for(let i=0;i<Math.min(16,n);i++){const k=i%8,b=y+30*z-(i>7?34:7)*z,H=(15+k*7%5)*z;rr(c,x+(-90.5+k*7)*z,b-H,6.2*z,H,1,['#3f7fb0','#d9415d','#5f9e45','#8d6bd1','#ffc933'][(i*3+(i>7))%5],INK,1.3)}sleeper(mayor,.52,66,34,1,40,-52)}
-  else if(b.k==='gym'){sc(.62,c=>BART.wheel(c,{t,on:!night||o.busy}),8,4);who((c,st,t)=>CAST.royal.draw(c,t),.3,-34+(b.whack>0?Math.sin(b.whack*Math.PI*2)*46:0),20)}
+  else if(b.k==='gym'){sc(.62,c=>live(c,'wheel',[-130,-210,260,250],t,c=>BART.wheel(c,{t,on:!night||o.busy})),8,4);who((c,st,t)=>CAST.royal.draw(c,t),.3,-34+(b.whack>0?Math.sin(b.whack*Math.PI*2)*46:0),20)}
   else if(b.k==='shop'){const q=S.scrap;for(const[i,[u,v]]of[[-46,24],[-31,27],[-39,14],[-54,30],[-24,32],[-45,35]].entries())if(q>i*7)sc(.74,THINGS.scrap,u,v);bart(c,'workshop',.74,x,y+4*z);sleeper(carpenter,.56,46,30,-1,28,-40)}
   // Chestnut moved back into his feeder, which is the watchtower now
-  else if(b.k==='tower'){curve(c,`M${x} ${y+4*z}V${y-60*z}`,null,INK,15*z);curve(c,`M${x} ${y+4*z}V${y-60*z}`,null,'#a06d40',9*z);curve(c,`M${x-11*z} ${y-8*z}h${22*z}M${x-11*z} ${y-24*z}h${22*z}M${x-11*z} ${y-40*z}h${22*z}`,null,INK,3.4*z);sc(.4,c=>feeder(c,'idle',t),0,-48)}
-  else if(b.k==='perch'){curve(c,`M${x} ${y+4*z}V${y-34*z}`,null,INK,13*z);curve(c,`M${x} ${y+4*z}V${y-34*z}`,null,'#8a5232',7.4*z);rr(c,x-22*z,y-40*z,44*z,8*z,3*z,'#a9683f',INK,2.8*z);sc(.38*(b.hoot>0?1+Math.sin(Math.min(1,b.hoot)*Math.PI)*.22:1),c=>owl(c,'idle',t),0,-39);sc(.85,c=>{rr(c,8,-26,24,18,4,'#d9415d',INK,2.8);curve(c,'M12-18H28',null,INK,2.4);curve(c,'M32-24V-36H40V-29H32',null,INK,2.4)},4,4)}
+  else if(b.k==='tower'){curve(c,`M${x} ${y+4*z}V${y-60*z}`,null,INK,15*z);curve(c,`M${x} ${y+4*z}V${y-60*z}`,null,'#a06d40',9*z);curve(c,`M${x-11*z} ${y-8*z}h${22*z}M${x-11*z} ${y-24*z}h${22*z}M${x-11*z} ${y-40*z}h${22*z}`,null,INK,3.4*z);sc(.4,c=>live(c,'feeder',[-200,-300,400,360],t,c=>feeder(c,'idle',t)),0,-48)}
+  else if(b.k==='perch'){curve(c,`M${x} ${y+4*z}V${y-34*z}`,null,INK,13*z);curve(c,`M${x} ${y+4*z}V${y-34*z}`,null,'#8a5232',7.4*z);rr(c,x-22*z,y-40*z,44*z,8*z,3*z,'#a9683f',INK,2.8*z);sc(.38*(b.hoot>0?1+Math.sin(Math.min(1,b.hoot)*Math.PI)*.22:1),c=>live(c,'owl',BOX,t,c=>owl(c,'idle',t)),0,-39);sc(.85,c=>{rr(c,8,-26,24,18,4,'#d9415d',INK,2.8);curve(c,'M12-18H28',null,INK,2.4);curve(c,'M32-24V-36H40V-29H32',null,INK,2.4)},4,4)}
   else if(b.k==='kitchen'){glow(c,x,y,90*z,night);bart(c,'kitchen',.68,x-6*z,y);if(!still.matches)smoke(c,x-30*z,y-64*z,t);who((c,st,t)=>mouseChef(c,b.whack>0?'hit':'walk',t),.44,38,20,1)}
-  else if(b.k==='pond'){const[a,q]=span(145);if(night>.3){c.save();c.setLineDash([3,12]);el(c,x,y,a,q,null,'#9fdcf044',3);c.restore()}el(c,x,y,62*z,32*z,'#cbb26e',INK,3*z);el(c,x,y-1*z,55*z,27*z,'#5cb8cf',INK,2.4*z);for(let i=0;i<3;i++)curve(c,`M${x+(-40+i*30)*z} ${y+(12-i*9+wave(t,1.5,1.5))*z}q${7*z}-${5*z} ${14*z} 0`,null,'#c4ecf2',2.4*z);sc(.36,c=>capybara(c,'idle',t),-4,8);el(c,x-6*z,y+11*z,44*z,8*z,'#5cb8cfcc',null);for(const[u,v]of[[-46,10],[42,-10]]){el(c,x+u*z,y+v*z,9*z,4.4*z,'#6cb24a',INK,2*z)}}
+  else if(b.k==='pond'){const[a,q]=span(145);if(night>.3){c.save();c.setLineDash([3,12]);el(c,x,y,a,q,null,'#9fdcf044',3);c.restore()}el(c,x,y,62*z,32*z,'#cbb26e',INK,3*z);el(c,x,y-1*z,55*z,27*z,'#5cb8cf',INK,2.4*z);for(let i=0;i<3;i++)curve(c,`M${x+(-40+i*30)*z} ${y+(12-i*9+wave(t,1.5,1.5))*z}q${7*z}-${5*z} ${14*z} 0`,null,'#c4ecf2',2.4*z);sc(.36,c=>live(c,'arlow',[-230,-300,460,340],t,c=>capybara(c,'idle',t)),-4,8);el(c,x-6*z,y+11*z,44*z,8*z,'#5cb8cfcc',null);for(const[u,v]of[[-46,10],[42,-10]]){el(c,x+u*z,y+v*z,9*z,4.4*z,'#6cb24a',INK,2*z)}}
   else if(b.k==='den'){sc(1,c=>{rr(c,16,-42,46,36,5,'#4a4450',INK,3.4);rr(c,21,-37,30,26,4,'#7ed8c3',INK,2.4);const g=Math.floor(t*3)%3;rr(c,25+g*6,-20,7,7,1,'#ffc933',null);rr(c,38-g*4,-32,6,6,1,'#e0435e',null);el(c,56,-31,2,2,'#ffc933',null);el(c,56,-23,2,2,'#e0435e',null);curve(c,'M30-42L22-54M46-42L54-54',null,INK,2.8)});who(raccoon,.46,-26,14)}
   else if(b.k==='goose')who((c,st,t)=>goose(c,b.honk>0?'hit':night>.5?'idle':'walk',b.honk>0?t:t*.6),.42,0,8,1);
-  else if(b.k==='hen'){shadow(c,x,y+16*z,46*z);if(S.egg&&S.phase==='night'){glow(c,x+38*z,y+6*z,46*z,.9);sc(.8,THINGS.egg,38,18+wave(t,5,2))}put(c,x,y+18*z,.62*z*(b.bawk>0?1+b.bawk*.14:1),c=>CAST.bessie.draw(c,t,true),-1)}
+  else if(b.k==='hen'){shadow(c,x,y+16*z,46*z);if(S.egg&&S.phase==='night'){glow(c,x+38*z,y+6*z,46*z,.9);sc(.8,THINGS.egg,38,18+wave(t,5,2))}put(c,x,y+18*z,.62*z*(b.bawk>0?1+b.bawk*.14:1),c=>live(c,'bessie',[-170,-230,340,270],t,c=>CAST.bessie.draw(c,t,true)),-1)}
   else if(b.k==='nest'){for(let i=0;i<3;i++)rr(c,x+(-51+i*34)*z,y-34*z,33*z,46*z,5*z,'#7a4a2a',INK,3*z);const w=TOWN.asleep(S);let n=0;for(const e of w)n+=e[1];for(let i=0;i<3;i++){const px=x+(-34.5+i*34)*z;el(c,px,y+4*z,14*z,7*z,'#f1d264',INK,2*z);if(w[i]&&!(o.held&&o.held.fresh&&o.held.k===w[i][0]&&w[i][1]<2)){c.save();c.beginPath();c.rect(px-15.5*z,y-32*z,31*z,38*z);c.clip();put(c,px-7*z,y+4*z,.56*z,c=>drawRodent(c,w[i][0],{t:t+i,sleep:1}));c.restore()}}if(n>3)txt(c,'+'+(n-3),x+36*z,y-42*z,14*z,'#fff8ea',INK)}
   else if(b.k==='hose'){shadow(c,x,y+2*z,26*z);sc(1,JUNK.hose)}
   else if(b.k==='horn'){shadow(c,x,y+2*z,30*z);sc(1,c=>JUNK.horn(c,{song:b.song,t}))}
   else if(b.k==='spring')sc(1.12,c=>JUNK.spring(c,b),0,6);
   c.restore();if(broke)for(let i=0;i<3;i++)star(c,x+Math.cos(t*2+i*2.1)*26*z,y-52*z+Math.sin(t*2+i*2.1)*6*z,6*z,'#ffe07a')}
 // In peace: a big bowl outside the door, and everybody who used to steal
-function bowl(c,S,t){let[x,y]=at(L+36,210);const z=V.z*1.15,eat=i=>still.matches?0:Math.max(0,wave(t+i*.7,7,.1));if(V.tall)y=Math.min(y,V.h-V.safe.b-34*z);for(const[i,[k,u,v,d]]of[['ant',-46,2,1],['silver',46,0,-1],['spider',-30,-20,1],['ant',32,-19,-1]].entries()){const q=V.tall?[u,v]:[v*.9+(i%2?7:-7),u];put(c,x+q[0]*z,y+q[1]*z,BSIZE[k]*z*.8,c=>{c.rotate(eat(i));BUGS[k](c,t*.4+i,0)},d)}
+function bowl(c,S,t){let[x,y]=at(L+36,210);const z=V.z*1.15,eat=i=>still.matches?0:Math.max(0,wave(t+i*.7,7,.1));if(V.tall)y=Math.min(y,V.h-V.safe.b-34*z);for(const[i,[k,u,v,d]]of[['ant',-46,2,1],['silver',46,0,-1],['spider',-30,-20,1],['ant',32,-19,-1]].entries()){const q=V.tall?[u,v]:[v*.9+(i%2?7:-7),u];put(c,x+q[0]*z,y+q[1]*z,BSIZE[k]*z*.8,c=>{c.rotate(eat(i));crawl(c,k,t*.4+i,false)},d)}
   el(c,x,y+5*z,26*z,9*z,'#2b1d3338',null);for(const[u,v]of[[-10,-8],[9,-8],[0,-13],[-1,-7]])el(c,x+u*z,y+v*z,8*z,5.5*z,'#ffd75e',INK,2*z,.5);curve(c,`M${x-24*z} ${y-7*z}H${x+24*z}L${x+17*z} ${y+7*z}H${x-17*z}Z`,'#e0435e',INK,3*z)}
 const wetStrip=(c,b)=>{const p=[];const wide=TOWN.puddle(b)/250;for(const[u,v]of[[0,-22],[60,-31],[150,-27],[245,-31],[256,0],[245,30],[150,26],[60,32],[0,24]])p.push(at(Math.min(L,b.x+u*wide),b.y+v));let d=`M${p[0]}`;for(let i=1;i<=p.length;i++){const a=p[i-1],q=p[i%p.length];d+=`Q${a} ${(a[0]+q[0])/2} ${(a[1]+q[1])/2}`}curve(c,d+'Z','#7cc4e8aa','#cfeefc',2.6*V.z);for(const[u,v]of[[60,-10],[130,12],[195,-6]]){const[a,q]=at(b.x+u,b.y+v);curve(c,`M${a} ${q}h${26*V.z}`,null,'#ffffffbb',2.6*V.z)}};
 // ---------- Rodents, bugs and Dot ----------
 const KSIZE={mouse:.95,muskrat:1.05,beaver:1.05};
-function mate(c,p,o){const k=p.k,Q=SPECIES[k].look,r=Q.h*.76,by=-Q.h-4,hx=Q.w*.66,hy=by-Q.h*.42;c.save();const q=KSIZE[k]||1;c.scale(q,q);const hat=o.hat;drawRodent(c,k,{t:o.t,walk:o.walk,sleep:o.sleep,dizzy:o.dizzy});
+function mate(c,p,o){if(!o.dizzy){const w=!!o.walk;film(c,`${p.k}|${o.hat||''}|${w?1:o.sleep?2:0}`,w?.7392:2.618,w?14:16,[-125,-140,220,160],o.t||0,(c,t)=>mate1(c,p,{...o,t}))}else mate1(c,p,o)}
+function mate1(c,p,o){const k=p.k,Q=SPECIES[k].look,r=Q.h*.76,by=-Q.h-4,hx=Q.w*.66,hy=by-Q.h*.42;c.save();const q=KSIZE[k]||1;c.scale(q,q);const hat=o.hat;drawRodent(c,k,{t:o.t,walk:o.walk,sleep:o.sleep,dizzy:o.dizzy});
   if(hat&&!(hat==='night'&&o.dizzy))put(c,hx-r*.05,hy-r*.82,r/18*1.28,HATS[hat]);
   c.restore()}
 const HAT={heap:'straw',scrappers:'cap',school:'grad',gym:'band',shop:'cap',kitchen:'chef',den:'bow',tower:'cap',garden:'straw'};
@@ -168,9 +178,12 @@ function rodent(c,S,p,t){const night=S.phase==='night';if(night&&(p.st==='stand'
   if(!night&&p.st==='work'){const at=p.go?.at,y=wave(t+p.n,7,4),hold=(x,y)=>{limb(c,`M14-12Q${x*.6} ${y+7} ${x} ${y}`,5,SPECIES[p.k].look.c);el(c,x,y,4.6,4.2,'#f3b3ac',INK,2.4)};
     if(at==='school'){thing(c,'book',45,3,.8);hold(38,-6)}else if(at==='heap'||at==='garden'){put(c,50,1+y,.9,THINGS.hoe);hold(50,-7+y)}}
   c.restore()}
+// How long the steps of each bug take until they are the same again, and how many pictures that needs
+const STEPS={ant:[1.2566,24],silver:[1.2566,24],spider:[.4189,8],centi:[.6981,14],big:[.4189,8],snake:[.7854,12]},ROOM={ant:[-45,-52,90,62],silver:[-72,-50,144,62],spider:[-62,-62,124,74],centi:[-92,-62,190,76],big:[-110,-104,220,118],snake:[-125,-95,240,112]};
+const crawl=(c,k,t,go,lit=0)=>film(c,'bug-'+k+go,...go?STEPS[k]:k==='snake'||k==='centi'?[Math.PI,24]:[2.0944,16],ROOM[k],t,(c,t)=>BUGS[k](c,t,go),lit);
 const BSIZE={ant:.62,silver:.56,spider:.66,centi:.62,big:.78,snake:.95};
 function bug(c,S,f,t){const[x,y]=at(f.x,f.y),z=V.z*BSIZE[f.k]*1.08,o=facing('b'+f.id,x,y,V.tall?(f.id%2?1:-1):-1);let up=0,rot=0;if(f.fly){const k=Math.min(1,f.fly.t/f.fly.d);up=Math.sin(k*Math.PI)*70*(f.fly.up||0)*V.z;rot=f.fly.up>.6?k*TAU*(o.d):wave(t,20,.2);if(BUGHEAVY[f.k]){up*=.35;rot=wave(t,18,.12)}}
-  if(f.climb)up+=20*V.z;if(f.has&&!f.reads&&f.has!=='pal'){glow(c,x,y-14*z,54*V.z,1)}shadow(c,x,y+2,32*z);const dance=f.dance&&!o.walk;c.save();c.translate(x,y-up);if(rot){c.translate(0,-16*z);c.rotate(rot);c.translate(0,16*z)}if(dance){c.rotate(wave(t+f.id*.4,9,.24));c.translate(0,-Math.abs(wave(t+f.id*.3,9,7))*z)}c.scale(z*(dance&&Math.floor(t*2+f.id)%2?-o.d:o.d),z);if(f.flash>0)c.filter='brightness(1.7)';BUGS[f.k](c,t+f.id,o.walk&&!f.stun>0);c.filter='none';c.restore();
+  if(f.climb)up+=20*V.z;if(f.has&&!f.reads&&f.has!=='pal'){glow(c,x,y-14*z,54*V.z,1)}shadow(c,x,y+2,32*z);const dance=f.dance&&!o.walk;c.save();c.translate(x,y-up);if(rot){c.translate(0,-16*z);c.rotate(rot);c.translate(0,16*z)}if(dance){c.rotate(wave(t+f.id*.4,9,.24));c.translate(0,-Math.abs(wave(t+f.id*.3,9,7))*z)}c.scale(z*(dance&&Math.floor(t*2+f.id)%2?-o.d:o.d),z);crawl(c,f.k,t+f.id*.37,!!o.walk&&!(f.stun>0),f.flash>0?.7:0);c.restore();
   if(f.has==='food')thing(c,'food',x,y-(22*BSIZE[f.k]/.62)*V.z-up+wave(t,12,1.5),.85*V.z);if(f.has==='book')put(c,x+(f.reads?16*o.d:0)*V.z,y-(f.reads?4:20)*V.z-up,.85*V.z,c=>{if(f.reads)c.rotate(.2*o.d);THINGS.book(c)});
   if(f.plays>0&&S.things.some(n=>n.k==='den'&&Math.hypot(n.x+44-f.x,n.y+26-f.y)<6))put(c,x-13*V.z,y-9*V.z,.42*V.z,gamepad);
   const tired=f.nerve/f.full;if(f.stun>.1&&!f.fly||f.st==='flee')for(let i=0;i<3;i++)star(c,x+Math.cos(t*5+i*2.1)*17*V.z,y-(34*BSIZE[f.k]/.6)*V.z+Math.sin(t*5+i*2.1)*5*V.z,5.4*V.z,'#ffe07a');
@@ -188,7 +201,7 @@ const wishAt=p=>{const[x,y]=at(p.x,p.y),s=Math.max(.95,V.z*1.1);return[Math.max(
 function waiting(c,S,t,o){const seen=TOWN.one(S,'tower')||o.plan,n=TOWN.one(S,'tower')?99:3,by={};S.plan.forEach((g,i)=>{const key=g.k;(by[key]=by[key]||{k:g.k,n:0,ys:[],g:[]}).n+=g.n;by[key].ys.push(g.y);by[key].g.push(g)});
   if(seen)for(const k in by)for(const g of by[k].g.slice(0,2))prints(c,road(S,g),TINT[TOWN.BUG[k].want.find(w=>w!=='book'||TOWN.unread(S).length)||'food'],t);
   const spots=S.plan.slice(0,n).filter((g,i,a)=>!a.some((q,j)=>j<i&&Math.abs(q.y-g.y)<44)).slice(0,V.tall?5:6);for(const[i,g]of spots.entries()){let[x,y]=at(L+34,g.y);if(!V.tall)y=Math.min(y,V.h-104);// not under the moon button
-    if(V.tall)for(let q=0;q<Math.min(3,g.n);q++)put(c,x+(q-1)*13*V.z,y+(q%2)*8*V.z,BSIZE[g.k]*V.z*.86,c=>BUGS[g.k](c,t*.5+q+i,0),i%2?1:-1);else for(let q=0;q<Math.min(3,g.n);q++)put(c,x+(q%2)*11*V.z,y+(q-1)*12*V.z,BSIZE[g.k]*V.z*.86,c=>BUGS[g.k](c,t*.5+q+i,0),-1);
+    if(V.tall)for(let q=0;q<Math.min(3,g.n);q++)put(c,x+(q-1)*13*V.z,y+(q%2)*8*V.z,BSIZE[g.k]*V.z*.86,c=>crawl(c,g.k,t*.5+q+i,false),i%2?1:-1);else for(let q=0;q<Math.min(3,g.n);q++)put(c,x+(q%2)*11*V.z,y+(q-1)*12*V.z,BSIZE[g.k]*V.z*.86,c=>crawl(c,g.k,t*.5+q+i,false),-1);
     const want=TOWN.BUG[g.k].want.find(w=>w!=='book'||TOWN.unread(S).length>0),[bx,by1]=V.tall?[x+Math.sin(i)*4,y-44*V.z]:[x-54*V.z,y-14*V.z],s=V.z;if(o.busy)continue;el(c,V.tall?x:x-26*s,V.tall?y-20*s:y-2*s,4*s,3.4*s,'#fffdf6',INK,2*s);rr(c,bx-19*s,by1-17*s,38*s,34*s,14*s,'#fffdf6',INK,2.6*s);if(want==='food'||want==='book')thing(c,want,bx,by1+(want==='food'?9:13)*s,.95*s);else if(want==='pal')put(c,bx-3*s,by1+10*s,.4*s,c=>drawRodent(c,'mouse',{t}));else put(c,bx,by1+9*s,.22*s,c=>BART.burrow(c,{t:0,lv:1}))}}
 // Two yellow eyes in the grass, three seconds before a gang comes
 function eyesIn(c,S,t){const seen=new Set;for(const q of S.queue||[]){if(q.at>S.nt+3)break;const g=S.plan[q.g];if(!g||seen.has(g))continue;seen.add(g);const[x,y]=at(L+30,g.y),k=1-(q.at-S.nt)/3,s=V.z*(1+.35*k),b=still.matches||(t*1.7+g.y)%1>.12;glow(c,x,y,60*V.z,.5+.5*k);for(let i=0;i<Math.min(3,1+g.n/3);i++)for(const d of[-5,5])el(c,x+(d+(i%2)*14-6)*s,y+(i-1)*17*s,3.7*s,b?4.8*s:.8*s,'#ffd83d',INK,2)}}
@@ -223,8 +236,8 @@ function draw(c,S,t,o){const{w,h,dpr,z}=V,night=S.phase==='night';c.setTransform
   if(o.held?.b){const b=o.held.b,[x,y]=at(o.held.x,o.held.y),r=T[b.k].r*1.16,[a,q]=!T[b.k].wall?[r*z,r*.62*z]:V.tall?[T.caps.wall*V.ky,20*z]:[20*z,T.caps.wall*V.ky];for(const[u,v]of[[o.held.x,o.held.y],...o.held.more||[]]){const[x,y]=at(u,v);el(c,x,y,a+4,q+4,o.held.bad?'#e0435e66':'#a8ef7488',INK,3)}}
   const a=[];const add=(y,f)=>a.push([y,f]);
   for(const b of S.things){if(o.held?.b===b)continue;const[x,y]=at(b.x,b.y);add(y+(T[b.k].flat?-60:T[b.k].wall&&!V.tall?30:8)*z,()=>building(c,S,b,x,y,t,o));}
-  // Who helps where, by day. At night, how much is left of whatever was chewed on
-  for(const b of S.things){if(o.held?.b===b)continue;const[x,y]=at(b.x,b.y),team=night||calm?[]:TOWN.teamOf(S,b);team.forEach((p,i)=>add(y+40*z,()=>{const r=Math.max(13,15*z),X=x+22*z+(i-(team.length-1)/2)*r*1.9,Y=y-44*z;el(c,X,Y,r,r,'#fff8ea',INK,2.6);c.save();c.beginPath();c.arc(X,Y,r-1.5,0,7);c.clip();put(c,X-r*.75,Y+r*1.2,r/24,c=>mate(c,p,{t:1}));c.restore()}));
+  // How many help where, by day. At night, how much is left of whatever was chewed on
+  for(const b of S.things){if(o.held?.b===b)continue;const[x,y]=at(b.x,b.y),team=night||calm?[]:TOWN.teamOf(S,b);if(team.length)add(y+40*z,()=>{const r=Math.max(10,11*z),X=x+24*z,Y=y-40*z;el(c,X,Y,r,r,'#fff8ea',INK,2.4);txt(c,team.length,X,Y+r*.08,r*1.25,INK)});
     if(night&&T[b.k].hp&&b.hp>0&&b.hp<TOWN.full(S,b))add(y+60*z,()=>{const q=b.hp/TOWN.full(S,b),w=Math.max(34,40*z),Y=y-52*z;rr(c,x-w/2,Y,w,9,4,INK,null);rr(c,x-w/2+2,Y+2,(w-4)*q,5,2,q>.5?'#8ed16f':q>.25?'#ffc933':'#ff6b6b',null)})}
   // An empty place at the door for whoever was carried off last
   if(S.gone.length&&!night){const p=S.gone.at(-1),hs=TOWN.all(S,'house').find(b=>TOWN.living(S,b).length<TOWN.roomIn(S,b));if(hs){const[x,y]=at(Math.min(L-60,hs.x+44),Math.min(D-14,hs.y+50));add(y,()=>{shadow(c,x,y,15*z);put(c,x,y,.9*z,c=>{for(const q of[-9,9])curve(c,`M${q} 0V-14`,null,INK,4);rr(c,-13,-19,26,7,2,'#d9a563',INK,2.6);curve(c,'M-10-19V-42H10V-19',null,INK,4);rr(c,-11,-43,22,9,3,'#d9a563',INK,2.6);el(c,0,-23,5,3.4,'#fff',INK,1.6)});})}}

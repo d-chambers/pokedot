@@ -13,7 +13,7 @@ ouch:['Hey! Watch the whiskers!','How rude!','I just washed that!','Ow. I’m te
 milk:['Ah. That’s the good stuff.','Milk! Perfect timing.','Mmm. Still cold.'],
 low:['I could really use some milk.','Maybe a tiny nap...'],
 woke:['Hey! Class isn’t over!','No, no, back to sleep.'],
-nobug:['Not in my net!','No bugs. I have rules.'],
+nobug:['Not in my net!','No bugs. I have standards.'],
 rush:['More of you?','One at a time, please!','Oh good, you brought friends.'],
 go:['Onward!','All quiet. I don’t trust it.','That went rather well.'],
 crate:['Sorry, Grandpa!','I meant to do that.'],

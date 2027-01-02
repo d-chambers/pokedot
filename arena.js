@@ -225,7 +225,9 @@ let lastHud='',lastPower='';function hud(){seeThrough();{const e=Math.floor(G.en
 const sideways=matchMedia('(orientation:landscape)');function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const thumbs=touchy&&sideways.matches,rows=thumbs?Math.max(600,960*r.height/r.width):540;TOP=thumbs?40:0;EDGE=TOP+rows;resizeFight(G,Math.max(960,Math.round(rows*r.width/r.height)),thumbs?Math.min(260,Math.round(EDGE-FLOOR-76)):130);
   const w=Math.min(1920,Math.round(r.width*Math.min(devicePixelRatio||1,2))),h=Math.round(w*rows/VIEW);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ink=w/VIEW}
 new ResizeObserver(size).observe(cv);
-function advance(){G.cat.thumb=touchy;stepFight(G,{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);chat();G.ev.length=0;
+// Many still tap when a fight is just over. The last pages let whoever is talking finish first
+const lastWords=()=>G.think&&G.think.n===G.L.outro&&spoken&&!spoken.ended&&!spoken.paused;
+function advance(){G.cat.thumb=touchy;if(lastWords())presses=[];stepFight(G,lastWords()?{}:{...held,presses});presses=[];for(const e of G.ev)HEAR[e.k]?.(e);chat();G.ev.length=0;
   if(skipped&&G.boss){skipped=false;if(!G.think)tell(scene.goal(G),360)}// Nothing has worked for a while, so the way to win is said again
   if(!bossNow()||G.love!==loveWas||G.over||G.think){stuckT=0;loveWas=G.love}else if(++stuckT>540&&msgT<1){stuckT=0;const a=scene.goal(G);if(a)tell(a,300)}
   if(shakeT>0)shakeT--;if(msgT>0&&--msgT===0)tell('',0);for(const p of pops)p.age++;pops=pops.filter(p=>p.age<44);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.life--}bits=bits.filter(b=>b.life>0);

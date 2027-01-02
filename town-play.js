@@ -247,8 +247,12 @@ function run(dt){now+=dt;if(slow>0)slow-=dt;if(stop>0){stop-=dt;dt=0}const game=
   settle();if(o.ring&&now>o.ringTill)o.ring=null;if(o.eyes<0&&now>o.eyesBack)o.eyes=Math.floor(Math.random()*LOOK.panes().length);if(sayTill&&now>sayTill)nextLine();if(o.next&&now>o.next){o.next=0;if(!night&&!o.ask&&!o.pick&&!o.held&&$('gear').hidden&&$('shelf').hidden&&$('morning').hidden&&$('say').hidden)advise()}if(tellTill&&now>tellTill){tell('');tellTill=0}if(night)shelfNow();
   if(night&&!S.taken&&o.thief){o.thief=0}o.fx=o.fx.filter(f=>now<f.t+f.d);o.busy=!!o.held;o.plan=o.held?.b||!$('shelf').hidden;if(o.feast>now&&!still.matches&&Math.random()<dt*9)fx('ears',60+Math.random()*(L-160),30+Math.random()*(D-60),1.1);hint();music(dt);hud()}
 const paint=()=>{LOOK.draw(cx,S,now,o);if(o.ask)cartoon();aboutNow()};
-function size(){const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1),s=getComputedStyle(document.documentElement),q=k=>parseFloat(s.getPropertyValue('--s'+k))||0;cv.width=w*d;cv.height=h*d;LOOK.fit(w,h,d,{l:q('l'),r:q('r'),t:q('t'),b:q('b')});if(S){paint();longRow()}}
-let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;run(dt);paint();requestAnimationFrame(frame)}
+// sharp: how many dots for each point of the screen, at most. A phone that cannot keep up gets fewer
+let sharp=2,late=0;
+function size(){const w=innerWidth,h=innerHeight,d=Math.min(sharp,devicePixelRatio||1),s=getComputedStyle(document.documentElement),q=k=>parseFloat(s.getPropertyValue('--s'+k))||0;cv.width=w*d;cv.height=h*d;LOOK.fit(w,h,d,{l:q('l'),r:q('r'),t:q('t'),b:q('b')});if(S){paint();longRow()}}
+// Two seconds in a row with fewer than 30 pictures each: less sharp, twice at most. A long pause is not a slow phone
+const SHARP=[2,1.5,1.15];function keepUp(ms){if(ms>400||document.hidden)return;late=ms>34?late+ms:Math.max(0,late-ms*2);if(late<2000)return;late=0;const q=SHARP.find(q=>q<Math.min(sharp,devicePixelRatio||1)-.01);if(q){sharp=q;size()}}
+let last=0;function frame(t){const ms=t-last||0,dt=Math.min(.05,ms/1000);last=t;keepUp(ms);run(dt);paint();requestAnimationFrame(frame)}
 // ---------- Opened ----------
 // &ask=cart asks that question, and &ask=all asks them all, one after the other
 // town.html?dev&night=7 pretends that seven levels are done, and that something was built after every one
