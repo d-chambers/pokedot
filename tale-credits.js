@@ -54,7 +54,7 @@ function draw(c,b,i,k,t,talk){const was=LINES[i-1],go=still.matches?1:smooth(par
   // Dot only wakes up for his own part
   const solo=b.star&&!b.party,X=solo?500:b.party?850:862,Y=solo?446:b.party?424:510,z=solo?1.5:b.party?.95:1,up=b.star;el(c,X,Y+4,(up?88:108)*z,12,'#2b1d3344',null);if(solo){c.fillStyle='#fff8d066';c.beginPath();c.moveTo(X-50,-40);c.lineTo(X+50,-40);c.lineTo(X+190,520);c.lineTo(X-190,520);c.fill()}
   c.save();c.translate(X,Y-talk*3);c.scale(z,z);if(up)sitCat(c,polkadot({happy:1}),t);else curled(c,t);c.restore();
-  if(!up)for(let n=0;n<3;n++){const q=still.matches?(n+1)/4:(t*.4+n/3)%1;c.globalAlpha=Math.sin(q*Math.PI);text(c,'z',X-26+q*34,412-q*84,18+q*20,'#fff8ea')}c.globalAlpha=1;
+  if(!up)for(let n=0;n<3;n++){const q=still.matches?(n+1)/4:(t*.22+n/3)%1;c.globalAlpha=Math.sin(q*Math.PI);text(c,'z',X-26+q*34,412-q*84,18+q*20,'#fff8ea')}c.globalAlpha=1;
   if(b.hush&&go===1)heart(c,326,292+wave(t,2.4,5),1);
   if(b.party&&!still.matches)for(let n=0;n<34;n++){const q=(t*.16+n*.137)%1;at0(c,(n*173)%1400-220+wave(t+n,1.3,16),q*560-10,t*2+n,1,c=>rr(c,-5,-3,10,6,1,[A,B,C,P,V][n%5],null))}
   const show=b.title?1:still.matches?1:part(k,.35,.8);c.globalAlpha=show;if(b.title){text(c,'Polkadot’s',480,92,66,'#fff8ea');text(c,'Rodent Utopia',480,160,66,'#ffc933')}else text(c,b.top,480,104,b.top.length>24?44:56,b.party?'#ffc933':'#fff8ea');c.globalAlpha=1}
