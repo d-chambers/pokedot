@@ -38,6 +38,5 @@ const giverName=g=>[g.who,g.with].filter(Boolean).map(k=>k==='luna'?'Luna':CAST[
 // Which of those lines it is: hello, half or done
 function giverLine(g,done){const left=g.missions.filter(m=>!done.includes(m.id)).length;return !left?'done':left<g.missions.length?'half':'hello'}
 const giverSays=(g,done)=>g[giverLine(g,done)]||'';
-// The two signs at the fork. A finished mission makes room for the next one, and the other sign stays where it is.
-// Once there is nothing new to put up, a finished one stays, with a check mark
-function signsOf(g,done){const two=g.missions.slice(0,2);let next=2;for(const id of done){const i=two.findIndex(m=>m.id===id);if(i>=0&&next<g.missions.length)two[i]=g.missions[next++]}return two}
+// The signs at the fork: one new mission at a time, in story order, because the town builds on that order. A finished one stays, with a check mark, until the one after the next needs its place.
+function signsOf(g,done){const two=[],open=g.missions.find(m=>!done.includes(m.id));g.missions.forEach((m,i)=>{if(done.includes(m.id))two[i%2]=m});if(open)two[g.missions.indexOf(open)%2]=open;return two}
