@@ -21,7 +21,7 @@ const VOICES={millie:()=>MILLIE_SAYS,polkadot:()=>DOT_SAYS,grandpa:()=>GRANDPA,e
 // They talk out loud. Without sound, the words are on the screen anyway. Returns how long it takes
 // owed: a line whose recording was not there yet
 let voice=null,owed='';const hush=()=>{voice?.a.pause();voice=null;owed=''};
-function speak(k){hush();if(tour)tour.shy=0;const v=VOICES[giver.alone?'polkadot':giver.who]?.()?.[k];if(!v&&!mute)owed=k;if(mute||!v)return 0;const me=voice={v},a=me.a=utter(v,()=>{if(voice===me)voice=null;if(tour)tour.shy=1});a.onended=()=>{if(voice===me)voice=null};return v.d}
+function speak(k,who=giver.alone?'polkadot':giver.who){hush();if(tour)tour.shy=0;const v=VOICES[who]?.()?.[k];if(!v&&!mute)owed=k;if(mute||!v)return 0;const me=voice={v,who},a=me.a=utter(v,()=>{if(voice===me)voice=null;if(tour)tour.shy=1});a.onended=()=>{if(voice===me)voice=null};return v.d}
 // Luna has one line for each letter, called after its mission
 const speakLine=()=>speak(giver.letter?giver.missions[0].id:giverLine(giver,S.done));
 const reading=s=>1.4+s.length*.05;
@@ -54,11 +54,12 @@ function show(focus){const c=$('choices'),home=S.done.includes('coop');n=stageOf
 // For the Dev page: index.html?signpost=2&dev plays everything that person says at the signpost. Each tap goes on to the next line, and the last one leads back to the Dev page.
 // shy: the browser wanted a touch before the first line, so the first tap says that one
 let tour=null;function startTour(i){const g=QUEST_GIVERS[i];if(!g)return;const before=QUEST_GIVERS.slice(0,i).flatMap(q=>q.missions.map(m=>m.id)),lines=[];
-  if(g.letter)lines.push([g.missions[0].id,g.hello,[]]);else{if(g.hello)lines.push(['hello',g.hello,[]]);g.missions.forEach((m,j)=>{const done=g.missions.slice(0,j).map(q=>q.id);if(j===1||j&&!g.half)lines.push(['half',g.half,done]);if(m.say)lines.push([m.id,m.say,done])});if(g.alone)lines.push(['half',g.half,[]]);if(g.done)lines.push(['done',g.done,g.missions.map(m=>m.id)])}
+  if(g.letter){const m=g.missions[0];lines.push([m.id,g.hello,[]]);if(m.dot)lines.push([m.id,m.dot,[],'polkadot'])}else{if(g.hello)lines.push(['hello',g.hello,[]]);g.missions.forEach((m,j)=>{const done=g.missions.slice(0,j).map(q=>q.id);if(j===1||j&&!g.half)lines.push(['half',g.half,done]);if(m.say)lines.push([m.id,m.say,done])});if(g.alone)lines.push(['half',g.half,[]]);if(g.done)lines.push(['done',g.done,g.missions.map(m=>m.id)])}
   tour={g,before,lines,i:0,shy:0};stop()}
-function stop(){const{g,before,lines,i}=tour,[k,s,done]=lines[i];S={...S,done:[...before,...done]};at=g.alone?'carrier':'fork';came=-9;giver=g;bye=k==='done'?{t:clock,d:1e9}:null;walk=g.alone&&k==='hello'?{m:g.missions[0],t:clock,d:1e9,gone:true}:null;show();giver=g;say(g.alone?'Polkadot':giverName(g),s);look=g.missions.some(m=>m.id===k)&&!g.letter?MISSIONS.find(m=>m.id===k)?.side||0:0;
-  $('choices').innerHTML=btn('next',i+1<lines.length?`Next <small>${i+1} of ${lines.length}</small>`:'Done','big')+btn('mute','','corner right sound')+'<a class="btn corner" href="dev.html?tab=scenes">Dev</a>';speakers();speak(k)}
-function nextStop(){if(tour.shy){tour.shy=0;speak(tour.lines[tour.i][0]);return}if(++tour.i<tour.lines.length)stop();else{hush();location.href='dev.html?tab=scenes'}}
+function stop(){const{g,before,lines,i}=tour,[k,s,done,who]=lines[i];S={...S,done:[...before,...done]};at=g.alone?'carrier':'fork';came=-9;giver=g;bye=k==='done'?{t:clock,d:1e9}:null;walk=g.alone&&k==='hello'?{m:g.missions[0],t:clock,d:1e9,gone:true}:null;show();giver=g;say(g.alone||who?'Polkadot':giverName(g),s);look=g.missions.some(m=>m.id===k)&&!g.letter?MISSIONS.find(m=>m.id===k)?.side||0:0;
+  $('choices').innerHTML=btn('next',i+1<lines.length?`Next <small>${i+1} of ${lines.length}</small>`:'Done','big')+btn('mute','','corner right sound')+'<a class="btn corner" href="dev.html?tab=scenes">Dev</a>';speakers();speak(k,who)}
+const again=()=>{const[k,,,who]=tour.lines[tour.i];speak(k,who)};
+function nextStop(){if(tour.shy){tour.shy=0;again();return}if(++tour.i<tour.lines.length)stop();else{hush();location.href='dev.html?tab=scenes'}}
 // To the signpost. Whoever sent Dot out last is still there the first time, to thank him
 function toFork(){at='fork';giver=giverNow(S.done);const i=QUEST_GIVERS.indexOf(giver),old=QUEST_GIVERS[i-1];
   if(old?.done&&giverLine(giver,S.done)==='hello'&&!wasMet(i)){nowMet(i);giver=old;bye={t:clock};show(true);bye.d=Math.max(reading(old.done),speak('done')+.5)}else arrive()}
@@ -67,8 +68,8 @@ function arrive(){bye=null;came=clock;show(true);speakLine()}
 function toCarrier(){at='carrier';giver=giverNow(S.done);show();say('Polkadot',giver.hello);speak('hello');walk={m:giver.missions[0],t:clock,d:8.2,carrier:true};onlySkip()}
 const onlySkip=()=>{$('choices').innerHTML=btn('skip','Go!','sr');$('choices').firstElementChild.focus({preventScroll:true})};
 const hurry=()=>{if(bye)bye.t=-1e9;else if(walk)walk.t=-1e9};
-function walkTo(m){look=m.side;walk={m,t:clock,d:Math.max(m.say?reading(m.say):0,2.1,speak(m.id)+.4)};if(m.say)say(giverName(giver),m.say);else $('line').hidden=true;onlySkip()}
-function go(a){if(tour){if(a==='mute'){flipSound();speak(tour.lines[tour.i][0])}else if(a==='next')nextStop();return}if(walk||bye){if(a==='skip')hurry();return}if(a==='mute'){flipSound();hush();return}hush();look=0;const home=S.done.includes('coop'),quest=a==='quest'||a==='utopia'&&!home;
+function walkTo(m){const s=m.say||m.dot;look=m.side;walk={m,t:clock,d:Math.max(s?reading(s):0,2.1,(m.dot?speak(m.id,'polkadot'):m.say?speak(m.id):(hush(),0))+.4)};if(s)say(m.dot?'Polkadot':giverName(giver),s);else $('line').hidden=true;onlySkip()}
+function go(a){if(tour){if(a==='mute'){flipSound();again()}else if(a==='next')nextStop();return}if(walk||bye){if(a==='skip')hurry();return}if(a==='mute'){flipSound();hush();return}hush();look=0;const home=S.done.includes('coop'),quest=a==='quest'||a==='utopia'&&!home;
   if(a==='over'||a==='new'&&!started(kept())){at='level';show(true);return}
   if(a.startsWith('is-')){// Somebody played on in another tab in the meantime: ask again before that is erased
     const now=kept();if(now.g!==S.g||now.n!==S.n){S=now;at=started(S)?'sure':'level';show(true);return}const k=a.slice(3);newGame(k);location.href=passOn('intro.html');return}
@@ -129,7 +130,7 @@ const branch=side=>`M480 452C480 400 ${480+side*120} 410 ${480+side*200} 376Q${4
 // Where each of them waits, so that the place behind stays in sight
 const STAND={ellie:[628,712],grandma:[640],luna:[628],grandpa:[690]};
 function giverThere(c,t){const[x,x2]=STAND[giver.who]||[660],out=bye&&!still.matches?smooth01((t-bye.t-bye.d+.7)/.7)*420:0,k=still.matches?1:smooth01((t-came)/1),luna=giver.letter,into=bye||!k?0:(1-k)*420;
-  const one=(who,x,y,t,talks)=>{c.save();c.translate(x+out+into,y);shadowAt(c,0,0,46);if(luna)c.translate(0,-(1-k)*260);if(talks&&voice&&!still.matches)c.translate(0,-(+voice.v.mouth[Math.floor(voice.a.currentTime*20)]||0)*.55);c.scale(.94,.94);if(luna){c.scale(.84,.84);owl(c,k<1?'walk':'idle',t);mailBag(c)}else CAST[who].draw(c,t,!!giver.with);c.restore()};
+  const one=(who,x,y,t,talks)=>{c.save();c.translate(x+out+into,y);shadowAt(c,0,0,46);if(luna)c.translate(0,-(1-k)*260);if(talks&&voice?.who===giver.who&&!still.matches)c.translate(0,-(+voice.v.mouth[Math.floor(voice.a.currentTime*20)]||0)*.55);c.scale(.94,.94);if(luna){c.scale(.84,.84);owl(c,k<1?'walk':'idle',t);mailBag(c)}else CAST[who].draw(c,t,!!giver.with);c.restore()};
   if(giver.with)one(giver.with,x2,460,t+1.3);one(giver.who,x,giver.who==='grandma'?462:452,t,true)}
 function forkScreen(c,t){const P=seasonOf(n);skyOf(c,P);clouds(c,t,P,[[180,70,.9],[620,50,.7],[850,96,1]]);curve(c,'M-320 296Q-160 372 0 330Q200 270 480 318T960 300Q1120 286 1280 318V540H-320Z',P.hill,INK,4);
   curve(c,'M-320 404Q-160 446 0 420Q240 372 480 402T960 396Q1120 390 1280 410V540H-320Z',P.grass,null);const two=MISSIONS.length>1,ways=['M480 570V452',branch(-1),...two?[branch(1)]:[]];for(const p of ways)road(c,p,58,INK);for(const p of ways)road(c,p,49,'#e8cf9c');if(look)road(c,branch(look),49,'#ffe9a8');

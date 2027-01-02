@@ -61,7 +61,7 @@ STORY.epicurus={n:'Player two',next:'index.html?home',pic:'epicurus',draw:garden
 {k:'parkd4',who:'Polkadot',s:'They’re mice.',cam:[340,305,1.8],epi:{},dot:{aF:[.6,26]}},
 {k:'parke5',who:'Epicurus',s:'Say no more. A little cheese and good friends. That is a feast.',cam:[620,340,1.4],epi:{}},
 {k:'parke6',who:'Epicurus',s:'Funny. My letter said a monster was coming for my snacks.',cam:[560,330,1.45],epi:{has:'letter'}},
-{k:'parkd5',who:'Polkadot',s:'Mine said there was a monster in the park.',cam:[370,310,1.55],epi:{has:'letter'},dot:{aF:[-.25,40],letter:1}},
+{k:'parkd5',who:'Polkadot',s:'Mine said there were scoundrels in the park.',cam:[370,310,1.55],epi:{has:'letter'},dot:{aF:[-.25,40],letter:1}},
 {k:'parke7',who:'Epicurus',s:'The same paw print! Somebody wanted us both busy tonight.',cam:[430,310,2.05],epi:{has:'letter'},dot:{aF:[-.25,40],letter:1}},
 {k:'parkd6',who:'Polkadot',s:'Then let’s be busy. Which button is start?',cam:[480,310,1.15],epi:{has:'pad'},dot:{happy:1,aF:[-.1,44]}},
 {k:'parkg1',who:'The game',s:'Bleep! Bloop! Bleep!',sound:'parkplay',d:2.3,cam:[600,320,1.1],play:1,score:[0,900]},

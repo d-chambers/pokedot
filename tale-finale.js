@@ -116,7 +116,8 @@ const DAWN=[
 {k:'fe3',who:'Ivy',s:'...That’s a very annoying question.',cam:[560,320,1.7],soft:1,hold:.8},
 {k:'fe4',who:'Playdough',s:'Excuse me. I read your book.',cam:[240,250,1.9],do:'book',soft:1},
 {k:'fe5',who:'Ivy',s:'You read my book? Nobody has read my book before...',cam:[540,320,1.7],do:'read'},
-{k:'fe6',who:'Playdough',s:'It was beautiful. But you say that cats have nine lives because they live more. And they live more because they have nine lives. Isn’t that just going in a circle?',cam:[240,250,2],do:'read'},
+{k:'fe6',who:'Playdough',s:'It was beautiful. But you say that cats have nine lives because they live more.',cam:[240,250,2],do:'read'},
+{k:'fe6b',who:'Playdough',s:'And they live more because they have nine lives. Isn’t that just going in a circle?',cam:[240,250,2],do:'read'},
 {k:'fe7',who:'Ivy',s:'Hmmm... Perhaps.',cam:[550,316,1.9],do:'read',soft:1,hold:.7},
 {k:'fe8',who:'Playdough',s:'It also says that if you look into a dark hole, it looks back.',cam:[250,250,1.8],do:'read',soft:1},
 {k:'fe9',who:'Playdough',s:'I lived in one. And nothing looked at me... except a few spiders.',cam:[250,250,2.1],do:'read',soft:1,hold:1.2}].map(l=>({...l,at:'room'}));
@@ -125,7 +126,8 @@ const GROOMER=[
 {k:'fe13',who:'Millie',s:'Kitties! Time for the groomer. But the coupon is only good for one of you.',cam:[700,300,1.2],do:'coupon',soft:1},
 {k:'fe14',who:'Polkadot',s:'It’s all right, Ivy. I’ll go.',cam:[500,330,1.5],do:'why',soft:1},
 {k:'fe15',who:'Ivy',s:'Why would you do that?',cam:[450,330,1.6],do:'why',soft:1},
-{k:'fe16',who:'Polkadot',s:'Jesus said there is no greater love than to lay down your life for your friends. I have nine lives, Ivy. I can spare one for a bath.',cam:[510,330,1.6],do:'why',soft:1,hold:.8},
+{k:'fe16',who:'Polkadot',s:'Jesus said there is no greater love than to lay down your life for your friends.',cam:[510,330,1.6],do:'why',soft:1},
+{k:'fe16b',who:'Polkadot',s:'I have nine lives, Ivy. I can spare one for a bath.',cam:[510,330,1.6],do:'why',soft:1,hold:.8},
 {k:'fe17',who:'Millie',s:'Aw, Polkadot! You got in all by yourself? Let’s go. We can get a treat after. I’ll buy you a can of that cottage cheese you like.',cam:[760,310,1.3],do:'in',soft:1,hold:.7}].map(l=>({...l,at:'room'}));
 const PARTY=[
 {k:'fe18',who:'Everybody',s:'(The whole coop is dancing.)',sound:'party',d:3.6,cam:[480,270,1],do:'party',happy:1},
@@ -141,7 +143,7 @@ const PARTY=[
 {k:'fe28',who:'Ivy',s:'Hm. It’s not nothing. Who knew rodents could achieve all this?',cam:[740,310,1.7],buck:1,soft:1,hold:.8},
 {k:'fe29',who:'Polkadot',s:'Thomas More said that first we make thieves, and then punish them.',cam:[340,310,1.5],buck:1},
 {k:'fe30',who:'Playdough',s:'And what do we make?',cam:[400,350,1.9],buck:1},
-{k:'fe40',who:'Polkadot',s:'We make virtuous citizens out of rodents.',cam:[340,310,1.5],buck:1,happy:1},
+{k:'fe40',who:'Polkadot',s:'Neighbors.',cam:[340,310,1.5],buck:1,happy:1},
 {k:'fe31',who:'The mouse chef',s:'And delicious soup!',cam:[450,310,1.7],buck:1,hold:1.4}].map(l=>({...l,at:'coop'}));
 // It may end right after the scream, too: then take away the last three lines, and give the scream a long hold
 const DOOR=[

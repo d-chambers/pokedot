@@ -37,7 +37,7 @@ lines:[
 {k:'gardend1',who:'Polkadot',s:'Purple ink, and a paw print. You wrote me those letters!',cam:[390,310,1.45],pop:'away',bug:'lost',letter:1,dot:{lean:.1,aF:[-.35,42]}},
 {k:'gardenf1',who:'Prince',s:'Of course I did. Who else around here has such beautiful handwriting?',cam:[655,318,1.5],pop:'away',bug:'lost'},
 {k:'gardend2',who:'Polkadot',s:'The park, the pond, and now here. Why did you send me out every night?',cam:[430,310,1.25],pop:'away',bug:'lost',letter:1,dot:{lean:.12,aF:[-.1,42]}},
-{k:'gardenf2',who:'Prince',s:'To keep you busy. And it worked beautifully.',cam:[660,300,1.8],pop:'away',bug:'lost'},
+{k:'gardenf2',who:'Prince',s:'To keep you busy, while the bugs raided your town. It almost worked.',cam:[660,300,1.8],pop:'away',bug:'lost'},
 {k:'gardenf3',who:'Prince',s:'I don’t understand how you did it, but you made a strong city out of rodents.',cam:[655,318,1.5],pop:'away',bug:'lost'},
 {k:'gardenf6',who:'Prince',s:'Let’s join forces, Dot. We could conquer the whole neighborhood! Imagine our army of bugs and rodents. No one could stand against us!',cam:[640,320,1.2],pop:'away',bug:'lost'},
 {k:'gardenf7',who:'Prince',s:'Look, I will even cede to you half of my subjects.',cam:[660,305,1.7],pop:'away',bug:'lost'},
@@ -48,7 +48,7 @@ lines:[
 {k:'gardens1',who:'A small spider',s:'...Eep?',sound:'eep',d:1.7,cam:[480,360,1.5],pop:'away',bug:'near',dot:{aF:[.7,28]}},
 {k:'gardend6',who:'Polkadot',s:'Nobody’s going to shout at you now. Come along, if you like.',cam:[400,335,1.55],pop:'away',bug:'near',dot:{lean:.16,happy:1,aF:[.45,42]}},
 {k:'gardenp2',who:'Poppy',s:'I found the shoes! And now it’s bath time!',cam:[690,310,1.15],pop:'back',bug:'near'},
-{k:'gardenf5',who:'Prince',s:'I never should have listened to her... You aren’t weak and gullible, like she said.',cam:[700,310,1.35],pop:'hold',bug:'near'},
-{k:'gardend8',who:'Polkadot',s:'Listened to who?',cam:[560,310,1.05],pop:'carry',bug:'near',hold:1.2,dot:{lean:.16,aF:[-.2,40]}},
+{k:'gardenf5',who:'Prince',s:'I never should have listened to that other cat... You aren’t weak and gullible, like she said.',cam:[700,310,1.35],pop:'hold',bug:'near'},
+{k:'gardend8',who:'Polkadot',s:'What other cat?',cam:[560,310,1.05],pop:'carry',bug:'near',hold:1.2,dot:{lean:.16,aF:[-.2,40]}},
 {k:'gardend9',who:'Polkadot',s:'He kept me out every night. I better get back to the city to see what is going on there.',cam:[330,290,1.4],pop:'gone',bug:'up',run:1,dot:{aF:[-1.3,30]},hold:2.3}]};
 })();

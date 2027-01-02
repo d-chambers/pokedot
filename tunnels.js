@@ -113,7 +113,7 @@ talks:[
  {s:'I don’t want to fight you. I only came for the rodents.',art:(c,t)=>{dotAnd(c,t,-110,{lean:-.1,aF:[-.2,34],aB:[-.6,34]},1,.9);pageAt(c,120,70,1.3,c=>{c.scale(-1,1);drawRodent(c,'gerbil',{t,hat:'band'})})}},
  {who:'Royal',v:'comeat',s:'Come at me, bro! This will be a good workout.',art:(c,t)=>pageAt(c,-10,118,1.2,c=>buffRabbit(c,t%3<1.5?'point':'flex',t,{was:pageWas}))},
  {s:'He has to rest after every set. That’s when I swipe!',art:(c,t)=>{pageAt(c,96,104,1,c=>{c.scale(-1,1);buffRabbit(c,'puff',t);sweat(c,t,16)});dotAnd(c,t,-120,{lean:.2,aF:[-.1,44]},1,.76);star(c,-10,30,20,'#ffe07a')}}],
-[{who:'Royal',v:'spot',s:'You spotted me, bro! Nobody ever spots me.',art:(c,t)=>pageAt(c,-6,118,1.18,c=>{buffRabbit(c,'ask',t,{happy:1});heart(c,70,-120+wave(t,2.4,4),1.2)})},
+[{who:'Royal',v:'spot',s:'You spotted me, bro!',art:(c,t)=>pageAt(c,-6,118,1.18,c=>{buffRabbit(c,'ask',t,{happy:1});heart(c,70,-120+wave(t,2.4,4),1.2)})},
  {s:'You were turning purple.',art:(c,t)=>dotAnd(c,t,0,{happy:1,aF:[-.4,34]},1,1)}]],
 hear:{fork:e=>{tell(scene.forks[e.n]||'',600);[660,880].forEach((f,i)=>beep(f,f,.12,'square',.04,i*.12))},hole:()=>beep(320,90,.4,'sine',.09),room:e=>tell(e.d.n==='SHORTCUT'?'That was a very long shortcut.':scene.rooms[e.n]||'',300),
  // Louder and louder, the closer he is

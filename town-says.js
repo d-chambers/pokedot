@@ -15,8 +15,10 @@ townPantry:['The mouse chef','Whoever touches my cheese meets the ladle.','A sma
 townBasement:['Arlow','Dot made me a pond. I brought the duck. No rush, everybody.','Slow, warm and completely relaxed.'],
 townPark:['Epicurus','I brought the second controller. Nobody stays angry as player two.','A happy raccoon host, a bit too loud because of his headphones.'],
 townPond:['Polkadot','It says it is our alarm now. I didn’t dare to say no.','Quietly, with one eye on the goose.'],
+// Ivy's book, before anybody knows whose it is. Playdough talks to Ivy about it in the end
+townBook:['Playdough','Somebody lost a book here. It says nothing matters. I think the writer needs a friend.','Gentle, a little worried, kind.'],
 townGarden:['Polkadot','They are all coming tonight. Everybody, hold on to your cheese.','Quiet and serious, with a little smile.'],
-townParty:['Polkadot','Nobody is in charge, and everything works. Mostly.','Happy and tired, looking at his town.'],
+townParty:['Polkadot','The mayor is waving, and everything works. Mostly.','Happy and tired, looking at his town.'],
 // What they say when somebody taps on them: first what they do for the town, then something else every time
 townCrawl2:['Playdough','Every book teaches us something new. Pick one, and find somebody to read it!','Explaining, excited about books.'],
 townCrawl3:['Playdough','Being mayor is mostly waving... I practice in the mirror.','Shyly proud.'],

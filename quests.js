@@ -1,7 +1,7 @@
 // Who gives which missions, in story order. Finish all of somebody's missions and they point Dot to the next person.
 // who = a name in CAST, or luna. with = who stands next to the one who talks. next = where to find the next person, said once everything is done ('' while undecided).
 // letter = what it says in the letter that Luna brings. alone = nobody sends Dot there: it starts at home.
-// A mission has: id (kept in the save), n and d for its button and its sign, page = its level, say = what the giver calls after Dot.
+// A mission has: id (kept in the save), n and d for its button and its sign, page = its level, say = what the giver calls after Dot. dot = what Dot thinks instead, on his way.
 // Grandpa's, Ellie's, Grandma's and Luna's lines are recorded in voice-NAME.js, so change both together. A recording is called hello, half, done, or the mission's id.
 "use strict";
 const lv=id=>'coop.html?level='+id;
@@ -24,7 +24,7 @@ const QUEST_GIVERS=[
 {who:'luna',letter:'Magnificent Polkadot! You came back! How... wonderful. Now the duck pond weeps for a hero of your generous size. The goose is a darling. Do turn your back.',hello:'Another letter, Dot. This one looks very pleased with itself.',
  missions:[{id:'pond',n:'The duck pond',d:'The goose is a darling, says the letter',page:lv('pond')}]},
 {who:'luna',letter:'Incomparable Polkadot! One last triumph awaits you, in the garden across the street. Come alone. Come tired. It is a brilliant plan. Garden! I meant garden.',hello:'This one didn’t come far. But an owl never tells whoooo.',
- missions:[{id:'garden',n:'Poppy’s garden',d:'Come alone, says the letter',page:lv('garden')}]},
+ missions:[{id:'garden',n:'Poppy’s garden',d:'Come alone, says the letter',dot:'(It’s a trap, of course. But I must meet whoever has such lovely handwriting.)',page:lv('garden')}]},
 // Ivy did this. Dot thinks the first line, and the second one after the door has closed
 {alone:true,hello:'(The carrier is open, and somebody left a trail of snacks. How thoughtful.)',half:'(Ah.)',
  missions:[{id:'finale',n:'The cat carrier',d:'Why is the cat carrier open?',page:lv('finale')}]}
