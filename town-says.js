@@ -65,7 +65,7 @@ townRing2:['Playdough','There is a cheese, and it isn’t yours. Do you take it?
 townRingA:['Playdough','Yum! Nobody knows. Well, you know. Does that count?','Thoughtful and kind.'],
 townRingB:['Playdough','Nobody saw you being good. So who were you being good for?','Thoughtful, puzzled by his own question.'],
 townPromise:['Playdough','Big question! You promised to help a friend today. Then you hear about a party.','A tiny nervous mouse mayor, excited to ask.'],
-townPromise2:['Playdough','It’s the best party ever, and your friend wouldn’t be very angry. Where do you go?','Curious, a little mysterious.'],
+townPromise2:['Playdough','Your friend wouldn’t be very angry if you skipped helping, and went to the best party ever. Where do you go?','Curious, a little mysterious.'],
 townPromiseA:['Playdough','You kept your word, and you missed the cake. Was it still worth it?','Thoughtful and kind.'],
 townPromiseB:['Playdough','Great party! Your friend isn’t even angry. So does a broken promise still matter?','Thoughtful, puzzled by his own question.'],
 townCart:['Playdough','Big question! Imagine a runaway cart. It is about to kill five mice.','A tiny nervous mouse mayor, excited to ask.'],

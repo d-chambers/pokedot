@@ -137,6 +137,10 @@ function hire(S,t,size,who){const p=S.phase==='day'&&CREW.includes(t.k)&&idle(S,
 function volunteer(S){if(S.phase!=='day'||peace(S))return 0;let n=0;const more=t=>crew(S).length+1<=S.food/2&&teamOf(S,t).length<SEATS(t)&&!!hire(S,t,'')&&++n,jobs=S.things.filter(t=>CREW.includes(t.k)),many=jobs.filter(t=>SEATS(t)>1&&(t.k!=='school'||unread(S).length)&&real(S));for(const t of jobs)if(SEATS(t)===1)more(t);while(many.filter(more).length);return n}
 // p goes home, or whoever came last
 const dismiss=(S,t,p=teamOf(S,t).at(-1))=>{if(S.phase==='day')t.team=teamOf(S,t).filter(q=>q!==p).map(q=>q.n)};
+// All the jobs, one row for each kind of building, the ones nearest to the door first. The library only while there is something to read
+const jobs=S=>CREW.map(k=>({k,all:all(S,k).sort((a,b)=>b.x-a.x)})).filter(j=>j.all.length&&(j.k!=='school'||unread(S).length||teamOf(S,j.all[0]).length)).map(j=>({...j,team:j.all.flatMap(t=>teamOf(S,t)),seats:j.all.reduce((n,t)=>n+SEATS(t),0)}));
+// One more there, or one less. Nobody loses a place to somebody else. Gives who it was
+function assign(S,k,more){const a=jobs(S).find(j=>j.k===k)?.all||[];if(more){const t=a.find(t=>teamOf(S,t).length<SEATS(t));return t?hire(S,t,''):null}const t=a.filter(t=>teamOf(S,t).length).at(-1),p=t&&S.phase==='day'&&teamOf(S,t).at(-1);if(!p)return null;dismiss(S,t,p);return p}
 // Without a job: in a house, and not helping anywhere
 const jobless=S=>idle(S).length;
 // What a helper changes at night. In the library everybody reads until the morning
@@ -335,4 +339,4 @@ function dawn(S){const s=S.score;S.phase='day';S.balls=[];S.tries++;s.total=S.to
   for(const t of S.things){t.crew='';t.hp=sturdy(S,t);t.song=0;t.was=wasOf(t)+(t.paid||0);t.paid=0}for(const p of S.folk){p.duty=null;p.st='stand';p.go=null}
   // Nothing left to read: the readers are free again
   if(!S.robbed.length&&!unread(S).length&&one(S,'school'))one(S,'school').team=[];fill(S);S.plan=plan(S);S.ver++;S.ev.push(['dawn',s])}
-return{FLOOR,FLOORS,roomIn,floorsOf,floorCost,canFloor,addFloor,outside,BOOKS,pagesOf,HAUL,row,NEEDS,knows,open,unread,order,lineUp,wait,study,beds,SEATS,teamOf,jobless,BETTER,canUpgrade,upgrade,CREW,sizeOf,helperOf,idle,crew,hire,volunteer,dismiss,full,puddle,MUSE,muse,answer,tigerCost,tigerShelf,wearTiger,TRAIN,canTrain,train,sturdy,GEARS,gearCost,canGear,buyGear,helpers,L,D,DOOR,BEDS,T,BUG,BRINGS,SHOWN,LEVELS,NIGHTS,TOUGH,make,pack,step,nightfall,due,layEgg,onSpring,buy,canSell,worth,sell,move,fill,free,fits,price,shelf,can,left,asleep,all,one,home,living,asleepAt,wet,post,real,peace,disarm,wishes,grant,WISH,JOBS,SELL,have,income,finds,fed,plan,dice,far,goals,steer,walls}})();
+return{FLOOR,FLOORS,roomIn,floorsOf,floorCost,canFloor,addFloor,outside,BOOKS,pagesOf,HAUL,row,NEEDS,knows,open,unread,order,lineUp,wait,study,beds,SEATS,teamOf,jobless,BETTER,canUpgrade,upgrade,CREW,sizeOf,helperOf,idle,crew,hire,volunteer,dismiss,full,puddle,MUSE,muse,answer,tigerCost,tigerShelf,wearTiger,TRAIN,canTrain,train,sturdy,GEARS,gearCost,canGear,buyGear,helpers,L,D,DOOR,BEDS,T,BUG,BRINGS,SHOWN,LEVELS,NIGHTS,TOUGH,make,pack,step,nightfall,due,jobs,assign,layEgg,onSpring,buy,canSell,worth,sell,move,fill,free,fits,price,shelf,can,left,asleep,all,one,home,living,asleepAt,wet,post,real,peace,disarm,wishes,grant,WISH,JOBS,SELL,have,income,finds,fed,plan,dice,far,goals,steer,walls}})();
